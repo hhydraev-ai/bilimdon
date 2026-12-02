@@ -112,6 +112,8 @@
       h('footer', { class: 'land-foot' },
         logo(),
         h('span', { class: 'spacer' }),
+        h('a', { href: '/privacy' }, t('privacy')),
+        h('a', { href: '/terms' }, t('terms')),
         h('a', { href: '/credits.html' }, t('credits')),
         h('span', { class: 'muted' }, '© Bilimdon')));
   }

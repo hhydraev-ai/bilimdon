@@ -904,3 +904,6 @@ body.player.guarded .pin-box img { pointer-events: auto; }
 .lang-pill { background: rgba(255, 255, 255, .14); padding: 6px 12px; border-radius: 99px; font-weight: 800; font-size: .85rem; display: inline-flex; gap: 6px; align-items: center; }
 @media (max-width: 640px) { .guard-levels { grid-template-columns: 1fr; } }
 .chip-lang { font-size: .7rem; font-weight: 900; background: rgba(0, 0, 0, .12); border-radius: 6px; padding: 1px 5px; }
+.legal h3 { margin-top: 18px; }
+.legal li { margin-bottom: 6px; line-height: 1.5; }
+.legal p { line-height: 1.55; }

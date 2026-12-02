@@ -99,7 +99,7 @@ app.post('/api/auth/google', safe(async (req, res) => {
   res.json({ user: store.publicUser(u) });
 }));
 
-app.get('/api/config', (req, res) => res.json({ googleClientId: GOOGLE_CLIENT_ID, ai: ai.status() }));
+app.get('/api/config', (req, res) => res.json({ googleClientId: GOOGLE_CLIENT_ID, ai: ai.status(), contactEmail: process.env.CONTACT_EMAIL || '' }));
 
 app.post('/api/auth/logout', (req, res) => {
   res.setHeader('Set-Cookie', auth.clearCookie(isSecure(req)));

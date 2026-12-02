@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bilimdon — Maxfiylik siyosati / Privacy Policy</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="admin">
+  <main class="stage legal" style="max-width:820px">
+    <div class="card">
+      <p><a href="/">← Bilimdon</a> · <a href="#ru">Русский</a> · <a href="#en">English</a></p>
+      <h1>Maxfiylik siyosati</h1>
+      <p class="muted">Oxirgi yangilanish: 2026-yil 2-dekabr</p>
+      <p>Bilimdon — sinf va tadbirlar uchun jonli viktorina sayti. Bu sahifa qanday ma'lumot to'planishi va undan qanday foydalanilishini tushuntiradi.</p>
+      <h3>O'qituvchilar</h3>
+      <ul>
+        <li>Ro'yxatdan o'tganda: ism, elektron pochta va parolning shifrlangan xeshi (parolning o'zi saqlanmaydi).</li>
+        <li>"Google bilan kirish"da: Google akkauntingizdagi ism, elektron pochta, profil rasmi manzili va Google foydalanuvchi identifikatori. Boshqa Google ma'lumotlariga kirish so'ralmaydi.</li>
+        <li>Siz yaratgan viktorinalar (savollar, rasmlar, sozlamalar) va ularning tarjimalari.</li>
+      </ul>
+      <h3>O'quvchilar (o'yinchilar)</h3>
+      <ul>
+        <li>Akkaunt talab qilinmaydi. O'yin davomida taxallus, tanlangan personaj va til, javoblar hamda "ilovadan chiqishlar" soni serverning xotirasida saqlanadi va o'yin tugagach bir necha soat ichida o'chiriladi.</li>
+        <li>O'qituvchi o'yin natijalarini CSV fayl sifatida yuklab olishi mumkin.</li>
+      </ul>
+      <h3>Sun'iy intellekt</h3>
+      <p>O'qituvchi AI bilan test tuzganda yoki viktorina tarjima qilinganda, mavzu, shartlar va viktorina matni Google Gemini API'ga yuboriladi. O'quvchilarning ma'lumotlari AI'ga yuborilmaydi. AI'ga shaxsiy ma'lumotlarni kiritmang.</p>
+      <h3>Cookie va brauzer xotirasi</h3>
+      <p>Faqat tizimga kirishni eslab qolish uchun bitta zarur cookie (bd_session) ishlatiladi. Til, ovoz balandligi va personaj tanlovi brauzeringizning o'zida saqlanadi. Reklama yoki kuzatuv cookie'lari yo'q.</p>
+      <h3>Ma'lumotlar qayerda saqlanadi</h3>
+      <p>Sayt Render (Frankfurt, Germaniya) serverida ishlaydi, viktorinalar va akkauntlar Neon PostgreSQL bazasida (Frankfurt) saqlanadi. Ma'lumotlar sotilmaydi va reklama uchun ishlatilmaydi.</p>
+      <h3>Ma'lumotlarni o'chirish</h3>
+      <p>Viktorinalaringizni istalgan vaqtda o'zingiz o'chirishingiz mumkin. Akkauntni butunlay o'chirish uchun quyidagi manzilga yozing: <b class="contact">sayt boshqaruvchisi</b>.</p>
+
+      <hr id="ru">
+      <h2>Политика конфиденциальности</h2>
+      <p>Учителя: имя, электронная почта, хеш пароля (сам пароль не хранится); при входе через Google — имя, почта, ссылка на фото профиля и идентификатор Google. Созданные викторины и их переводы. Ученики: аккаунт не нужен; ник, персонаж, язык, ответы и число выходов из приложения хранятся в памяти сервера во время игры и удаляются через несколько часов после её окончания. При создании теста или переводе с помощью ИИ тема и текст викторины отправляются в Google Gemini API; данные учеников в ИИ не отправляются. Используется только один необходимый cookie для входа. Хостинг — Render, база данных — Neon (Франкфурт). Данные не продаются. Для удаления аккаунта напишите: <b class="contact">администратору сайта</b>.</p>
+
+      <hr id="en">
+      <h2>Privacy Policy</h2>
+      <p>Teachers: name, email and a hashed password (the password itself is never stored); with Google sign-in — name, email, profile picture URL and Google account ID. No other Google data is requested. Quizzes you create and their translations. Students: no account is required; nickname, chosen character and language, answers and the number of times they left the app are kept in server memory during a game and deleted within a few hours after it ends. When a teacher generates or translates a quiz with AI, the topic, requirements and quiz text are sent to the Google Gemini API; student data is never sent to AI. Only one essential cookie (bd_session) is used to keep you signed in; no advertising or tracking cookies. Hosting: Render (Frankfurt, Germany); database: Neon PostgreSQL (Frankfurt). Data is never sold. To delete your account, contact: <b class="contact">the site administrator</b>.</p>
+    </div>
+  </main>
+  <script>
+    fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+      if (!c.contactEmail) return;
+      document.querySelectorAll('.contact').forEach(function (el) {
+        var a = document.createElement('a'); a.href = 'mailto:' + c.contactEmail; a.textContent = c.contactEmail;
+        el.textContent = ''; el.appendChild(a);
+      });
+    }).catch(function () {});
+  </script>
+</body>
+</html>

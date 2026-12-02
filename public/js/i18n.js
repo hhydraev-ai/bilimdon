@@ -402,7 +402,7 @@
 
   // ---------- 4-bosqich: bosh sahifa va akkauntlar ----------
   Object.assign(D.uz, {
-    hello: 'Salom, {name}!', logout: 'Chiqish',
+    hello: 'Salom, {name}!', logout: 'Chiqish', privacy: 'Maxfiylik siyosati', terms: 'Foydalanish shartlari',
     'land.joinBtn': "Qo'shilish", 'land.toLibrary': 'Viktorinalarimga', 'land.navModes': "O'yin rejimlari", 'land.navHow': 'Qanday ishlaydi',
     'land.badge': "Barcha imkoniyatlar — butunlay tekin", 'land.title1': 'Darsni jonli', 'land.title2': "o'yinga aylantiring",
     'land.lead': "Viktorina tuzing, ekranga chiqaring — o'quvchilar telefondan PIN kod bilan qo'shilib, bellashib javob beradi. 8 ta o'yin rejimi, 11 ta savol turi, 3 tilda.",
@@ -422,7 +422,7 @@
     'err.emailTaken': "Bu pochta bilan akkaunt allaqachon bor — kirib ko'ring", 'err.badLogin': "Pochta yoki parol noto'g'ri", 'err.login': 'Avval akkauntingizga kiring',
   });
   Object.assign(D.ru, {
-    hello: 'Здравствуйте, {name}!', logout: 'Выйти',
+    hello: 'Здравствуйте, {name}!', logout: 'Выйти', privacy: 'Конфиденциальность', terms: 'Условия использования',
     'land.joinBtn': 'Войти в игру', 'land.toLibrary': 'К моим викторинам', 'land.navModes': 'Режимы игры', 'land.navHow': 'Как это работает',
     'land.badge': 'Все возможности — полностью бесплатно', 'land.title1': 'Превратите урок', 'land.title2': 'в живую игру',
     'land.lead': 'Создайте викторину, выведите на экран — ученики подключаются с телефона по PIN-коду и соревнуются. 8 режимов, 11 типов вопросов, 3 языка.',
@@ -442,7 +442,7 @@
     'err.emailTaken': 'Аккаунт с этой почтой уже есть — попробуйте войти', 'err.badLogin': 'Неверная почта или пароль', 'err.login': 'Сначала войдите в аккаунт',
   });
   Object.assign(D.en, {
-    hello: 'Hi, {name}!', logout: 'Log out',
+    hello: 'Hi, {name}!', logout: 'Log out', privacy: 'Privacy Policy', terms: 'Terms of Service',
     'land.joinBtn': 'Join', 'land.toLibrary': 'My quizzes', 'land.navModes': 'Game modes', 'land.navHow': 'How it works',
     'land.badge': 'Every feature — completely free', 'land.title1': 'Turn your lesson', 'land.title2': 'into a live game',
     'land.lead': 'Build a quiz, put it on screen — students join from their phones with a PIN and compete. 8 game modes, 11 question types, 3 languages.',
