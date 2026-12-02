@@ -406,8 +406,8 @@ ol.le-list li { border-left: 8px solid; padding-left: 8px; border-radius: 6px; }
   .bars { gap: 8px; }
   .bar-col { width: 54px; }
   .topbar { padding: 8px 10px; gap: 6px; }
-  .logo-word { display: none; }
-  .join .logo-word, .player .logo-word { display: inline; }
+  .logo-text { display: none; }
+  .join .logo-text, .player .logo-text { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1017,3 +1017,8 @@ html:has(.modal-overlay), body:has(.modal-overlay) { overflow: hidden; }
 .card.report.open { display: block; }
 .card.report.open > .rep-tiles { margin-top: 0; }
 @media (max-width: 560px) { .hist-date { display: none; } .dash-action { font-size: .95rem; } }
+
+/* QuizWiz wordmark + byline */
+.logo-text { display: inline-flex; flex-direction: column; line-height: 1; }
+.logo-word { line-height: 1; }
+.logo-by { font-size: .52em; font-weight: 700; letter-spacing: .02em; opacity: .72; margin-top: 2px; }

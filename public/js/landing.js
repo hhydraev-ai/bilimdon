@@ -115,7 +115,7 @@
         h('a', { href: '/privacy' }, t('privacy')),
         h('a', { href: '/terms' }, t('terms')),
         h('a', { href: '/credits.html' }, t('credits')),
-        h('span', { class: 'muted' }, '© Bilimdon')));
+        h('span', { class: 'muted' }, '© QuizWiz')));
   }
 
   draw();

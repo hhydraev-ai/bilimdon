@@ -173,9 +173,11 @@
   }
 
   function logo() {
-    return h('a', { class: 'logo', href: '/', 'aria-label': 'Bilimdon' },
+    return h('a', { class: 'logo', href: '/', 'aria-label': 'QuizWiz by Fayziyev' },
       h('span', { class: 'logo-mark', html: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="13" r="9" fill="#ffb703"/><rect x="11.5" y="23" width="9" height="3.2" rx="1.6" fill="#ffb703"/><rect x="12.5" y="27.2" width="7" height="2.6" rx="1.3" fill="#ffb703"/><path d="M12.5 13.5l2.5 2.5 4.8-5.2" stroke="#0b2e33" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' }),
-      h('span', { class: 'logo-word' }, 'bilimdon'));
+      h('span', { class: 'logo-text' },
+        h('span', { class: 'logo-word' }, 'QuizWiz'),
+        h('span', { class: 'logo-by' }, 'by Fayziyev')));
   }
 
   // O'qituvchi kirganini tekshirish; kirmagan bo'lsa — kirish sahifasiga
