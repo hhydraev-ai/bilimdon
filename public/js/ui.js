@@ -178,28 +178,42 @@
       h('span', { class: 'logo-word' }, 'bilimdon'));
   }
 
-  // Boshqaruv paroli (agar serverda yoqilgan bo'lsa)
-  async function adminKey() {
-    const cfg = await fetch('/api/config').then((r) => r.json()).catch(() => ({ auth: false }));
-    if (!cfg.auth) return '';
-    let key = sessionStorage.getItem('bd.key') || '';
-    for (let i = 0; i < 3; i++) {
-      const ok = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key }) }).then((r) => r.json()).then((d) => d.ok).catch(() => false);
-      if (ok) { sessionStorage.setItem('bd.key', key); return key; }
-      key = prompt(window.t ? window.t('askPassword') : 'Password') || '';
+  // O'qituvchi kirganini tekshirish; kirmagan bo'lsa — kirish sahifasiga
+  let me = null;
+  async function requireUser() {
+    if (me) return me;
+    const r = await fetch('/api/auth/me', { credentials: 'same-origin' }).catch(() => null);
+    if (!r || r.status === 401) {
+      location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
+      return new Promise(() => {});
     }
-    return key;
+    me = (await r.json()).user;
+    return me;
   }
   async function api(method, url, body) {
-    const key = sessionStorage.getItem('bd.key') || '';
     const res = await fetch(url, {
       method,
-      headers: { 'content-type': 'application/json', 'x-admin-key': key },
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
       body: body ? JSON.stringify(body) : undefined,
     });
+    if (res.status === 401) {
+      location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
+      throw new Error('login');
+    }
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
     return res.json();
   }
+  // Yuqori paneldagi o'qituvchi menyusi
+  function userMenu(user) {
+    const tt = window.t || ((k) => k);
+    return h('details', { class: 'user-menu' },
+      h('summary', { class: 'user-chip' }, h('span', { class: 'user-ava' }, (user.name || '?').trim().charAt(0).toUpperCase()), h('span', { class: 'user-name' }, user.name)),
+      h('div', { class: 'menu' },
+        h('p', { class: 'muted small', style: { margin: '6px 12px' } }, user.email),
+        h('a', { href: '/library' }, tt('myQuizzes')),
+        h('button', { onclick: async () => { await fetch('/api/auth/logout', { method: 'POST' }); location.href = '/'; } }, tt('logout'))));
+  }
 
-  window.UI = { h, append, $, clear, COLORS, SHAPES, shapeFor, svgIcon, typeIcon, sound, clock, countdown, toast, fmt, readFileAsDataURL, imageAspect, download, logo, adminKey, api };
+  window.UI = { h, append, $, clear, COLORS, SHAPES, shapeFor, svgIcon, typeIcon, sound, clock, countdown, toast, fmt, readFileAsDataURL, imageAspect, download, logo, requireUser, api, userMenu };
 })();

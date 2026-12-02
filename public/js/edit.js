@@ -54,7 +54,7 @@
   const touch = () => { dirty = true; const b = $('#saveBtn'); if (b) b.classList.add('pulse'); };
 
   async function load() {
-    await UI.adminKey();
+    await UI.requireUser();
     if (id) {
       try {
         const q = await api('GET', '/api/quizzes/' + id);

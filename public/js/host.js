@@ -47,7 +47,7 @@
   // ---------- sozlash ----------
   async function renderSetup() {
     if (!quizId) { location.href = '/library'; return; }
-    await UI.adminKey();
+    await UI.requireUser();
     let quiz;
     try { quiz = await api('GET', '/api/quizzes/' + quizId); } catch (e) {
       render(() => frame('setup', h('div', { class: 'card' }, h('h2', {}, t('err.notFound')), h('a', { class: 'btn btn-dark', href: '/library' }, t('backLibrary')))));
@@ -204,8 +204,9 @@
     sound.unlock();
     btn.disabled = true;
     connect();
-    socket.emit('host:create', { quizId: quiz.id, options: opts, key: sessionStorage.getItem('bd.key') || '' }, (r) => {
+    socket.emit('host:create', { quizId: quiz.id, options: opts }, (r) => {
       btn.disabled = false;
+      if (r && r.error === 'login') { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
       if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
       game = { pin: r.pin, hostToken: r.hostToken, joinUrl: r.joinUrl, qr: r.qr, opts: r.opts, title: r.title, total: r.total, look: r.look };
       sessionStorage.setItem(SAVE_KEY, JSON.stringify({ pin: game.pin, hostToken: game.hostToken, quiz: quizId }));
@@ -227,7 +228,7 @@
 
   // ---------- lobby ----------
   function renderLobby() {
-    const url = game.joinUrl.replace(/\/\?pin=\d+$/, '');
+    const url = game.joinUrl.replace(/\?pin=\d+$/, '');
     const list = h('div', { class: 'players' }, players.length
       ? players.map((p) => h('button', {
         class: 'chip' + (p.connected ? '' : ' off'), title: t('kick'),

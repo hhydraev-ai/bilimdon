@@ -58,6 +58,11 @@
     name = THEMES.includes(name) ? name : 'default';
     THEMES.forEach((t) => document.body.classList.remove('theme-' + t));
     document.body.classList.add('theme-' + name);
+    // Sahifa chegarasidan tashqari (tortganda) ko'rinadigan rang mavzuga mos bo'lsin
+    const BASE = { default: '#0b2e33', space: '#0b0d26', navruz: '#0b4f3c', winter: '#2f6fae', ornament: '#0f2d5c', sea: '#073b4c' };
+    document.documentElement.style.backgroundColor = BASE[name];
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', BASE[name]);
     let layer = document.getElementById('bgfx');
     if (!layer) {
       layer = document.createElement('div');

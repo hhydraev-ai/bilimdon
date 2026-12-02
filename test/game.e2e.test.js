@@ -12,16 +12,24 @@ const { io: Client } = require('socket.io-client');
 const { server, io: ioServer, store } = require('../server');
 
 let base;
+let COOKIE = '';
+async function register(email, name = 'Ustoz') {
+  const r = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email, password: 'parol12345' }) });
+  const c = (r.headers.get('set-cookie') || '').split(';')[0];
+  return { status: r.status, body: await r.json(), cookie: c };
+}
 test.before(async () => {
   await store.init();
   await new Promise((r) => server.listen(0, () => { base = `http://localhost:${server.address().port}`; r(); }));
+  const reg = await register('ustoz@example.com');
+  COOKIE = reg.cookie;
 });
 const opened = [];
 test.after(() => new Promise((r) => { opened.forEach((s) => s.close()); ioServer.close(); server.close(); store.close().finally(() => setTimeout(r, 50)); }));
 
 // Har bir socket kelgan hodisalarni yozib boradi, shunda kech qo'yilgan tinglovchi ham ularni ko'radi
 const client = () => {
-  const s = Client(base, { transports: ['websocket'], forceNew: true });
+  const s = Client(base, { transports: ['websocket'], forceNew: true, extraHeaders: { cookie: COOKIE } });
   s.box = {};
   s.onAny((ev, d) => { (s.box[ev] = s.box[ev] || []).push(d); });
   opened.push(s);
@@ -45,7 +53,7 @@ const next = (s, ev, pred = () => true) => new Promise((resolve, reject) => {
 });
 
 async function sampleQuizId() {
-  const list = await fetch(base + '/api/quizzes').then((r) => r.json());
+  const list = await fetch(base + '/api/quizzes', { headers: { cookie: COOKIE } }).then((r) => r.json());
   assert.ok(list.length >= 1);
   assert.strictEqual(list[0].problems, 0);
   return list[0].id;
@@ -91,7 +99,7 @@ test('klassik rejim: lobby → savollar → natija → reyting → podium', asyn
   assert.ok(created.ok, JSON.stringify(created));
   assert.match(created.pin, /^\d{6}$/);
   assert.match(created.qr, /^data:image\/png;base64,/);
-  assert.ok(created.joinUrl.endsWith('/?pin=' + created.pin));
+  assert.ok(created.joinUrl.endsWith('/join?pin=' + created.pin));
 
   // PIN tekshirish
   const info = await fetch(`${base}/api/game/${created.pin}`).then((r) => r.json());
@@ -290,7 +298,7 @@ test("qayta ulanish: o'yinchi va boshlovchi sahifani yangilasa davom etadi", asy
 });
 
 test("REST: viktorina yaratish, tahrirlash, o'chirish", async () => {
-  const j = (m, u, b) => fetch(base + u, { method: m, headers: { 'content-type': 'application/json' }, body: b && JSON.stringify(b) }).then((r) => r.json());
+  const j = (m, u, b) => fetch(base + u, { method: m, headers: { 'content-type': 'application/json', cookie: COOKIE }, body: b && JSON.stringify(b) }).then((r) => r.json());
   const made = await j('POST', '/api/quizzes', { title: 'Test', questions: [{ type: 'truefalse', text: 'Ha?', correct: true }] });
   assert.match(made.id, /^[a-f0-9]{12}$/);
   assert.deepStrictEqual(made.problems, []);
@@ -301,7 +309,7 @@ test("REST: viktorina yaratish, tahrirlash, o'chirish", async () => {
   assert.strictEqual((await call(host, 'host:create', { quizId: made.id })).error, 'invalidQuiz');
   host.close();
   assert.ok((await j('DELETE', '/api/quizzes/' + made.id)).ok);
-  assert.strictEqual((await fetch(base + '/api/quizzes/' + made.id)).status, 404);
+  assert.strictEqual((await fetch(base + '/api/quizzes/' + made.id, { headers: { cookie: COOKIE } })).status, 404);
 });
 
 // ---------- yangi rejimlar ----------
@@ -479,4 +487,47 @@ test("sirli sandiq: har 3 ta ballik savoldan keyin to'g'ri javob berganlarga", a
   assert.strictEqual(feed.name, 'Omadli');
   await next(host, 'phase', (d) => d.phase === 'scoreboard');
   [host, a, b].forEach((s) => s.close());
+});
+
+
+// ---------- o'qituvchi akkauntlari ----------
+test("akkaunt: ro'yxatdan o'tish, kirish, xato parol, chiqish", async () => {
+  const dup = await register('ustoz@example.com');
+  assert.strictEqual(dup.status, 409);
+  assert.strictEqual(dup.body.error, 'emailTaken');
+  const weak = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'A', email: 'a@b.co', password: '123' }) });
+  assert.strictEqual((await weak.json()).error, 'weakPassword');
+  const bad = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'ustoz@example.com', password: 'notright' }) });
+  assert.strictEqual(bad.status, 401);
+  const ok = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'USTOZ@example.com', password: 'parol12345' }) });
+  assert.strictEqual(ok.status, 200);
+  const cookie = (ok.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(ok.headers.get('set-cookie'), /HttpOnly/);
+  const me = await fetch(base + '/api/auth/me', { headers: { cookie } }).then((r) => r.json());
+  assert.strictEqual(me.user.email, 'ustoz@example.com');
+  assert.strictEqual(me.user.pass, undefined, 'parol xeshi tashqariga chiqmasin');
+  assert.strictEqual((await fetch(base + '/api/auth/me')).status, 401);
+  assert.strictEqual((await fetch(base + '/api/auth/me', { headers: { cookie: 'bd_session=soxta.123.abc' } })).status, 401);
+  assert.strictEqual((await fetch(base + '/api/quizzes')).status, 401);
+});
+
+test("akkaunt: har bir o'qituvchi faqat o'z viktorinalarini ko'radi va o'ynata oladi", async () => {
+  const b = await register('ikkinchi@example.com', 'Ikkinchi');
+  assert.strictEqual(b.status, 200);
+  const mine = await fetch(base + '/api/quizzes', { headers: { cookie: COOKIE } }).then((r) => r.json());
+  const theirs = await fetch(base + '/api/quizzes', { headers: { cookie: b.cookie } }).then((r) => r.json());
+  assert.strictEqual(theirs.length, 1, "yangi o'qituvchiga namunaviy viktorina beriladi");
+  assert.ok(!theirs.some((q) => mine.some((m) => m.id === q.id)));
+  // Boshqa o'qituvchining viktorinasini o'qish, o'zgartirish, o'chirish mumkin emas
+  const other = mine[0].id;
+  assert.strictEqual((await fetch(base + '/api/quizzes/' + other, { headers: { cookie: b.cookie } })).status, 404);
+  assert.strictEqual((await fetch(base + '/api/quizzes/' + other, { method: 'PUT', headers: { cookie: b.cookie, 'content-type': 'application/json' }, body: '{}' })).status, 404);
+  assert.strictEqual((await fetch(base + '/api/quizzes/' + other, { method: 'DELETE', headers: { cookie: b.cookie } })).status, 404);
+  // Va o'yin ham ocha olmaydi
+  const sock = Client(base, { transports: ['websocket'], forceNew: true, extraHeaders: { cookie: b.cookie } });
+  opened.push(sock);
+  assert.strictEqual((await call(sock, 'host:create', { quizId: other })).error, 'notFound');
+  const anon = Client(base, { transports: ['websocket'], forceNew: true });
+  opened.push(anon);
+  assert.strictEqual((await call(anon, 'host:create', { quizId: other })).error, 'login');
 });

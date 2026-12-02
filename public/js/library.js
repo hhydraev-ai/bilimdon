@@ -5,12 +5,13 @@
   const t = I18N.t;
   const app = $('#app');
   let quizzes = [];
+  let user = null;
   let filter = '';
 
   I18N.onChange(() => draw());
 
   async function load() {
-    await UI.adminKey();
+    user = await UI.requireUser();
     try {
       quizzes = await api('GET', '/api/quizzes');
     } catch (e) {
@@ -27,10 +28,10 @@
     const search = h('input', { class: 'search', type: 'search', placeholder: t('search'), value: filter, oninput: (e) => { filter = e.target.value; drawGrid(); } });
     const grid = h('div', { class: 'quiz-grid' });
     app.append(
-      h('header', { class: 'topbar' }, logo(), h('span', { class: 'spacer' }), h('a', { class: 'btn btn-ghost small', href: '/' }, t('joinAGame')), I18N.switcher()),
+      h('header', { class: 'topbar' }, logo(), h('span', { class: 'spacer' }), h('a', { class: 'btn btn-ghost small', href: '/join' }, t('joinAGame')), I18N.switcher(), user ? UI.userMenu(user) : null),
       h('main', { class: 'stage wide' },
         h('div', { class: 'lib-head' },
-          h('div', {}, h('h1', {}, t('myQuizzes')), h('p', { class: 'muted' }, t('allFree'))),
+          h('div', {}, h('p', { class: 'muted', style: { margin: 0 } }, t('hello', { name: user ? user.name : '' })), h('h1', {}, t('myQuizzes')), h('p', { class: 'muted' }, t('allFree'))),
           h('div', { class: 'lib-actions' },
             search,
             h('button', { class: 'btn btn-ghost', onclick: () => fileInput.click() }, '⬆ ', t('importJson')),

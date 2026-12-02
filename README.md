@@ -25,7 +25,7 @@ har 3 ta ketma-ket to'g'ri javobga yangi karta) va har 3 ta savoldan keyin **sir
 liderdan ball olish yoki o'rin almashish).
 
 **Ko'rinish:** 12 ta hayvon avatari va 8 ta rang, 6 ta jonli fon mavzusi (Klassik, Kosmos, Navro'z, Qish, Sharq naqshi, Dengiz),
-viktorinaga o'z fon rasmingiz va logotipingiz, 3 ta generativ musiqa (Sokin, Shiddatli, Sharqona) va ovoz balandligi,
+viktorinaga o'z fon rasmingiz va logotipingiz, 3 ta haqiqiy fon musiqasi (Sokin, Shiddatli, Sharqona) va tantanali podium kuyi va ovoz balandligi,
 konfetti, baraban bilan podium, telefonda tebranish.
 
 **Yana:** QR kod bilan kirish, ikki baravar ball, ketma-ket to'g'ri javob bonusi, variantlarni aralashtirish,
@@ -43,7 +43,7 @@ natijalarni Excel uchun CSV faylga yuklab olish, viktorinalarni JSON orqali impo
    Shu kompyuterda:   http://localhost:3000/library
    Telefonlar uchun:  http://192.168.1.25:3000
    ```
-4. Kompyuterda birinchi manzilni oching → viktorinani tanlang → **O'ynash** → rejimni tanlang → **Lobbini ochish**.
+4. Kompyuterda birinchi manzilni oching → **Ro'yxatdan o'tish** (o'qituvchi akkaunti) → viktorinani tanlang → **O'ynash** → rejimni tanlang → **Lobbini ochish**.
 5. Proyektor yoki katta ekranga chiqaring. O'yinchilar QR kodni skanerlaydi yoki telefon manzilini ochib, PIN kodni kiritadi.
 
 **Muhim:** telefonlar kompyuter bilan **bitta Wi-Fi tarmog'ida** bo'lishi kerak. Windows "Ruxsat berilsinmi?"
@@ -58,7 +58,7 @@ Shunda o'yinchilar boshqa shahardan ham, mobil internet orqali ham ulana oladi.
 2. [neon.com](https://neon.com) da tekin baza yarating va **ulanish manzilini** (`postgresql://...`) nusxalang.
    Render'ning tekin serveri uxlaganda diskdagi fayllar o'chadi, shuning uchun viktorinalar bazada saqlanadi.
 3. Render'da **New → Blueprint** ni tanlang va repozitoriyni ko'rsating (`render.yaml` tayyor).
-4. So'ralganda `ADMIN_PASSWORD` (o'zingiz o'ylab topgan parol) va `DATABASE_URL` (Neon manzili) ni kiriting.
+4. So'ralganda `DATABASE_URL` (Neon manzili) ni kiriting. O'qituvchilar saytning o'zida ro'yxatdan o'tadi.
 
 Tekin serverda 15 daqiqa hech kim kirmasa, u uxlaydi; keyingi kirishda ~1 daqiqa ichida uyg'onadi.
 O'yindan oldin sahifani bir marta ochib qo'ysangiz kifoya.
@@ -70,11 +70,18 @@ Railway, Fly.io yoki o'z VPS serveringiz ham bo'ladi: `npm install && npm start`
 | O'zgaruvchi | Nima qiladi | Standart |
 | --- | --- | --- |
 | `PORT` | Server porti | `3000` |
-| `ADMIN_PASSWORD` | Viktorinalarni yaratish/tahrirlash va o'yin ochish uchun parol | yo'q (hamma uchun ochiq) |
+| `SESSION_SECRET` | Kirish sessiyalarini imzolash kaliti (berilmasa, avtomatik yaratilib bazada saqlanadi) | avtomatik |
 | `PUBLIC_URL` | QR kodda ko'rinadigan manzil, masalan `https://bilimdon.onrender.com` | avtomatik |
 | `DATABASE_URL` | PostgreSQL manzili (masalan, Neon). Berilsa, viktorinalar bazada saqlanadi | yo'q (faylda) |
 | `DATA_DIR` | Baza bo'lmasa, viktorinalar saqlanadigan papka | `./data` |
 | `MAX_PLAYERS` | Bitta o'yindagi eng ko'p o'yinchi | `500` |
+
+## Sahifalar
+
+- `/` — bosh sahifa: o'yinchilar uchun **O'yinga qo'shilish**, o'qituvchilar uchun **Kirish / Ro'yxatdan o'tish**
+- `/join` — o'yinchi (telefon) sahifasi, QR kod shu yerga olib keladi
+- `/login` — o'qituvchi akkaunti; har bir o'qituvchining viktorinalari faqat o'ziga ko'rinadi
+- `/library`, `/edit`, `/host` — o'qituvchi kabineti
 
 ## Boshqaruv
 
@@ -106,7 +113,7 @@ public/            Sahifalar: / (o'yinchi), /library, /edit, /host
 - **3D tasvirlar:** [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) — MIT litsenziyasi (`public/img/3d/LICENSE-fluentui-emoji.txt`).
 - **Shrift:** [Nunito](https://github.com/googlefonts/nunito) — SIL Open Font License 1.1 (`public/fonts/LICENSE-nunito-OFL.txt`).
 - **Xarita:** [Natural Earth](https://www.naturalearthdata.com/) chegaralari (jamoat mulki), [world-atlas](https://github.com/topojson/world-atlas) orqali; qayta yaratish: `tools/build-map.js`.
-- Musiqa va ovoz effektlari brauzerda kod orqali yaratiladi.
+- **Musiqa:** [Tanner Helland](https://github.com/tannerhelland/free-music) — “Daybreak”, “Syntheticity”, “King of the Desert”, “Tiberian National Anthem”, CC BY 4.0 (`public/audio/`). Baraban effekti brauzerda yaratiladi.
 
 Barcha litsenziyalar saytdagi `/credits.html` sahifasida ham ko'rsatilgan.
 

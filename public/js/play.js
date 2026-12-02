@@ -52,7 +52,7 @@
       frame('join', [
         h('div', { class: 'join-hero' }, h('h1', {}, t('joinTitle')), h('p', {}, t('joinLead'))),
         form,
-        h('a', { class: 'host-link', href: '/library' }, t('hostLink')),
+        h('a', { class: 'host-link', href: '/login' }, t('hostLink')),
       ], { bar: false });
       input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 6); });
       setTimeout(() => input.focus(), 50);
