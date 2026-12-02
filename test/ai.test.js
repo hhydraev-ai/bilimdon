@@ -26,3 +26,30 @@ test("kontent xeshi: matn o'zgarsa tarjima eskiradi, vaqt o'zgarsa yo'q", () => 
   q.questions[0].text = 'B';
   assert.notStrictEqual(ai.contentHash(q), h1);
 });
+
+test("katta test bo'laklab tuziladi, uzilgan javob qutqariladi, takrorlar olib tashlanadi", async () => {
+  const prev = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'mock';
+  const calls = [];
+  let n = 0;
+  ai._setMock((kind, user) => {
+    const want = Number(user.match(/Number of questions: (\d+)/)[1]);
+    calls.push({ want, avoid: /already exist/.test(user) });
+    const qs = [];
+    for (let k = 0; k < want; k++) qs.push({ type: 'quiz', text: 'Savol ' + (++n), options: ['a', 'b', 'c'], correct: [k % 3], time: 20 });
+    if (calls.length === 2) qs.push({ type: 'quiz', text: 'Savol 1', options: ['a', 'b'], correct: [0], time: 20 }); // takror
+    const s = JSON.stringify({ title: 'Mushaklar', questions: qs });
+    return calls.length === 1 ? s.slice(0, s.length - 40) : s; // birinchi javob uzilib qolgan
+  });
+  try {
+    const r = await ai.generateQuiz({ topic: 'Son mushaklari', count: 20, lang: 'uz' });
+    assert.strictEqual(r.title, 'Mushaklar');
+    assert.strictEqual(r.questions.length, 20);
+    assert.strictEqual(new Set(r.questions.map((q) => q.text)).size, 20);
+    assert.strictEqual(calls[0].want, 12);
+    assert.ok(calls.slice(1).every((c) => c.avoid));
+  } finally {
+    ai._setMock(null);
+    if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
+  }
+});
