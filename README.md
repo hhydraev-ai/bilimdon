@@ -71,6 +71,7 @@ Railway, Fly.io yoki o'z VPS serveringiz ham bo'ladi: `npm install && npm start`
 | --- | --- | --- |
 | `PORT` | Server porti | `3000` |
 | `GEMINI_API_KEY` | Sun'iy intellekt (Google Gemini, tekin darajasi bor): test tuzish va avtomatik tarjima | yo'q (AI o'chiq) |
+| `GEMINI_API_KEY_2` … `_5` | Qo'shimcha Gemini kalitlari. Biri kunlik limitga yetganda keyingisiga avtomatik o'tadi (har bir kalit alohida kvotaga ega). `GEMINI_API_KEYS` bilan vergul orqali ham berish mumkin | yo'q |
 | `ANTHROPIC_API_KEY` | Gemini o'rniga Claude ishlatish uchun (ixtiyoriy) | yo'q |
 | `GEMINI_MODEL` / `ANTHROPIC_MODEL` | Modelni qo'lda tanlash | avtomatik |
 | `AI_DAILY_LIMIT` | Bir o'qituvchi uchun kunlik AI so'rovlar soni | `40` |

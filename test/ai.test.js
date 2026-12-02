@@ -132,3 +132,39 @@ test("kunlik kvota (429, RetryInfo yo'q) tugasa: darhol to'xtaydi, aiQuota kodi,
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
   }
 });
+
+test("bir nechta kalit: 1-kalit kunlik limitga yetsa 2-kalitga o'tadi va uni cooldownga qo'yadi", async () => {
+  const saved = { p: process.env.AI_PROVIDER, k1: process.env.GEMINI_API_KEY, k2: process.env.GEMINI_API_KEY_2, m: process.env.GEMINI_MODEL };
+  delete process.env.AI_PROVIDER;
+  process.env.GEMINI_API_KEY = 'AQ.keyONE___aaaa';
+  process.env.GEMINI_API_KEY_2 = 'AQ.keyTWO___bbbb';
+  process.env.GEMINI_MODEL = 'gemini-flash-latest';
+  ai._clearCooldown();
+  assert.deepStrictEqual(ai.geminiKeys(), ['AQ.keyONE___aaaa', 'AQ.keyTWO___bbbb']);
+  const realFetch = global.fetch;
+  const used = [];
+  global.fetch = async (url, opts) => {
+    const key = opts.headers['x-goog-api-key'];
+    used.push(key);
+    if (key === 'AQ.keyONE___aaaa') {
+      return { ok: false, status: 429, json: async () => ({ error: { message: 'quota', details: [{ '@type': 'type.googleapis.com/google.rpc.QuotaFailure', violations: [{ quotaId: 'GenerateRequestsPerDayPerProject' }] }] } }) };
+    }
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: '{"ok":true}' }] } }] }) };
+  };
+  try {
+    const out = await ai.callGemini('sys', 'usr', undefined);
+    assert.strictEqual(out, '{"ok":true}');
+    assert.deepStrictEqual(used, ['AQ.keyONE___aaaa', 'AQ.keyTWO___bbbb']);
+    // 1-kalit cooldownda — keyingi chaqiruvda faqat 2-kalit ishlatiladi
+    used.length = 0;
+    const out2 = await ai.callGemini('sys', 'usr', undefined);
+    assert.strictEqual(out2, '{"ok":true}');
+    assert.deepStrictEqual(used, ['AQ.keyTWO___bbbb']);
+  } finally {
+    global.fetch = realFetch;
+    ai._clearCooldown();
+    for (const [k, v] of [['AI_PROVIDER', saved.p], ['GEMINI_API_KEY', saved.k1], ['GEMINI_API_KEY_2', saved.k2], ['GEMINI_MODEL', saved.m]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
+});
