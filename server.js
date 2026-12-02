@@ -157,6 +157,17 @@ app.delete('/api/quizzes/:id', requireUser, safe(async (req, res) => {
   res.json({ ok: await store.remove(req.params.id) });
 }));
 
+// ---------- o'yin hisobotlari (tarix) ----------
+app.get('/api/reports', requireUser, (req, res) => res.json(store.listReports(req.user.id)));
+app.get('/api/reports/:id', requireUser, (req, res) => {
+  const r = store.getReport(req.params.id);
+  if (!r || r.ownerId !== req.user.id) return res.status(404).json({ error: 'notFound' });
+  return res.json({ id: r.id, quizId: r.quizId, title: r.title, mode: r.mode, at: r.at, players: r.players, accuracy: r.accuracy, data: r.data });
+});
+app.delete('/api/reports/:id', requireUser, safe(async (req, res) => {
+  res.json({ ok: await store.removeReport(req.params.id, req.user.id) });
+}));
+
 // ---------- sun'iy intellekt ----------
 const aiLimit = new Map(); // userId -> [vaqtlar]
 function aiAllowed(uid) {
@@ -254,7 +265,10 @@ io.on('connection', (socket) => {
     const pin = newPin();
     // Faqat joriy matnga mos tarjimalar (eskirganlari emas); qisman tayyorlari ham ishlatiladi
     const fresh = quiz.translations && quiz.translations.hash === ai.contentHash(quiz) ? quiz.translations : null;
-    const game = new Game({ pin, quiz: { ...quiz, translations: fresh ? { ...fresh, status: 'ready' } : null }, options: data.options, io });
+    const game = new Game({
+      pin, quiz: { ...quiz, translations: fresh ? { ...fresh, status: 'ready' } : null }, options: data.options, io,
+      onEnd: (rep) => store.saveReport({ ownerId: user.id, ...rep }).catch((e) => console.error('saveReport:', e.message)),
+    });
     games.set(pin, game);
     // Tarjimalar hali to'liq bo'lmasa — fonda tayyorlab, o'yinga qo'shamiz
     if (ai.translationState(quiz) !== 'ready' && ai.status().enabled) {

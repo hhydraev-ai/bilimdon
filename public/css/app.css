@@ -979,3 +979,41 @@ html:has(.modal-overlay), body:has(.modal-overlay) { overflow: hidden; }
 .rep-opt.ok .rep-bar-fill { background: #2f9e44; }
 .rep-opt.no .rep-bar-fill { background: #e03045; }
 .rep-opt-n { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+
+/* ===== Rejim kartasi teglari ===== */
+.mode-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mode-tag { font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.12); white-space: nowrap; }
+.mode-card.on .mode-tag { background: rgba(0,0,0,.18); }
+
+/* ===== Dashboard ===== */
+.screen.dashboard .stage, .screen.report-page .stage { padding-bottom: 40px; }
+.dash-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0; }
+.dash-action { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-radius: 18px; background: var(--card, #fff); border: 2px solid var(--line, #e7e7ef); text-decoration: none; color: inherit; font-size: 1.05rem; transition: transform .12s, box-shadow .12s; }
+.dash-action:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.1); }
+.dash-action.accent { background: linear-gradient(135deg, #ffd43b, #fab005); border-color: transparent; }
+.dash-action.ai { background: linear-gradient(135deg, #845ef7, #d6336c); border-color: transparent; color: #fff; }
+.dash-stats { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0 24px; }
+.dash-stat { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 16px; background: var(--card, #fff); border: 2px solid var(--line, #e7e7ef); min-width: 160px; }
+.dash-stat-val { font-size: 1.6rem; font-weight: 900; line-height: 1; }
+.dash-stat-lbl { font-size: .85rem; opacity: .7; margin-top: 3px; }
+.hist-head { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.hist-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.hist-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; background: var(--card, #fff); border: 2px solid var(--line, #e7e7ef); text-decoration: none; color: inherit; transition: border-color .12s, transform .12s; }
+.hist-row:hover { border-color: var(--brand, #7048e8); transform: translateX(2px); }
+.hist-ic { flex: 0 0 auto; }
+.hist-main { flex: 1 1 auto; min-width: 0; }
+.hist-title { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-meta { font-size: .85rem; opacity: .75; margin-top: 2px; }
+.hist-date { flex: 0 0 auto; font-size: .82rem; opacity: .6; white-space: nowrap; }
+.hist-del { flex: 0 0 auto; border: 0; background: transparent; cursor: pointer; font-size: 1rem; opacity: .5; padding: 4px; border-radius: 8px; }
+.hist-del:hover { opacity: 1; background: #ffe3e3; }
+
+/* ===== Saqlangan hisobot sahifasi ===== */
+.back-link { display: inline-block; margin-bottom: 10px; font-weight: 700; text-decoration: none; opacity: .8; }
+.back-link:hover { opacity: 1; }
+.report-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.report-head .rh-main { flex: 1 1 auto; min-width: 0; }
+.report-head h1 { margin: 0; }
+.card.report.open { display: block; }
+.card.report.open > .rep-tiles { margin-top: 0; }
+@media (max-width: 560px) { .hist-date { display: none; } .dash-action { font-size: .95rem; } }

@@ -6,8 +6,8 @@
   const app = $('#app');
   const params = new URLSearchParams(location.search);
   const next = (() => {
-    const n = params.get('next') || '/library';
-    return /^\/[a-z]/i.test(n) && !n.startsWith('//') ? n : '/library';
+    const n = params.get('next') || '/dashboard';
+    return /^\/[a-z]/i.test(n) && !n.startsWith('//') ? n : '/dashboard';
   })();
   let mode = params.get('mode') === 'register' ? 'register' : 'login';
 

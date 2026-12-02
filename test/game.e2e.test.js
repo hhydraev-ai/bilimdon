@@ -16,6 +16,7 @@ const { server, io: ioServer, store } = require('../server');
 
 let base;
 let COOKIE = '';
+let OWNER = '';
 async function register(email, name = 'Ustoz') {
   const r = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email, password: 'parol12345' }) });
   const c = (r.headers.get('set-cookie') || '').split(';')[0];
@@ -26,6 +27,7 @@ test.before(async () => {
   await new Promise((r) => server.listen(0, () => { base = `http://localhost:${server.address().port}`; r(); }));
   const reg = await register('ustoz@example.com');
   COOKIE = reg.cookie;
+  OWNER = reg.body.user.id;
 });
 const opened = [];
 test.after(() => new Promise((r) => { opened.forEach((s) => s.close()); ioServer.close(); server.close(); store.close().finally(() => setTimeout(r, 50)); }));
@@ -190,6 +192,14 @@ test('klassik rejim: lobby → savollar → natija → reyting → podium', asyn
   assert.ok(podiumData.all.every((p) => Array.isArray(p.answers) && p.answers.length === podiumData.summary.length));
   const ali = podiumData.all.find((p) => p.name === 'Ali');
   assert.ok(ali.answers.some((r) => r && r.ok && typeof r.ms === 'number'), "Ali to'g'ri javoblari vaqt bilan");
+
+  // O'yin tugagach hisobot tarixga saqlanadi
+  const saved = store.listReports(OWNER);
+  assert.ok(saved.length >= 1, 'hisobot saqlanishi kerak');
+  assert.strictEqual(saved[0].players, 3);
+  assert.ok(typeof saved[0].accuracy === 'number');
+  const full = store.getReport(saved[0].id);
+  assert.ok(full && full.data && Array.isArray(full.data.summary) && Array.isArray(full.data.all));
 
   host.close();
   ps.forEach((p) => p.close());
