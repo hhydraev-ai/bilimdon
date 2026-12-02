@@ -13,9 +13,20 @@
   let lastRender = null;
   let lastScore = 0;
 
-  const save = () => sessionStorage.setItem(SAVE_KEY, JSON.stringify(me));
-  const load = () => { try { return JSON.parse(sessionStorage.getItem(SAVE_KEY)); } catch (e) { return null; } };
-  const forget = () => { sessionStorage.removeItem(SAVE_KEY); me = null; FX.applyTheme('default'); };
+  // O'yin holati brauzer yopilsa ham saqlanadi (6 soat) — internet uzilsa yoki sahifa yopilsa, davom ettirish mumkin
+  const SAVE_TTL = 6 * 3600e3;
+  const save = () => { try { if (me) localStorage.setItem(SAVE_KEY, JSON.stringify({ ...me, savedAt: Date.now() })); } catch (e) { /* */ } };
+  const load = () => {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(SAVE_KEY) || sessionStorage.getItem(SAVE_KEY)); } catch (e) { v = null; }
+    if (v && v.savedAt && Date.now() - v.savedAt > SAVE_TTL) v = null;
+    return v;
+  };
+  const forget = () => {
+    try { localStorage.removeItem(SAVE_KEY); sessionStorage.removeItem(SAVE_KEY); } catch (e) { /* */ }
+    me = null;
+    FX.applyTheme('default');
+  };
   const av = (a, size, cls) => h('span', { class: 'av-wrap', html: ART.avatar(a, size, cls) });
 
   I18N.onChange(() => lastRender && lastRender());
@@ -184,7 +195,7 @@
       app.classList.remove('offline');
       if (me && me.token) rejoin();
     });
-    socket.on('disconnect', () => app.classList.add('offline'));
+    socket.on('disconnect', () => { app.dataset.offline = t('offlineMsg'); app.classList.add('offline'); });
     socket.on('phase', handle);
     socket.on('kicked', () => { forget(); message('waving-hand', t('kickedTitle'), t('kickedText')); });
     socket.on('ended', () => { forget(); message('waving-hand', t('endedTitle'), t('endedText')); });
@@ -637,18 +648,49 @@
       h('button', { class: 'btn btn-light', onclick: () => renderJoin() }, t('backHome'))), { bar: false }));
   }
 
-  // ---------- ishga tushirish ----------
-  const saved = load();
-  if (saved && saved.token) {
+  // ---------- qayta kirish: davom etish yoki qaytadan boshlash ----------
+  function resumeSaved(saved) {
     me = saved;
     FX.applyTheme(me.theme);
     if (me.lang) I18N.setLang(me.lang);
     setupGuard();
     render(() => frame('wait', h('div', { class: 'center-msg' }, h('div', { class: 'spinner' }), h('h2', {}, t('reconnecting')))));
     connect();
-  } else {
-    const pin = (params.get('pin') || '').replace(/\D/g, '').slice(0, 6);
+  }
+
+  function startOver(saved, pin) {
+    connect();
+    socket.emit('player:leave', { pin: saved.pin, token: saved.token });
+    forget();
     renderJoin(null, pin);
     if (pin.length === 6) checkPin(pin, $('.form-error'));
+  }
+
+  function renderResume(saved, g, urlPin) {
+    FX.applyTheme(g.theme || saved.theme);
+    const otherPin = urlPin && urlPin !== saved.pin ? urlPin : '';
+    render(() => frame('resume', h('div', { class: 'center-msg resume-box' },
+      saved.avatar ? av(saved.avatar, 96, 'big-av') : big('game-die'),
+      h('h1', {}, t('resume.title')),
+      h('p', { class: 'resume-game' }, h('b', {}, g.title || saved.title || ''), ' · ', t('pin'), ' ', saved.pin),
+      h('p', {}, t('resume.as', { name: saved.name || '' }), typeof saved.score === 'number' ? h('span', {}, ' · ', fmt(saved.score), ' ', t('points')) : null),
+      h('div', { class: 'resume-actions' },
+        h('button', { class: 'btn btn-accent btn-lg', onclick: () => resumeSaved(saved) }, '▶ ', t('resume.continue')),
+        h('button', { class: 'btn btn-light', onclick: () => startOver(saved, otherPin || saved.pin) }, otherPin ? t('resume.newGame', { pin: otherPin }) : t('resume.restart'))),
+      h('p', { class: 'muted small' }, otherPin ? t('resume.newGameNote') : t('resume.restartNote'))), { bar: false }));
+  }
+
+  // ---------- ishga tushirish ----------
+  const saved = load();
+  const urlPin = (params.get('pin') || '').replace(/\D/g, '').slice(0, 6);
+  if (saved && saved.token && saved.pin) {
+    render(() => frame('wait', h('div', { class: 'center-msg' }, h('div', { class: 'spinner' }))));
+    fetch('/api/game/' + saved.pin).then((r) => r.json()).then((g) => {
+      if (!g || !g.exists) { forget(); renderJoin(urlPin ? null : 'gameGone', urlPin); if (urlPin.length === 6) checkPin(urlPin, $('.form-error')); return; }
+      renderResume(saved, g, urlPin);
+    }).catch(() => resumeSaved(saved)); // tarmoq yo'q — ulanish tiklanganda o'zi davom etadi
+  } else {
+    renderJoin(null, urlPin);
+    if (urlPin.length === 6) checkPin(urlPin, $('.form-error'));
   }
 })();

@@ -290,6 +290,7 @@ io.on('connection', (socket) => {
   hostAction('host:next', (g) => g.next());
   hostAction('host:kick', (g, d) => g.kick(String(d.playerId)));
   hostAction('host:lock', (g, d) => g.setLocked(d.locked));
+  hostAction('host:autoplay', (g, d) => g.setAutoplay(d.on, d.delay));
   hostAction('host:end', (g) => g.end());
   hostAction('host:close', (g) => {
     g.destroy();
@@ -361,9 +362,15 @@ io.on('connection', (socket) => {
     r(g.selfNext(socket.data.playerId));
   });
 
-  socket.on('player:leave', () => {
+  socket.on('player:leave', (data) => {
     const g = playerGame();
     if (g) g.kick(socket.data.playerId);
+    else if (data && data.pin && data.token) {
+      // Qayta kirgan o'quvchi "Qaytadan boshlash"ni tanladi — eski o'yinchini o'chiramiz
+      const g2 = games.get(String(data.pin));
+      const p = g2 && g2.playerByToken(String(data.token));
+      if (p) g2.kick(p.id);
+    }
     socket.data = {};
   });
 

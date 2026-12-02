@@ -8,6 +8,7 @@ const path = require('path');
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-'));
 process.env.READY_MS = '50';
+process.env.AUTO_SCALE = '0.02'; // autoplay: 5 s → 100 ms
 process.env.AI_PROVIDER = 'mock';
 process.env.GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com';
 const { io: Client } = require('socket.io-client');
@@ -698,4 +699,74 @@ test("halol o'yin: 'ogohlantirish' rejimida javob bloklanmaydi, faqat xabar", as
   assert.strictEqual(r.locked, false);
   assert.strictEqual((await next(host, 'cheat')).locked, false);
   [host, a].forEach((x) => x.close());
+});
+
+test("autoplay: natija va reyting o'zi o'tadi, o'yin davomida yoqib/o'chirish mumkin", async () => {
+  const quizId = await sampleQuizId();
+  const host = client();
+  const c = await call(host, 'host:create', { quizId, options: { mode: 'classic', autoplay: true, autoDelay: 5 } });
+  assert.strictEqual(c.opts.autoplay, true);
+  const p = client();
+  await call(p, 'player:join', { pin: c.pin, name: 'Avto' });
+  await call(host, 'host:start');
+  // 0-savol slayd (vaqtsiz) — o'zi o'tadi; 1-savol test
+  const q1 = await next(p, 'phase', (d) => d.phase === 'question' && d.index === 1);
+  await call(p, 'player:answer', { index: 1, answer: rightAnswer(q1.question) });
+  const r1 = await next(host, 'phase', (d) => d.phase === 'result' && d.index === 1);
+  assert.ok(r1.autoAt, 'natijada avtomatik o\'tish vaqti bo\'lishi kerak');
+  assert.deepStrictEqual(r1.auto, { on: true, delay: 5 });
+  await next(host, 'phase', (d) => d.phase === 'scoreboard' && d.index === 1); // tugmasiz
+  const q2 = await next(p, 'phase', (d) => d.phase === 'question' && d.index === 2);
+  // o'chiramiz: natijada to'xtab turadi
+  const off = await call(host, 'host:autoplay', { on: false });
+  assert.strictEqual(off.on, false);
+  await call(p, 'player:answer', { index: 2, answer: rightAnswer(q2.question) });
+  const r2 = await next(host, 'phase', (d) => d.phase === 'result' && d.index === 2);
+  assert.strictEqual(r2.autoAt, null);
+  await new Promise((r) => setTimeout(r, 300));
+  assert.ok(!(host.box.phase || []).some((d) => d.phase === 'scoreboard' && d.index === 2), "o'chiq paytda o'tmasligi kerak");
+  // qayta yoqamiz — joriy ekrandan hisoblaydi
+  const autoEv = next(host, 'auto', (d) => d.on);
+  assert.strictEqual((await call(host, 'host:autoplay', { on: true, delay: 10 })).delay, 10);
+  assert.ok((await autoEv).autoAt);
+  await next(host, 'phase', (d) => d.phase === 'scoreboard' && d.index === 2);
+  // o'yinchi autoplay'ni boshqara olmaydi
+  assert.strictEqual((await call(p, 'host:autoplay', { on: false })).error, 'notHost');
+  await call(host, 'host:close');
+  host.close();
+  p.close();
+});
+
+test("qayta kirish: savol o'rtasida uzilsa ball saqlanadi; 'qaytadan boshlash' eski o'yinchini o'chiradi", async () => {
+  const quizId = await sampleQuizId();
+  const host = client();
+  const c = await call(host, 'host:create', { quizId, options: { mode: 'classic' } });
+  const p = client();
+  const j = await call(p, 'player:join', { pin: c.pin, name: 'Uzildi' });
+  await call(host, 'host:start');
+  await next(host, 'phase', (d) => d.phase === 'question' && d.index === 0);
+  await call(host, 'host:next');
+  const q1 = await next(p, 'phase', (d) => d.phase === 'question' && d.index === 1);
+  await call(p, 'player:answer', { index: 1, answer: rightAnswer(q1.question) });
+  const res = await next(p, 'phase', (d) => d.phase === 'result' && d.index === 1);
+  assert.ok(res.score > 0);
+  p.close(); // internet uzildi
+  await new Promise((r) => setTimeout(r, 80));
+  const p2 = client();
+  const phaseP = next(p2, 'phase');
+  const rj = await call(p2, 'player:rejoin', { pin: c.pin, token: j.token });
+  assert.ok(rj.ok);
+  const back = await phaseP;
+  assert.strictEqual(back.phase, 'result');
+  assert.strictEqual(back.score, res.score);
+  // boshqa qurilmadan/oynadan "Qaytadan boshlash": token bilan chiqish
+  const lobbyP = next(host, 'lobby', (d) => d.players.length === 0);
+  client().emit('player:leave', { pin: c.pin, token: j.token });
+  await lobbyP;
+  await new Promise((r) => setTimeout(r, 50));
+  assert.ok('kicked' in p2.box, "eski oynaga 'kicked' yuborilishi kerak");
+  assert.strictEqual((await call(client(), 'player:rejoin', { pin: c.pin, token: j.token })).error, 'notFound');
+  await call(host, 'host:close');
+  host.close();
+  p2.close();
 });

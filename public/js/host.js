@@ -26,6 +26,35 @@
   const render = (fn) => { lastRender = fn; fn(); };
 
   // ---------- qobiq ----------
+  // ---------- avtomatik o'tish boshqaruvi (o'yin davomida yoqib/o'chirish) ----------
+  const AUTO_DELAYS = [5, 8, 10, 15];
+  let autoTick = null;
+  function autoCtl() {
+    if (autoTick) { clearInterval(autoTick); autoTick = null; }
+    if (!game || !game.opts || game.opts.mode === 'self' || !phase || phase.phase === 'podium' || phase.self) return null;
+    const on = !!game.opts.autoplay;
+    const left = h('span', { class: 'auto-left' });
+    const tick = () => {
+      const at = phase && phase.autoAt;
+      left.textContent = on && at ? ' · ' + Math.ceil(clock.left(at) / 1000) + ' s' : '';
+    };
+    tick();
+    if (on) autoTick = setInterval(tick, 250);
+    const btn = h('button', {
+      class: 'auto-btn' + (on ? ' on' : ''), 'aria-pressed': on, title: t('auto.title'),
+      onclick: () => emit('host:autoplay', { on: !on, delay: game.opts.autoDelay || 8 }),
+    }, h('span', { class: 'auto-ico' }, on ? '⏸' : '⏵'), t('auto.short'), left);
+    const sel = h('select', { class: 'auto-sel', 'aria-label': t('auto.delay'), onchange: (e) => emit('host:autoplay', { on, delay: Number(e.target.value) }) },
+      AUTO_DELAYS.map((n) => h('option', { value: n, selected: n === (game.opts.autoDelay || 8) }, n + ' s')));
+    return h('div', { class: 'auto-ctl' }, btn, sel);
+  }
+  function refreshAuto() {
+    const old = $('.auto-ctl');
+    const fresh = autoCtl();
+    if (old && fresh) old.replaceWith(fresh);
+    else if (old) old.remove();
+  }
+
   function frame(cls, body, extra = []) {
     if (stopTimer) { stopTimer(); stopTimer = null; }
     clear(app);
@@ -40,6 +69,7 @@
         game ? h('span', { class: 'top-pin' }, t('pin'), ': ', h('b', {}, game.pin)) : null,
         h('span', { class: 'spacer' }),
         extra,
+        autoCtl(),
         soundBtn, vol, fsBtn, I18N.switcher()),
       h('main', { class: 'stage' }, body));
   }
@@ -53,7 +83,7 @@
       render(() => frame('setup', h('div', { class: 'card' }, h('h2', {}, t('err.notFound')), h('a', { class: 'btn btn-dark', href: '/library' }, t('backLibrary')))));
       return;
     }
-    const opts = { mode: 'classic', teams: 2, showOnDevices: false, shuffle: false, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block' };
+    const opts = { mode: 'classic', teams: 2, showOnDevices: false, shuffle: false, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8 };
     FX.applyTheme(opts.theme, { bgImage: quiz.bgImage });
     render(() => {
       const teamsRow = h('label', { class: 'opt-row teams-row' }, t('teamCount'),
@@ -101,7 +131,12 @@
       liveOnly.append(
         h('h3', { class: 'ih' }, ic('wrapped-gift', 30), t('extras')),
         toggle('powerups', t('opt.powerups')),
-        toggle('chests', t('opt.chests')));
+        toggle('chests', t('opt.chests')),
+        h('div', { class: 'opt-row auto-opt' },
+          h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.autoplay, onchange: (e) => { opts.autoplay = e.target.checked; } }), t('auto.opt')),
+          h('select', { 'aria-label': t('auto.delay'), onchange: (e) => { opts.autoDelay = Number(e.target.value); } },
+            AUTO_DELAYS.map((n) => h('option', { value: n, selected: n === opts.autoDelay }, t('auto.after', { n }))))),
+        h('p', { class: 'muted small auto-hint' }, t('auto.hint')));
       frame('setup', h('div', { class: 'setup' },
         h('div', { class: 'setup-head' },
           h('p', { class: 'muted' }, t('youHost')),
@@ -189,8 +224,16 @@
       const pc = $('.player-count');
       if (pc) pc.textContent = String(players.length);
     });
+    socket.on('auto', (d) => {
+      if (game && game.opts) { game.opts.autoplay = d.on; game.opts.autoDelay = d.delay; }
+      clock.sync(d.serverNow);
+      if (phase) { phase.autoAt = d.autoAt; phase.auto = { on: d.on, delay: d.delay }; }
+      refreshAuto();
+      toast(d.on ? t('auto.onToast', { n: d.delay }) : t('auto.offToast'));
+    });
     socket.on('phase', (d) => {
       phase = d;
+      if (game && game.opts && d.auto) { game.opts.autoplay = d.auto.on; game.opts.autoDelay = d.auto.delay; }
       clock.sync(d.serverNow);
       musicFor(d);
       switch (d.phase) {
