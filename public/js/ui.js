@@ -118,13 +118,13 @@
     return () => { done = true; clearTimeout(t); };
   }
 
-  function toast(msg, kind = '') {
+  function toast(msg, kind = '', ms = 2600) {
     let box = $('#toasts');
     if (!box) { box = h('div', { id: 'toasts' }); document.body.appendChild(box); }
     const el = h('div', { class: 'toast ' + kind, role: 'status' }, msg);
     box.appendChild(el);
-    setTimeout(() => el.classList.add('out'), 2600);
-    setTimeout(() => el.remove(), 3000);
+    setTimeout(() => el.classList.add('out'), ms);
+    setTimeout(() => el.remove(), ms + 400);
   }
 
   const fmt = (n) => Number(n || 0).toLocaleString('ru-RU').replace(/ /g, ' ');

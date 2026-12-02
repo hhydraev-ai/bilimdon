@@ -138,7 +138,8 @@
         touch();
         overlay.remove();
         draw();
-        toast(t('ai.added', { n: r.questions.length }), 'good');
+        if (r.partial) toast(t('ai.partial', { n: r.partial.got, m: r.partial.want }), 'warn', 9000);
+        else toast(t('ai.added', { n: r.questions.length }), 'good');
       } catch (e) {
         status.textContent = t('err.' + e.message);
         go.disabled = false;

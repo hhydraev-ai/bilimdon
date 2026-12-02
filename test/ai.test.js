@@ -46,8 +46,36 @@ test("katta test bo'laklab tuziladi, uzilgan javob qutqariladi, takrorlar olib t
     assert.strictEqual(r.title, 'Mushaklar');
     assert.strictEqual(r.questions.length, 20);
     assert.strictEqual(new Set(r.questions.map((q) => q.text)).size, 20);
-    assert.strictEqual(calls[0].want, 12);
+    assert.strictEqual(calls[0].want, 20);
     assert.ok(calls.slice(1).every((c) => c.avoid));
+  } finally {
+    ai._setMock(null);
+    if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
+  }
+});
+
+test("AI limitiga (429) urilsa kutib qayta so'raydi; yetmasa 'partial' qaytaradi", async () => {
+  const prev = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'mock';
+  const mk = (from, k) => Array.from({ length: k }, (_, i) => ({ type: 'quiz', text: 'S' + (from + i), options: ['a', 'b'], correct: [0], time: 20 }));
+  try {
+    let c = 0;
+    ai._setMock(() => {
+      c++;
+      if (c === 1) return JSON.stringify({ title: 'T', questions: mk(0, 12) });
+      if (c === 2) throw Object.assign(new Error('gemini 429'), { status: 429, retryAfter: 1 });
+      return JSON.stringify({ questions: mk(100, 3) });
+    });
+    const r = await ai.generateQuiz({ topic: 'x', count: 15 });
+    assert.strictEqual(r.questions.length, 15);
+    assert.strictEqual(r.partial, undefined);
+    ai._setMock(() => {
+      throw Object.assign(new Error('gemini 429'), { status: 429, retryAfter: 1 });
+    });
+    c = 0;
+    ai._setMock(() => (++c === 1 ? JSON.stringify({ title: 'T', questions: mk(0, 12) }) : (() => { throw Object.assign(new Error('gemini 429'), { status: 429 }); })()));
+    const r2 = await ai.generateQuiz({ topic: 'x', count: 15 });
+    assert.deepStrictEqual(r2.partial, { got: 12, want: 15 });
   } finally {
     ai._setMock(null);
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
