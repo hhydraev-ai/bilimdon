@@ -26,7 +26,7 @@ liderdan ball olish yoki o'rin almashish).
 
 **Ko'rinish:** 12 ta hayvon avatari va 8 ta rang, 6 ta jonli fon mavzusi (Klassik, Kosmos, Navro'z, Qish, Sharq naqshi, Dengiz),
 viktorinaga o'z fon rasmingiz va logotipingiz, 3 ta generativ musiqa (Sokin, Shiddatli, Sharqona) va ovoz balandligi,
-konfetti, baraban bilan podium, telefonda tebranish. Barcha rasm va musiqalar loyihaning o'zida yaratilgan.
+konfetti, baraban bilan podium, telefonda tebranish.
 
 **Yana:** QR kod bilan kirish, ikki baravar ball, ketma-ket to'g'ri javob bonusi, variantlarni aralashtirish,
 o'yinchini chiqarib yuborish, lobbini qulflash, sahifa yangilansa qayta ulanish, reyting, podium,
@@ -100,5 +100,14 @@ lib/quiz.js        Viktorina ma'lumotlarini tekshirish
 lib/store.js       Viktorinalarni data/quizzes.json faylida saqlash
 public/            Sahifalar: / (o'yinchi), /library, /edit, /host
 ```
+
+## Ochiq manbalar
+
+- **3D tasvirlar:** [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) — MIT litsenziyasi (`public/img/3d/LICENSE-fluentui-emoji.txt`).
+- **Shrift:** [Nunito](https://github.com/googlefonts/nunito) — SIL Open Font License 1.1 (`public/fonts/LICENSE-nunito-OFL.txt`).
+- **Xarita:** [Natural Earth](https://www.naturalearthdata.com/) chegaralari (jamoat mulki), [world-atlas](https://github.com/topojson/world-atlas) orqali; qayta yaratish: `tools/build-map.js`.
+- Musiqa va ovoz effektlari brauzerda kod orqali yaratiladi.
+
+Barcha litsenziyalar saytdagi `/credits.html` sahifasida ham ko'rsatilgan.
 
 Litsenziya: MIT.

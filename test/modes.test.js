@@ -15,7 +15,7 @@ test('rejim sozlamalari: noma\'lum qiymatlar standartga qaytadi, mustaqilda kart
 test('avatar: chegaradan tashqari qiymat tasodifiyga almashtiriladi', () => {
   assert.deepStrictEqual(M.normalizeAvatar({ a: 3, c: 2 }), { a: 3, c: 2 });
   const r = M.normalizeAvatar({ a: 99, c: -1 });
-  assert.ok(r.a >= 0 && r.a < 12 && r.c >= 0 && r.c < 8);
+  assert.ok(r.a >= 0 && r.a < 16 && r.c >= 0 && r.c < 8);
 });
 
 test("50/50 faqat bitta javobli testda va kamida 2 ta xato variant bo'lsa", () => {

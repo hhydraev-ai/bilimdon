@@ -38,8 +38,8 @@
     }
   }
   const teamChip = (team) => h('span', { class: 'team-chip', style: { background: COLORS[team % 6] } }, t('team.' + team));
-  const hearts = (n, total = 3, cls = '') => h('span', { class: 'hearts ' + cls, 'aria-label': t('livesN', { n }) },
-    Array.from({ length: total }, (_, i) => h('span', { class: i < n ? '' : 'lost' }, '❤️')));
+  const hearts = (n, total = 3, cls = '') => h('span', { class: 'hearts-wrap ' + cls, 'aria-label': t('livesN', { n }), html: ART.hearts(n, total, cls.includes('big') ? 40 : 20) });
+  const big = (slug, size = 96) => h('div', { class: 'big-icon', html: ART.icon(slug, size) });
   const render = (fn) => { lastRender = fn; fn(); };
 
   // ---------- kirish ----------
@@ -86,7 +86,7 @@
     render(() => {
       const input = h('input', { class: 'big-input', id: 'nick', maxlength: 20, autocomplete: 'off', placeholder: t('nickPlaceholder'), 'aria-label': t('nickPlaceholder') });
       const msg = h('p', { class: 'form-error', role: 'alert' });
-      const dice = h('button', { class: 'btn btn-ghost dice', type: 'button', title: t('randomName'), 'aria-label': t('randomName'), onclick: () => { input.value = I18N.funName(); input.focus(); } }, '🎲');
+      const dice = h('button', { class: 'btn btn-ghost dice', type: 'button', title: t('randomName'), 'aria-label': t('randomName'), onclick: () => { input.value = I18N.funName(); input.focus(); }, html: ART.icon('game-die', 34) });
       const submit = h('button', { class: 'btn btn-dark btn-block', type: 'submit' }, t('letsGo'));
       const grid = h('div', { class: 'avatar-pick', role: 'radiogroup', 'aria-label': t('pickAvatar') });
       const colors = h('div', { class: 'color-pick', role: 'radiogroup', 'aria-label': t('pickColor') });
@@ -139,8 +139,8 @@
     });
     socket.on('disconnect', () => app.classList.add('offline'));
     socket.on('phase', handle);
-    socket.on('kicked', () => { forget(); message('😶', t('kickedTitle'), t('kickedText')); });
-    socket.on('ended', () => { forget(); message('👋', t('endedTitle'), t('endedText')); });
+    socket.on('kicked', () => { forget(); message('waving-hand', t('kickedTitle'), t('kickedText')); });
+    socket.on('ended', () => { forget(); message('waving-hand', t('endedTitle'), t('endedText')); });
   }
 
   function rejoin() {
@@ -180,7 +180,7 @@
       me.team !== null && me.team !== undefined ? h('p', {}, t('yourTeam'), ' ', teamChip(me.team)) : null,
       me.mode === 'survival' ? hearts(me.lives ?? 3, 3, 'big-hearts') : null,
       h('p', { class: 'mode-note' }, t('mode.' + me.mode)),
-      me.powerups ? h('p', { class: 'mode-note' }, '🃏 ', t('cardsIntro')) : null,
+      me.powerups ? h('p', { class: 'mode-note' }, h('span', { html: ART.icon('gem-stone', 22) }), ' ', t('cardsIntro')) : null,
       h('button', { class: 'btn btn-ghost small', onclick: leave }, t('leave')))));
   }
 
@@ -237,7 +237,7 @@
     if (q.text) body.append(h('h2', { class: 'qtext' }, q.text));
     if (q.image && q.type !== 'pin') body.append(h('img', { class: 'qimg', src: q.image, alt: '' }));
     if (d.spectator) {
-      body.append(h('div', { class: 'center-msg' }, h('div', { class: 'big-emoji' }, '👀'), h('h2', {}, t('spectator')), h('p', { class: 'muted' }, t('spectatorText'))));
+      body.append(h('div', { class: 'center-msg' }, big('eyes'), h('h2', {}, t('spectator')), h('p', { class: 'muted' }, t('spectatorText'))));
     } else {
       const ui = answerUI(d, q, submit);
       body.append(ui);
@@ -256,7 +256,7 @@
       }, () => {
         timedOut = true;
         if (d.self) render(() => timeUp(d));
-        else if (!d.spectator) render(() => frame('wait', h('div', { class: 'center-msg' }, h('div', { class: 'big-emoji' }, '⏰'), h('h2', {}, t('timeUp')), h('p', { class: 'muted' }, t('waitOthers')))));
+        else if (!d.spectator) render(() => frame('wait', h('div', { class: 'center-msg' }, big('timer-clock'), h('h2', {}, t('timeUp')), h('p', { class: 'muted' }, t('waitOthers')))));
       });
     } else timerEl.classList.add('hidden');
   }
@@ -266,7 +266,7 @@
     const wrap = h('div', { class: 'cards-wrap' });
     const draw = (cards, active) => {
       clear(wrap);
-      if (active) wrap.append(h('div', { class: 'card-active' }, ART.CARD_ICONS[active], ' ', t('cardOn.' + active)));
+      if (active) wrap.append(h('div', { class: 'card-active' }, h('span', { html: ART.cardIcon(active, 26) }), ' ', t('cardOn.' + active)));
       if (!cards.length) return;
       wrap.append(h('div', { class: 'cards-bar' }, cards.map((c) => h('button', {
         type: 'button', class: 'pcard', disabled: !!active, title: t('cardHelp.' + c),
@@ -277,7 +277,7 @@
           if (r.hide) hideOptions(body, r.hide);
           draw(r.cards, r.card);
         }),
-      }, ART.CARD_ICONS[c], h('small', {}, t('card.' + c))))));
+      }, h('span', { html: ART.cardIcon(c, 36) }), h('small', {}, t('card.' + c))))));
     };
     draw(d.cards || [], d.card);
     return wrap;
@@ -289,7 +289,7 @@
 
   function timeUp() {
     frame('result res-bad', h('div', { class: 'center-msg' },
-      h('div', { class: 'big-emoji' }, '⏰'), h('h1', {}, t('timeUp')),
+      big('timer-clock'), h('h1', {}, t('timeUp')),
       h('button', { class: 'btn btn-light', onclick: () => next() }, t('next'))));
   }
 
@@ -427,18 +427,18 @@
   // ---------- natija ----------
   function renderResult(d) {
     let cls = 'res-neutral';
-    let icon = '💬';
+    let icon = 'sparkles';
     let title = d.answered ? t('thanks') : t('noAnswer');
-    if (d.spectator) { icon = '👀'; title = t('spectator'); } else if (d.scored) {
-      if (d.ok) { cls = 'res-good'; icon = '✔'; title = t('correct'); sound.good(); FX.vibrate(60); } else { cls = 'res-bad'; icon = d.answered ? '✖' : '⏰'; title = d.answered ? t('wrong') : t('timeUp'); sound.bad(); FX.vibrate([180, 80, 180]); }
+    if (d.spectator) { icon = 'eyes'; title = t('spectator'); } else if (d.scored) {
+      if (d.ok) { cls = 'res-good'; icon = 'check-mark-button'; title = t('correct'); sound.good(); FX.vibrate(60); } else { cls = 'res-bad'; icon = d.answered ? 'cross-mark' : 'timer-clock'; title = d.answered ? t('wrong') : t('timeUp'); sound.bad(); FX.vibrate([180, 80, 180]); }
     }
     const pts = h('div', { class: 'pts' }, '+0');
     const kids = [
-      h('div', { class: 'res-icon' }, icon),
+      h('div', { class: 'res-icon', html: ART.icon(icon, 84) }),
       h('h1', {}, title),
       d.scored && d.ok ? pts : null,
-      d.card ? h('p', { class: 'card-active' }, ART.CARD_ICONS[d.card], ' ', t('cardWas.' + d.card)) : null,
-      d.scored && d.streak >= 2 ? h('div', { class: 'streak' }, h('span', { class: 'streak-fire' }, '🔥'), ' ', t('streak', { n: d.streak })) : null,
+      d.card ? h('p', { class: 'card-active' }, h('span', { html: ART.cardIcon(d.card, 24) }), ' ', t('cardWas.' + d.card)) : null,
+      d.scored && d.streak >= 2 ? h('div', { class: 'streak' }, h('span', { class: 'streak-fire', html: ART.icon('fire', 28) }), ' ', t('streak', { n: d.streak })) : null,
     ];
     // Rejimga xos
     if (d.mode === 'survival' && d.lives !== null && d.lives !== undefined) {
@@ -447,7 +447,7 @@
       if (d.lostLife) kids.push(h('p', { class: 'mode-note' }, d.alive ? t('lostLife') : t('eliminated')));
     }
     if (d.mode === 'boss' && d.boss) {
-      kids.push(h('div', { class: 'boss-mini' }, h('span', { style: { fontSize: '1.6rem' } }, '🐉'),
+      kids.push(h('div', { class: 'boss-mini' }, h('span', { html: ART.icon('dragon', 40) }),
         h('div', { class: 'hpbar' }, h('i', { style: { width: (d.boss.hp / d.boss.hpMax) * 100 + '%' } }), h('b', {}, fmt(d.boss.hp)))));
       if (d.ok && d.pts) kids.push(h('p', {}, t('youHit', { n: fmt(d.pts) })));
     }
@@ -540,7 +540,7 @@
 
   function renderFinished(d) {
     frame('finished', h('div', { class: 'center-msg' },
-      h('div', { class: 'big-emoji' }, '🏁'),
+      big('trophy'),
       h('h1', {}, t('allDone')),
       h('p', { class: 'score-big' }, fmt(d.score), ' ', h('small', {}, t('points'))),
       h('p', {}, t('correctOf', { n: d.correct, total: d.totalScored })),
@@ -550,13 +550,13 @@
 
   function renderPodium(d) {
     sound.end();
-    const medal = ['🥇', '🥈', '🥉'][d.rank - 1] || '🎉';
+    const medal = h('div', { class: 'big-icon', html: ART.medal(d.rank, 90) });
     const extra = [];
     if (d.mode === 'boss' && d.boss) extra.push(h('p', { class: d.boss.defeated ? 'victory' : 'defeat' }, d.boss.defeated ? t('bossWin') : t('bossLose')), h('p', {}, t('yourDamage', { n: fmt(d.dmg) })));
     if (d.mode === 'survival') extra.push(h('p', { class: 'mode-note' }, d.alive ? t('survived') : t('eliminated')));
     frame('podium-screen', h('div', { class: 'center-msg' },
       me.avatar ? av(me.avatar, 110, 'me-avatar') : null,
-      h('div', { class: 'big-emoji' }, medal),
+      medal,
       h('h1', {}, t('placeN', { rank: d.rank })),
       h('p', { class: 'muted' }, t('ofPlayers', { players: d.players })),
       extra,
@@ -569,7 +569,7 @@
 
   function message(emoji, title, text) {
     render(() => frame('msg', h('div', { class: 'center-msg' },
-      h('div', { class: 'big-emoji' }, emoji), h('h1', {}, title), h('p', {}, text),
+      big(emoji), h('h1', {}, title), h('p', {}, text),
       h('button', { class: 'btn btn-light', onclick: () => renderJoin() }, t('backHome'))), { bar: false }));
   }
 

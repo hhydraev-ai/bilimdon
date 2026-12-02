@@ -74,19 +74,45 @@
     }
     layer.classList.remove('custom');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const n = reduce ? 0 : { space: 0, navruz: 18, winter: 40, ornament: 0, sea: 22 }[name] || 0;
-    for (let i = 0; i < n; i++) {
-      const s = document.createElement('i');
-      s.style.left = Math.random() * 100 + '%';
-      s.style.animationDelay = -Math.random() * 20 + 's';
-      s.style.animationDuration = 8 + Math.random() * 14 + 's';
-      const size = name === 'winter' ? 4 + Math.random() * 8 : name === 'sea' ? 6 + Math.random() * 18 : 10 + Math.random() * 14;
-      s.style.width = s.style.height = size + 'px';
-      layer.appendChild(s);
+    // Mavzu bezaklari: [tasvir, harakat, soni, o'lcham min..max]
+    const DECO = {
+      default: [],
+      space: [['ringed-planet', 'float', 1, 170, 170], ['rocket', 'float', 1, 90, 90], ['glowing-star', 'float', 3, 34, 54], ['star', 'float', 4, 22, 36]],
+      navruz: [['tulip', 'fall', 4, 40, 64], ['cherry-blossom', 'fall', 5, 32, 52], ['sunflower', 'fall', 2, 44, 64], ['four-leaf-clover', 'fall', 2, 32, 44]],
+      winter: [['snowflake', 'fall', 12, 24, 58]],
+      ornament: [['sparkles', 'float', 4, 30, 46]],
+      sea: [['tropical-fish', 'swim', 4, 54, 80], ['whale', 'swim', 1, 130, 130], ['bubbles', 'rise', 6, 30, 56], ['spiral-shell', 'float', 1, 64, 64]],
+    }[name] || [];
+    if (!reduce) {
+      DECO.forEach(([slug, move, count, min, max]) => {
+        for (let i = 0; i < count; i++) {
+          const img = document.createElement('img');
+          img.src = '/img/3d/' + slug + '.webp';
+          img.alt = '';
+          img.className = 'deco ' + move;
+          const size = Math.round(min + Math.random() * (max - min));
+          img.style.width = img.style.height = size + 'px';
+          if (move === 'swim') {
+            img.style.top = 10 + Math.random() * 75 + '%';
+            img.style.animationDuration = 22 + Math.random() * 18 + 's';
+            img.style.animationDelay = -Math.random() * 30 + 's';
+          } else if (move === 'float') {
+            img.style.left = Math.random() * 92 + '%';
+            img.style.top = Math.random() * 85 + '%';
+            img.style.animationDelay = -Math.random() * 7 + 's';
+            if (slug === 'ringed-planet') { img.style.left = 'auto'; img.style.right = '3%'; img.style.top = 'auto'; img.style.bottom = '6%'; }
+            if (slug === 'rocket') { img.style.left = '5%'; img.style.top = '62%'; }
+            if (slug === 'spiral-shell') { img.style.left = '4%'; img.style.top = 'auto'; img.style.bottom = '3%'; }
+          } else {
+            img.style.left = Math.random() * 95 + '%';
+            img.style.animationDuration = 12 + Math.random() * 14 + 's';
+            img.style.animationDelay = -Math.random() * 25 + 's';
+          }
+          layer.appendChild(img);
+        }
+      });
     }
-    if (name === 'space') {
-      layer.insertAdjacentHTML('beforeend', '<b class="planet p1"></b><b class="planet p2"></b><b class="stars s1"></b><b class="stars s2"></b>');
-    }
+    if (name === 'space') layer.insertAdjacentHTML('beforeend', '<b class="stars s1"></b><b class="stars s2"></b>');
   }
 
   window.FX = { confetti, countUp, vibrate, applyTheme, THEMES };

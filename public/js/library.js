@@ -36,7 +36,8 @@
             h('button', { class: 'btn btn-ghost', onclick: () => fileInput.click() }, '⬆ ', t('importJson')),
             h('a', { class: 'btn btn-accent', href: '/edit' }, '＋ ', t('newQuiz')))),
         fileInput,
-        grid));
+        grid,
+        h('p', { class: 'muted small credits-line' }, h('a', { href: '/credits.html' }, t('credits')))));
     drawGrid();
 
     function drawGrid() {

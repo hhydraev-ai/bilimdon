@@ -3,8 +3,8 @@
   'use strict';
   const { h, $, clear, COLORS, shapeFor, typeIcon, sound, clock, countdown, toast, fmt, logo, download, api } = UI;
   const av = (a, size, cls) => h('span', { class: 'av-wrap', html: ART.avatar(a, size, cls) });
+  const ic = (slug, size = 36) => h('span', { class: 'ic', html: ART.icon(slug, size) });
   const MODES = ['classic', 'accuracy', 'team', 'self', 'race', 'survival', 'boss', 'map'];
-  const MODE_ICONS = { classic: '⚡', accuracy: '🎯', team: '👥', self: '🧭', race: '🐪', survival: '❤️', boss: '🐉', map: '🗺️' };
   const NEW_MODES = ['race', 'survival', 'boss', 'map'];
   FX.applyTheme('default');
   const t = I18N.t;
@@ -73,7 +73,7 @@
           e.currentTarget.setAttribute('aria-pressed', 'true');
           refresh();
         },
-      }, h('span', { class: 'mode-ico' }, MODE_ICONS[m]), h('b', {}, t('modeName.' + m)), h('small', {}, t('modeDesc.' + m)))));
+      }, h('span', { class: 'mode-ico', html: ART.modeIcon(m, 48) }), h('b', {}, t('modeName.' + m)), h('small', {}, t('modeDesc.' + m)))));
       const toggle = (key, label) => h('label', { class: 'opt-row' },
         h('input', { type: 'checkbox', checked: opts[key], onchange: (e) => { opts[key] = e.target.checked; } }), label);
       const themes = h('div', { class: 'theme-grid' }, FX.THEMES.map((th) => h('button', {
@@ -99,7 +99,7 @@
         : null;
       const startBtn = h('button', { class: 'btn btn-accent btn-lg', disabled: !!problemsBox, onclick: () => create(quiz, opts, startBtn) }, t('openLobby'));
       liveOnly.append(
-        h('h3', {}, '🎁 ', t('extras')),
+        h('h3', { class: 'ih' }, ic('wrapped-gift', 30), t('extras')),
         toggle('powerups', t('opt.powerups')),
         toggle('chests', t('opt.chests')));
       frame('setup', h('div', { class: 'setup' },
@@ -118,9 +118,9 @@
           toggle('streak', t('opt.streak')),
           toggle('lateJoin', t('opt.lateJoin')),
           liveOnly),
-        h('h3', {}, '🎨 ', t('themeTitle')),
+        h('h3', { class: 'ih' }, ic('artist-palette', 30), t('themeTitle')),
         themes,
-        h('h3', {}, '🎵 ', t('musicTitle')),
+        h('h3', { class: 'ih' }, ic('musical-notes', 30), t('musicTitle')),
         musics,
         h('div', { class: 'setup-actions' }, h('a', { class: 'btn btn-ghost', href: '/library' }, t('backLibrary')), startBtn)));
       refresh();
@@ -182,7 +182,7 @@
     socket.on('cardUsed', (d) => {
       let box = $('.card-toast');
       if (!box) { box = h('div', { class: 'card-toast' }); document.body.appendChild(box); }
-      const el = h('div', {}, av(d.avatar, 26), d.name, ' ', ART.CARD_ICONS[d.card]);
+      const el = h('div', {}, av(d.avatar, 26), d.name, ' ', h('span', { html: ART.cardIcon(d.card, 24) }));
       box.appendChild(el);
       setTimeout(() => el.remove(), 3500);
     });
@@ -435,10 +435,10 @@
   function modeInfoLine(d) {
     const i = d.info;
     if (!i) return null;
-    if (d.mode === 'survival') return h('p', { class: 'surv-banner' }, i.saved ? '🛟 ' + t('allWrongSavedHost') : '❤️ ' + t('aliveN', { n: i.alive }) + (i.out.length ? ' · 💀 ' + t('outN', { n: i.out.length }) : ''));
-    if (d.mode === 'boss') return h('div', { class: 'boss-mini', style: { margin: '0 auto' } }, h('span', { style: { fontSize: '1.8rem' } }, '🐉'),
+    if (d.mode === 'survival') return h('p', { class: 'surv-banner' }, i.saved ? t('allWrongSavedHost') : [ic('red-heart', 28), ' ', t('aliveN', { n: i.alive }), i.out.length ? [' · ', ic('skull', 28), ' ', t('outN', { n: i.out.length })] : null]);
+    if (d.mode === 'boss') return h('div', { class: 'boss-mini', style: { margin: '0 auto' } }, h('span', { html: ART.icon('dragon', 44) }),
       h('div', { class: 'hpbar' }, h('i', { style: { width: (i.hp / i.hpMax) * 100 + '%' } }), h('b', {}, `${fmt(i.hp)} / ${fmt(i.hpMax)}`)), h('b', { style: { color: '#ff8787' } }, '−' + fmt(i.dmg)));
-    if (d.mode === 'map' && i.events) return h('p', { class: 'result-summary' }, '🗺️ ', t('capturedN', { n: i.events.length }));
+    if (d.mode === 'map' && i.events) return h('p', { class: 'result-summary' }, ic('world-map', 28), ' ', t('capturedN', { n: i.events.length }));
     return null;
   }
 
@@ -484,7 +484,7 @@
       return h('div', { class: 'mark', style: { left: m.at * 100 + '%' } }, h('span', { html: ART.dome(['#1c7ed6', '#0ca678', '#e8590c'][SILKMAP.RACE.indexOf(m)]) + (I18N.lang === 'ru' ? c.ru : c.uz) }));
     }));
     frame('scoreboard-host', h('div', { class: 'board' },
-      boardHead(d, '🐪 ' + t('modeName.race')),
+      boardHead(d, [ic('two-hump-camel', 48), ' ', t('modeName.race')]),
       h('div', { class: 'race' }, marks, h('div', { class: 'race-finish' }), lanes.map((l) => l.el)),
       R.others ? h('p', { class: 'race-others' }, t('moreCaravans', { n: R.others })) : null), [endBtn()]);
     requestAnimationFrame(() => requestAnimationFrame(() => lanes.forEach((l) => { l.runner.style.left = l.to + '%'; })));
@@ -493,12 +493,12 @@
 
   function renderSurvival(d) {
     const S = d.survival;
-    const hearts = (n) => h('span', { class: 'hearts' }, [0, 1, 2].map((i) => h('span', { class: i < n ? '' : 'lost' }, '❤️')));
+    const hearts = (n) => h('span', { html: ART.hearts(n, 3, 24) });
     frame('scoreboard-host', h('div', { class: 'board' },
-      boardHead(d, '❤️ ' + t('modeName.survival')),
-      h('p', { class: 'surv-banner' }, S.saved ? '🛟 ' + t('allWrongSavedHost') : t('aliveOf', { n: S.alive, total: S.total })),
+      boardHead(d, [ic('red-heart', 44), ' ', t('modeName.survival')]),
+      h('p', { class: 'surv-banner' }, S.saved ? t('allWrongSavedHost') : t('aliveOf', { n: S.alive, total: S.total })),
       h('div', { class: 'surv-grid' }, S.rows.map((p) => h('div', { class: 'surv-card' + (p.alive ? '' : ' out') + (p.lost ? ' lost' : '') },
-        av(p.avatar, 44), h('span', { class: 'lname' }, p.name), p.alive ? hearts(p.lives) : h('span', {}, '💀'))))), [endBtn()]);
+        av(p.avatar, 44), h('span', { class: 'lname' }, p.name), p.alive ? hearts(p.lives) : h('span', { html: ART.icon('skull', 30) }))))), [endBtn()]);
     if (S.rows.some((r) => r.lost)) sound.bad();
   }
 
@@ -509,7 +509,7 @@
     const bar = h('i', { style: { width: (B.prevHp / B.hpMax) * 100 + '%' } });
     const label = h('b', {}, `${fmt(B.prevHp)} / ${fmt(B.hpMax)}`);
     frame('scoreboard-host', h('div', { class: 'board' },
-      boardHead(d, '🐉 ' + t('modeName.boss')),
+      boardHead(d, [ic('dragon', 48), ' ', t('modeName.boss')]),
       h('div', { class: 'boss-wrap' }, box,
         h('div', {}, h('div', { class: 'hpbar' }, bar, label),
           h('h3', { style: { marginTop: '16px' } }, t('topHitters')),
@@ -524,7 +524,7 @@
     const changed = new Set(M.events.map((e) => e.city));
     const cityName = (id) => { const c = SILKMAP.CITIES.find((x) => x.id === id); return I18N.lang === 'ru' ? c.ru : c.uz; };
     frame('scoreboard-host', h('div', { class: 'board' },
-      boardHead(d, '🗺️ ' + t('modeName.map')),
+      boardHead(d, [ic('world-map', 44), ' ', t('modeName.map')]),
       h('div', { class: 'map-wrap' },
         h('div', { html: ART.silkMap(M.owners, COLORS, { highlight: changed, lang: I18N.lang }) }),
         h('div', { class: 'map-side' },
@@ -558,7 +558,7 @@
   function renderChest(d) {
     const timer = h('p', { class: 'chest-timer' }, '');
     frame('chest-host-screen', h('div', { class: 'board' },
-      h('div', { class: 'qhost-head' }, h('span', { class: 'qcounter' }, `${d.index + 1}/${d.total}`), h('h1', {}, '🎁 ', t('chestTitle')),
+      h('div', { class: 'qhost-head' }, h('span', { class: 'qcounter' }, `${d.index + 1}/${d.total}`), h('h1', {}, ic('wrapped-gift', 44), ' ', t('chestTitle')),
         h('button', { class: 'btn btn-accent', onclick: () => emit('host:next') }, t('next'))),
       h('div', { class: 'chest-host' },
         h('div', {}, h('div', { class: 'chest-btn', html: ART.chest(false) }), h('p', { class: 'result-summary' }, t('chestEligible', { n: d.eligible })), timer),
@@ -591,13 +591,13 @@
     const place = (p, n) => p ? h('div', { class: 'place p' + n },
       av(p.avatar, 84),
       h('span', { class: 'pl-name' }, p.name),
-      h('span', { class: 'pl-score' }, d.mode === 'survival' ? (p.alive ? '❤️'.repeat(Math.max(1, p.lives)) : '💀') + ' · ' + fmt(p.score) : fmt(p.score)),
-      h('div', { class: 'pl-block' }, h('span', { class: 'medal' }, ['🥇', '🥈', '🥉'][n - 1]))) : h('div', { class: 'place p' + n + ' empty' });
+      h('span', { class: 'pl-score' }, d.mode === 'survival' ? h('span', { html: p.alive ? ART.hearts(p.lives, 3, 20) : ART.icon('skull', 22) }) : null, ' ', fmt(p.score)),
+      h('div', { class: 'pl-block' }, h('span', { class: 'medal', html: ART.medal(n, 64) }))) : h('div', { class: 'place p' + n + ' empty' });
     const podium = h('div', { class: 'podium' }, place(d.top[1], 2), place(d.top[0], 1), place(d.top[2], 3));
     const banners = [];
-    if (d.boss) banners.push(h('div', { class: d.boss.defeated ? 'victory' : 'defeat' }, d.boss.defeated ? '🏆 ' + t('bossWinHost') : '🐉 ' + t('bossLoseHost')));
-    if (d.mvp && d.mvp.dmg) banners.push(h('p', { class: 'team-win' }, '⚔️ ', t('mvp', { name: d.mvp.name, n: fmt(d.mvp.dmg) })));
-    if (d.teams && d.teams.length) banners.push(h('div', { class: 'team-win' }, '🏆 ', t('teamWins', { team: t('team.' + d.teams[0].team) }), d.mode === 'map' ? ' · ' + t('citiesN', { n: d.teams[0].cities }) : ''));
+    if (d.boss) banners.push(h('div', { class: d.boss.defeated ? 'victory' : 'defeat' }, d.boss.defeated ? [ic('trophy', 40), ' ', t('bossWinHost')] : [ic('dragon', 40), ' ', t('bossLoseHost')]));
+    if (d.mvp && d.mvp.dmg) banners.push(h('p', { class: 'team-win' }, ic('crossed-swords', 34), ' ', t('mvp', { name: d.mvp.name, n: fmt(d.mvp.dmg) })));
+    if (d.teams && d.teams.length) banners.push(h('div', { class: 'team-win' }, ic('trophy', 38), ' ', t('teamWins', { team: t('team.' + d.teams[0].team) }), d.mode === 'map' ? ' · ' + t('citiesN', { n: d.teams[0].cities }) : ''));
     frame('podium-host', h('div', { class: 'podium-wrap' },
       h('h1', {}, d.title),
       banners,
