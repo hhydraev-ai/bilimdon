@@ -303,3 +303,180 @@ test("REST: viktorina yaratish, tahrirlash, o'chirish", async () => {
   assert.ok((await j('DELETE', '/api/quizzes/' + made.id)).ok);
   assert.strictEqual((await fetch(base + '/api/quizzes/' + made.id)).status, 404);
 });
+
+// ---------- yangi rejimlar ----------
+async function startGame(options, names) {
+  const quizId = await sampleQuizId();
+  const host = client();
+  const c = await call(host, 'host:create', { quizId, options });
+  assert.ok(c.ok, JSON.stringify(c));
+  const ps = [];
+  for (const n of names) {
+    const s = client();
+    const r = await call(s, 'player:join', { pin: c.pin, name: n, avatar: { a: 2, c: 1 } });
+    assert.ok(r.ok, JSON.stringify(r));
+    s.info = r;
+    ps.push(s);
+  }
+  await call(host, 'host:start');
+  await next(host, 'phase', (d) => d.phase === 'question' && d.question.type === 'slide');
+  await call(host, 'host:next');
+  return { host, ps, pin: c.pin };
+}
+
+// Bitta ballik savolni o'ynash: answers[i] = true (to'g'ri) | false (xato) | null (javobsiz)
+async function playQuestion(host, ps, answers) {
+  const hq = await next(host, 'phase', (d) => d.phase === 'question');
+  const pq = await Promise.all(ps.map((p) => next(p, 'phase', (d) => d.phase === 'question' && d.index === hq.index)));
+  for (let i = 0; i < ps.length; i++) {
+    if (answers[i] === null || pq[i].spectator) continue;
+    const ans = answers[i] ? rightAnswer(pq[i].question) : wrongAnswer(pq[i].question);
+    await call(ps[i], 'player:answer', { index: hq.index, answer: ans });
+  }
+  await call(host, 'host:next').catch(() => {});
+  const res = await next(host, 'phase', (d) => d.phase === 'result' && d.index === hq.index);
+  const pres = await Promise.all(ps.map((p) => next(p, 'phase', (d) => d.phase === 'result' && d.index === hq.index)));
+  return { hq, pq, res, pres };
+}
+
+test("omon qolish: 3 jon, xato jon oladi, oxirgi qolgan g'olib", async () => {
+  const { host, ps } = await startGame({ mode: 'survival' }, ['Tirik', 'Yiqilgan']);
+  assert.strictEqual(ps[0].info.lives, 3);
+  for (let k = 0; k < 3; k++) {
+    const { res, pres } = await playQuestion(host, ps, [true, false]);
+    assert.strictEqual(pres[1].lives, 2 - k);
+    assert.strictEqual(pres[1].lostLife, true);
+    if (k < 2) {
+      assert.strictEqual(res.last, false);
+      await call(host, 'host:next');
+      const sb = await next(host, 'phase', (d) => d.phase === 'scoreboard');
+      assert.strictEqual(sb.survival.alive, 2);
+      await call(host, 'host:next');
+    } else {
+      assert.strictEqual(pres[1].alive, false);
+      assert.strictEqual(res.last, true, "bitta qolganda o'yin tugaydi");
+    }
+  }
+  await call(host, 'host:next'); // yakuniy holat
+  const sb = await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  assert.strictEqual(sb.survival.alive, 1);
+  await call(host, 'host:next');
+  const pod = await next(host, 'phase', (d) => d.phase === 'podium');
+  assert.strictEqual(pod.top[0].name, 'Tirik');
+  [host, ...ps].forEach((s) => s.close());
+});
+
+test("omon qolish: hamma xato qilsa hech kim jon yo'qotmaydi", async () => {
+  const { host, ps } = await startGame({ mode: 'survival' }, ['A1', 'B1']);
+  const { pres } = await playQuestion(host, ps, [false, false]);
+  assert.deepStrictEqual(pres.map((r) => r.lives), [3, 3]);
+  assert.ok(pres[0].saved);
+  [host, ...ps].forEach((s) => s.close());
+});
+
+test('ajdarho jangi: to\'g\'ri javoblar ajdarho jonini kamaytiradi', async () => {
+  const { host, ps } = await startGame({ mode: 'boss' }, ['Botir', 'Polvon']);
+  const { res } = await playQuestion(host, ps, [true, true]);
+  assert.ok(res.info.hp < res.info.hpMax);
+  assert.strictEqual(res.info.hpMax - res.info.hp, res.info.dmg);
+  await call(host, 'host:next');
+  const sb = await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  assert.strictEqual(sb.boss.hitters.length, 2);
+  await call(host, 'host:end');
+  const pod = await next(host, 'phase', (d) => d.phase === 'podium');
+  assert.strictEqual(pod.boss.defeated, false);
+  assert.ok(pod.mvp);
+  [host, ...ps].forEach((s) => s.close());
+});
+
+test("jamoa xaritasi: to'g'ri javob bergan jamoa shahar egallaydi", async () => {
+  const { host, ps } = await startGame({ mode: 'map', teams: 2 }, ['J1', 'J2']);
+  assert.notStrictEqual(ps[0].info.team, ps[1].info.team);
+  const answers = ps.map((p) => p.info.team === 0);
+  await playQuestion(host, ps, answers);
+  await call(host, 'host:next');
+  const sb = await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  assert.strictEqual(sb.map.events.length, 3);
+  assert.ok(sb.map.events.every((e) => e.team === 0));
+  const t0 = sb.teams.find((x) => x.team === 0);
+  assert.strictEqual(t0.cities, 4);
+  [host, ...ps].forEach((s) => s.close());
+});
+
+test("karvon poygasi: reyting bosqichida yo'laklar va marra", async () => {
+  const { host, ps } = await startGame({ mode: 'race' }, ['Tez', 'Sekin']);
+  await playQuestion(host, ps, [true, false]);
+  await call(host, 'host:next');
+  const sb = await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  assert.ok(sb.race.finish > 1000);
+  assert.strictEqual(sb.race.lanes[0].name, 'Tez');
+  assert.strictEqual(sb.race.lanes[0].prev, 0);
+  [host, ...ps].forEach((s) => s.close());
+});
+
+test("bonus kartalar: ×2 ball ikki baravar, bitta savolga bitta karta", async () => {
+  const quizId = await sampleQuizId();
+  const host = client();
+  const c = await call(host, 'host:create', { quizId, options: { mode: 'accuracy', powerups: true } });
+  const a = client();
+  const j = await call(a, 'player:join', { pin: c.pin, name: 'Kartachi' });
+  assert.strictEqual(j.cards.length, 2);
+  await call(host, 'host:start');
+  await next(host, 'phase', (d) => d.phase === 'question' && d.question.type === 'slide');
+  await call(host, 'host:next');
+  const pq = await next(a, 'phase', (d) => d.phase === 'question' && d.index === 1);
+  assert.strictEqual(pq.cards.length, 2);
+  // Kartani sinov uchun ×2 ga almashtiramiz (kartalar tasodifiy)
+  const { games } = require('../server');
+  const p = [...games.get(c.pin).players.values()][0];
+  p.cards = ['double', 'fifty'];
+  const used = await call(a, 'player:card', { index: 1, card: 'double' });
+  assert.ok(used.ok);
+  assert.strictEqual((await call(a, 'player:card', { index: 1, card: 'fifty' })).error, 'oneCard');
+  const r = next(a, 'phase', (d) => d.phase === 'result');
+  await call(a, 'player:answer', { index: 1, answer: rightAnswer(pq.question) });
+  assert.strictEqual((await r).pts, 2000);
+  // To'g'ri/noto'g'ri savolda 50/50 ishlamaydi va karta qo'lda qoladi
+  await call(host, 'host:next');
+  await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  await call(host, 'host:next');
+  await next(a, 'phase', (d) => d.phase === 'question' && d.index === 2);
+  const f = await call(a, 'player:card', { index: 2, card: 'fifty' });
+  assert.strictEqual(f.error, 'cardNotHere');
+  assert.ok(p.cards.includes('fifty'));
+  [host, a].forEach((s) => s.close());
+});
+
+test("sirli sandiq: har 3 ta ballik savoldan keyin to'g'ri javob berganlarga", async () => {
+  process.env.CHEST_MS = '400';
+  const quizId = await sampleQuizId();
+  const host = client();
+  const c = await call(host, 'host:create', { quizId, options: { mode: 'classic', chests: true } });
+  const a = client();
+  const b = client();
+  await call(a, 'player:join', { pin: c.pin, name: 'Omadli' });
+  await call(b, 'player:join', { pin: c.pin, name: 'Omadsiz' });
+  await call(host, 'host:start');
+  await next(host, 'phase', (d) => d.phase === 'question' && d.question.type === 'slide');
+  await call(host, 'host:next');
+  for (let k = 0; k < 3; k++) {
+    await playQuestion(host, [a, b], [true, false]);
+    await call(host, 'host:next');
+    if (k < 2) {
+      await next(host, 'phase', (d) => d.phase === 'scoreboard');
+      await call(host, 'host:next');
+    }
+  }
+  const hc = await next(host, 'phase', (d) => d.phase === 'chest');
+  assert.strictEqual(hc.eligible, 1);
+  const [ca, cb] = await Promise.all([next(a, 'phase', (d) => d.phase === 'chest'), next(b, 'phase', (d) => d.phase === 'chest')]);
+  assert.strictEqual(ca.eligible, true);
+  assert.strictEqual(cb.eligible, false);
+  const opened = await call(a, 'player:chest', {});
+  assert.ok(opened.ok && opened.outcome, JSON.stringify(opened));
+  assert.strictEqual((await call(b, 'player:chest', {})).error, 'noChest');
+  const feed = await next(host, 'chestFeed');
+  assert.strictEqual(feed.name, 'Omadli');
+  await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  [host, a, b].forEach((s) => s.close());
+});

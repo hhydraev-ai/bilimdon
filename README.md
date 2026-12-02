@@ -14,6 +14,20 @@ tartiblash, shkala (son tanlash), rasmda belgilash, so'rovnoma, baholash (1–10
 - **Jamoaviy** — o'yinchilar 2–6 jamoaga avtomatik bo'linadi.
 - **Mustaqil** — har kim o'z tezligida yechadi va to'g'ri javobni darhol ko'radi (uy vazifasi uchun).
 
+**Yana 4 ta maxsus rejim:**
+- **Karvon poygasi** — har to'g'ri javob karvoningizni Ipak yo'li bo'ylab Xivadan Samarqandga yaqinlashtiradi.
+- **Omon qolish** — har kimda 3 ta jon; xato javob jonni oladi (hamma xato qilsa — hech kim yo'qotmaydi), oxirgi qolgan g'olib.
+- **Ajdarho jangi** — butun sinf birga: to'g'ri javoblar ajdarhoga zarba beradi, eng kuchli jangchi alohida taqdirlanadi.
+- **Jamoa xaritasi** — jamoalar Ipak yo'li xaritasidagi 16 ta shaharni egallab, hudud uchun kurashadi.
+
+**Qiziqarli shartlar:** bonus kartalar (×2 ball, 50/50, chaqmoq — eng tez javob, qalqon — xatoda seriya va jon saqlanadi;
+har 3 ta ketma-ket to'g'ri javobga yangi karta) va har 3 ta savoldan keyin **sirli sandiq** (bonus ball, karta, jon,
+liderdan ball olish yoki o'rin almashish).
+
+**Ko'rinish:** 12 ta hayvon avatari va 8 ta rang, 6 ta jonli fon mavzusi (Klassik, Kosmos, Navro'z, Qish, Sharq naqshi, Dengiz),
+viktorinaga o'z fon rasmingiz va logotipingiz, 3 ta generativ musiqa (Sokin, Shiddatli, Sharqona) va ovoz balandligi,
+konfetti, baraban bilan podium, telefonda tebranish. Barcha rasm va musiqalar loyihaning o'zida yaratilgan.
+
 **Yana:** QR kod bilan kirish, ikki baravar ball, ketma-ket to'g'ri javob bonusi, variantlarni aralashtirish,
 o'yinchini chiqarib yuborish, lobbini qulflash, sahifa yangilansa qayta ulanish, reyting, podium,
 natijalarni Excel uchun CSV faylga yuklab olish, viktorinalarni JSON orqali import/eksport, rasm yuklash.

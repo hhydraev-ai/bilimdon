@@ -10,7 +10,7 @@
   const TIMES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
 
   let id = params.get('id') || '';
-  let quiz = { title: '', description: '', cover: '', questions: [] };
+  let quiz = { title: '', description: '', cover: '', theme: 'default', bgImage: '', logo: '', questions: [] };
   let cur = 0;
   let dirty = false;
   let saving = false;
@@ -58,7 +58,7 @@
     if (id) {
       try {
         const q = await api('GET', '/api/quizzes/' + id);
-        quiz = { title: q.title, description: q.description, cover: q.cover, questions: q.questions };
+        quiz = { title: q.title, description: q.description, cover: q.cover, theme: q.theme || 'default', bgImage: q.bgImage || '', logo: q.logo || '', questions: q.questions };
       } catch (e) {
         toast(t('err.notFound'), 'bad');
         id = '';
@@ -116,7 +116,22 @@
         h('div', { class: 'row' },
           h('button', { class: 'btn btn-ghost small', onclick: () => coverInput.click() }, t('uploadImage')),
           quiz.cover ? h('button', { class: 'btn btn-ghost small', onclick: () => { quiz.cover = ''; touch(); draw(); } }, t('remove')) : null),
-        coverInput));
+        coverInput),
+      h('label', { class: 'field' }, t('themeTitle'),
+        h('select', { onchange: (e) => { quiz.theme = e.target.value; touch(); } },
+          ['default', 'space', 'navruz', 'winter', 'ornament', 'sea'].map((th) => h('option', { value: th, selected: quiz.theme === th }, t('theme.' + th))))),
+      imageField('bgImage', t('bgImage'), 1920),
+      imageField('logo', t('logoImage'), 600));
+  }
+
+  function imageField(key, label, maxW) {
+    const input = h('input', { type: 'file', accept: 'image/*', class: 'hidden', onchange: async (e) => { quiz[key] = await readFileAsDataURL(e.target.files[0], maxW); touch(); draw(); } });
+    return h('div', { class: 'field' }, label,
+      quiz[key] ? h('img', { class: 'cover-prev', src: quiz[key], alt: '' }) : null,
+      h('div', { class: 'row' },
+        h('button', { class: 'btn btn-ghost small', onclick: () => input.click() }, t('uploadImage')),
+        quiz[key] ? h('button', { class: 'btn btn-ghost small', onclick: () => { quiz[key] = ''; touch(); draw(); } }, t('remove')) : null),
+      input);
   }
 
   function qList() {

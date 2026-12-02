@@ -42,6 +42,7 @@ const summary = (q) => ({
   title: q.title,
   description: q.description,
   cover: q.cover,
+  theme: q.theme,
   count: q.questions.length,
   types: [...new Set(q.questions.map((x) => x.type))],
   updatedAt: q.updatedAt,
@@ -80,7 +81,7 @@ const games = new Map();
 app.get('/api/game/:pin', (req, res) => {
   const g = games.get(String(req.params.pin));
   if (!g) return res.json({ exists: false });
-  res.json({ exists: true, title: g.title, error: g.canJoin() });
+  res.json({ exists: true, title: g.title, error: g.canJoin(), theme: g.opts.theme, mode: g.opts.mode });
 });
 
 // ---------- tarmoq manzili ----------
@@ -144,7 +145,7 @@ io.on('connection', (socket) => {
     socket.data = { role: 'host', pin, hostToken: game.hostToken };
     game.joinUrl = `${baseUrl(socket)}/?pin=${pin}`;
     game.qr = await QRCode.toDataURL(game.joinUrl, { margin: 1, width: 360, color: { dark: '#0b2e33', light: '#ffffff' } });
-    r({ ok: true, pin, hostToken: game.hostToken, joinUrl: game.joinUrl, qr: game.qr, opts: game.opts, title: game.title, total: game.questions.length });
+    r({ ok: true, pin, hostToken: game.hostToken, joinUrl: game.joinUrl, qr: game.qr, opts: game.opts, title: game.title, total: game.questions.length, look: game.look });
     game.emitLobby();
   });
 
@@ -154,7 +155,7 @@ io.on('connection', (socket) => {
     if (!g || g.hostToken !== data.hostToken) return r({ error: 'notFound' });
     socket.join(g.hostRoom);
     socket.data = { role: 'host', pin: g.pin, hostToken: g.hostToken };
-    r({ ok: true, pin: g.pin, joinUrl: g.joinUrl, qr: g.qr, opts: g.opts, title: g.title, total: g.questions.length });
+    r({ ok: true, pin: g.pin, joinUrl: g.joinUrl, qr: g.qr, opts: g.opts, title: g.title, total: g.questions.length, look: g.look });
     g.resendHost();
   });
 
@@ -185,11 +186,11 @@ io.on('connection', (socket) => {
     joinTries.push(now);
     const g = games.get(String(data?.pin || ''));
     if (!g) return r({ error: 'noGame' });
-    const res = g.join(socket.id, data.name);
+    const res = g.join(socket.id, data.name, data.avatar);
     if (res.error) return r(res);
     socket.join(g.room);
     socket.data = { role: 'player', pin: g.pin, playerId: res.player.id };
-    r({ ok: true, playerId: res.player.id, token: res.player.token, name: res.player.name, team: res.player.team, mode: g.opts.mode, title: g.title });
+    r({ ok: true, token: res.player.token, ...g.joinInfo(res.player) });
     if (g.phase === 'lobby') socket.emit('phase', { phase: 'lobby' });
   });
 
@@ -202,7 +203,7 @@ io.on('connection', (socket) => {
     const p = res.player;
     socket.join(g.room);
     socket.data = { role: 'player', pin: g.pin, playerId: p.id };
-    r({ ok: true, playerId: p.id, name: p.name, team: p.team, mode: g.opts.mode, title: g.title });
+    r({ ok: true, ...g.joinInfo(p) });
     socket.emit('phase', p.last || { phase: g.phase === 'lobby' ? 'lobby' : 'wait', score: p.score });
   });
 
@@ -211,6 +212,20 @@ io.on('connection', (socket) => {
     const g = playerGame();
     if (!g) return r({ error: 'noGame' });
     r(g.answer(socket.data.playerId, Number(data?.index), data?.answer));
+  });
+
+  socket.on('player:card', (data, ack) => {
+    const r = reply(ack);
+    const g = playerGame();
+    if (!g) return r({ error: 'noGame' });
+    r(g.useCard(socket.data.playerId, Number(data?.index), String(data?.card || '')));
+  });
+
+  socket.on('player:chest', (data, ack) => {
+    const r = reply(ack);
+    const g = playerGame();
+    if (!g) return r({ error: 'noGame' });
+    r(g.openChest(socket.data.playerId));
   });
 
   socket.on('player:next', (data, ack) => {

@@ -8,31 +8,38 @@
   const SAVE_KEY = 'bd.player';
 
   let socket = null;
-  let me = null; // { pin, token, playerId, name, team, mode, score }
+  let me = null; // { pin, token, playerId, name, team, mode, score, avatar, theme, lives }
   let stopTimer = null;
   let lastRender = null;
+  let lastScore = 0;
 
   const save = () => sessionStorage.setItem(SAVE_KEY, JSON.stringify(me));
   const load = () => { try { return JSON.parse(sessionStorage.getItem(SAVE_KEY)); } catch (e) { return null; } };
-  const forget = () => { sessionStorage.removeItem(SAVE_KEY); me = null; };
+  const forget = () => { sessionStorage.removeItem(SAVE_KEY); me = null; FX.applyTheme('default'); };
+  const av = (a, size, cls) => h('span', { class: 'av-wrap', html: ART.avatar(a, size, cls) });
 
   I18N.onChange(() => lastRender && lastRender());
+  FX.applyTheme('default');
 
   // ---------- ekran qobig'i ----------
   function frame(cls, body, { bar = true, top = null } = {}) {
     if (stopTimer) { stopTimer(); stopTimer = null; }
     clear(app);
     app.className = 'screen ' + (cls || '');
-    const header = top || h('header', { class: 'topbar' }, logo(), I18N.switcher());
+    const header = top || h('header', { class: 'topbar' }, logo(), h('span', { class: 'spacer' }), I18N.switcher());
     app.append(header, h('main', { class: 'stage' }, body));
     if (bar && me) {
       app.append(h('footer', { class: 'pbar' },
+        me.avatar ? av(me.avatar, 30) : null,
         h('span', { class: 'pname' }, me.name),
+        me.mode === 'survival' && me.lives !== null ? hearts(me.lives) : null,
         me.team !== null && me.team !== undefined ? teamChip(me.team) : null,
         h('span', { class: 'pscore' }, fmt(me.score || 0))));
     }
   }
   const teamChip = (team) => h('span', { class: 'team-chip', style: { background: COLORS[team % 6] } }, t('team.' + team));
+  const hearts = (n, total = 3, cls = '') => h('span', { class: 'hearts ' + cls, 'aria-label': t('livesN', { n }) },
+    Array.from({ length: total }, (_, i) => h('span', { class: i < n ? '' : 'lost' }, '❤️')));
   const render = (fn) => { lastRender = fn; fn(); };
 
   // ---------- kirish ----------
@@ -59,39 +66,68 @@
       const g = await fetch('/api/game/' + pin).then((r) => r.json());
       if (!g.exists) { msg.textContent = t('err.noGame'); return; }
       if (g.error) { msg.textContent = t('err.' + g.error); return; }
-      renderName(pin, g.title);
+      FX.applyTheme(g.theme);
+      renderName(pin, g.title, g.mode);
     } catch (e) {
       msg.textContent = t('err.network');
     }
   }
 
-  function renderName(pin, title, err) {
+  function savedAvatar() {
+    try {
+      const a = JSON.parse(localStorage.getItem('bd.avatar'));
+      if (a && Number.isInteger(a.a) && Number.isInteger(a.c)) return a;
+    } catch (e) { /* */ }
+    return { a: Math.floor(Math.random() * ART.AVATAR_COUNT), c: Math.floor(Math.random() * ART.AVATAR_BG.length) };
+  }
+
+  function renderName(pin, title, mode) {
+    const pick = savedAvatar();
     render(() => {
       const input = h('input', { class: 'big-input', id: 'nick', maxlength: 20, autocomplete: 'off', placeholder: t('nickPlaceholder'), 'aria-label': t('nickPlaceholder') });
-      const msg = h('p', { class: 'form-error', role: 'alert' }, err ? t('err.' + err) : '');
+      const msg = h('p', { class: 'form-error', role: 'alert' });
       const dice = h('button', { class: 'btn btn-ghost dice', type: 'button', title: t('randomName'), 'aria-label': t('randomName'), onclick: () => { input.value = I18N.funName(); input.focus(); } }, '🎲');
       const submit = h('button', { class: 'btn btn-dark btn-block', type: 'submit' }, t('letsGo'));
-      const form = h('form', { class: 'card join-card', onsubmit: (e) => { e.preventDefault(); join(pin, input.value, msg, submit); } },
-        h('p', { class: 'game-title' }, title || ''), h('div', { class: 'row' }, input, dice), submit, msg);
+      const grid = h('div', { class: 'avatar-pick', role: 'radiogroup', 'aria-label': t('pickAvatar') });
+      const colors = h('div', { class: 'color-pick', role: 'radiogroup', 'aria-label': t('pickColor') });
+      const draw = () => {
+        clear(grid);
+        clear(colors);
+        for (let i = 0; i < ART.AVATAR_COUNT; i++) {
+          grid.append(h('button', { type: 'button', class: i === pick.a ? 'on' : '', 'aria-label': t('animal.' + i), 'aria-checked': i === pick.a, role: 'radio', html: ART.avatar({ a: i, c: pick.c }, 64), onclick: () => { pick.a = i; draw(); } }));
+        }
+        ART.AVATAR_BG.forEach((col, i) => colors.append(h('button', { type: 'button', class: i === pick.c ? 'on' : '', style: { background: col }, role: 'radio', 'aria-checked': i === pick.c, 'aria-label': t('colorN', { n: i + 1 }), onclick: () => { pick.c = i; draw(); } })));
+      };
+      draw();
+      const form = h('form', { class: 'card join-card', onsubmit: (e) => { e.preventDefault(); join(pin, input.value, pick, msg, submit); } },
+        h('p', { class: 'game-title' }, title || ''),
+        mode ? h('p', { class: 'muted small', style: { textAlign: 'center', margin: 0 } }, t('modeName.' + mode)) : null,
+        h('div', { class: 'row' }, input, dice),
+        h('p', { class: 'small', style: { margin: 0, fontWeight: 700 } }, t('pickAvatar')),
+        grid, colors, submit, msg);
       frame('join', [form, h('button', { class: 'host-link linklike', onclick: () => renderJoin() }, t('otherPin'))], { bar: false });
       setTimeout(() => input.focus(), 50);
     });
   }
 
-  function join(pin, name, msg, btn) {
+  function join(pin, name, avatar, msg, btn) {
     name = name.replace(/\s+/g, ' ').trim();
     if (!name) { msg.textContent = t('err.noName'); return; }
     btn.disabled = true;
+    localStorage.setItem('bd.avatar', JSON.stringify(avatar));
     connect();
-    socket.emit('player:join', { pin, name }, (r) => {
+    socket.emit('player:join', { pin, name, avatar }, (r) => {
       btn.disabled = false;
       if (!r || r.error) { msg.textContent = t('err.' + ((r && r.error) || 'network')); return; }
-      me = { pin, token: r.token, playerId: r.playerId, name: r.name, team: r.team, mode: r.mode, title: r.title, score: 0 };
+      me = { pin, token: r.token, score: 0, ...pickInfo(r) };
       save();
+      FX.applyTheme(me.theme);
       sound.join();
+      FX.vibrate(40);
       renderLobby();
     });
   }
+  const pickInfo = (r) => ({ playerId: r.playerId, name: r.name, team: r.team, mode: r.mode, title: r.title, avatar: r.avatar, theme: r.theme, lives: r.lives, powerups: r.powerups });
 
   // ---------- ulanish ----------
   function connect() {
@@ -110,20 +146,24 @@
   function rejoin() {
     socket.emit('player:rejoin', { pin: me.pin, token: me.token }, (r) => {
       if (!r || r.error) { forget(); renderJoin(r && r.error === 'noGame' ? 'gameGone' : null); return; }
-      Object.assign(me, { name: r.name, team: r.team, mode: r.mode });
+      Object.assign(me, pickInfo(r));
       save();
+      FX.applyTheme(me.theme);
     });
   }
 
   function handle(d) {
     if (!me) return;
     clock.sync(d.serverNow);
-    if (typeof d.score === 'number') { me.score = d.score; save(); }
+    if (typeof d.score === 'number') { lastScore = me.score || 0; me.score = d.score; }
+    if (typeof d.lives === 'number') me.lives = d.lives;
+    save();
     switch (d.phase) {
       case 'lobby': return renderLobby();
       case 'ready': return render(() => renderReady(d));
       case 'question': return render(() => (d.answered ? renderAnswered() : renderQuestion(d)));
       case 'result': return render(() => renderResult(d));
+      case 'chest': return render(() => renderChest(d));
       case 'wait': return render(() => renderWait());
       case 'finished': return render(() => renderFinished(d));
       case 'podium': return render(() => renderPodium(d));
@@ -134,11 +174,13 @@
   // ---------- o'yin ekranlari ----------
   function renderLobby() {
     render(() => frame('lobby', h('div', { class: 'center-msg' },
-      h('div', { class: 'pulse-dot' }),
+      me.avatar ? av(me.avatar, 120, 'me-avatar') : h('div', { class: 'pulse-dot' }),
       h('h1', {}, t('youAreIn')),
       h('p', { class: 'muted' }, t('seeName')),
       me.team !== null && me.team !== undefined ? h('p', {}, t('yourTeam'), ' ', teamChip(me.team)) : null,
+      me.mode === 'survival' ? hearts(me.lives ?? 3, 3, 'big-hearts') : null,
       h('p', { class: 'mode-note' }, t('mode.' + me.mode)),
+      me.powerups ? h('p', { class: 'mode-note' }, '🃏 ', t('cardsIntro')) : null,
       h('button', { class: 'btn btn-ghost small', onclick: leave }, t('leave')))));
   }
 
@@ -184,7 +226,7 @@
       socket.emit('player:answer', { index: d.index, answer }, (r) => {
         sending = false;
         app.classList.remove('sending');
-        if (r && r.ok) { if (!d.self) renderAnswered(); return; }
+        if (r && r.ok) { FX.vibrate(25); if (!d.self) renderAnswered(); return; }
         const code = (r && r.error) || 'network';
         if (code === 'closed' || code === 'already') { if (!d.self) renderAnswered(); return; }
         toast(t('err.' + code), 'bad');
@@ -194,7 +236,14 @@
     const body = h('div', { class: 'qbody' });
     if (q.text) body.append(h('h2', { class: 'qtext' }, q.text));
     if (q.image && q.type !== 'pin') body.append(h('img', { class: 'qimg', src: q.image, alt: '' }));
-    body.append(answerUI(d, q, submit));
+    if (d.spectator) {
+      body.append(h('div', { class: 'center-msg' }, h('div', { class: 'big-emoji' }, '👀'), h('h2', {}, t('spectator')), h('p', { class: 'muted' }, t('spectatorText'))));
+    } else {
+      const ui = answerUI(d, q, submit);
+      body.append(ui);
+      if (d.hide) hideOptions(body, d.hide);
+      if ((d.cards && d.cards.length) || d.card) body.append(cardsBar(d, body));
+    }
 
     frame('question q-' + q.type, [timebar, body], { top: questionTop(d, timerEl) });
 
@@ -206,16 +255,39 @@
         if (changed && sec <= 5 && sec > 0) sound.tick();
       }, () => {
         timedOut = true;
-        if (d.self) {
-          render(() => timeUp(d));
-        } else {
-          render(() => frame('wait', h('div', { class: 'center-msg' }, h('div', { class: 'big-emoji' }, '⏰'), h('h2', {}, t('timeUp')), h('p', { class: 'muted' }, t('waitOthers')))));
-        }
+        if (d.self) render(() => timeUp(d));
+        else if (!d.spectator) render(() => frame('wait', h('div', { class: 'center-msg' }, h('div', { class: 'big-emoji' }, '⏰'), h('h2', {}, t('timeUp')), h('p', { class: 'muted' }, t('waitOthers')))));
       });
     } else timerEl.classList.add('hidden');
   }
 
-  function timeUp(d) {
+  // Bonus kartalar paneli
+  function cardsBar(d, body) {
+    const wrap = h('div', { class: 'cards-wrap' });
+    const draw = (cards, active) => {
+      clear(wrap);
+      if (active) wrap.append(h('div', { class: 'card-active' }, ART.CARD_ICONS[active], ' ', t('cardOn.' + active)));
+      if (!cards.length) return;
+      wrap.append(h('div', { class: 'cards-bar' }, cards.map((c) => h('button', {
+        type: 'button', class: 'pcard', disabled: !!active, title: t('cardHelp.' + c),
+        onclick: () => socket.emit('player:card', { index: d.index, card: c }, (r) => {
+          if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
+          sound.go();
+          FX.vibrate(30);
+          if (r.hide) hideOptions(body, r.hide);
+          draw(r.cards, r.card);
+        }),
+      }, ART.CARD_ICONS[c], h('small', {}, t('card.' + c))))));
+    };
+    draw(d.cards || [], d.card);
+    return wrap;
+  }
+
+  function hideOptions(root, ids) {
+    ids.forEach((id) => { const b = root.querySelector(`.answer[data-id="${id}"]`); if (b) b.classList.add('hidden-by-card'); });
+  }
+
+  function timeUp() {
     frame('result res-bad', h('div', { class: 'center-msg' },
       h('div', { class: 'big-emoji' }, '⏰'), h('h1', {}, t('timeUp')),
       h('button', { class: 'btn btn-light', onclick: () => next() }, t('next'))));
@@ -247,8 +319,8 @@
     }
   }
 
-  function tile(pos, text, onclick) {
-    return h('button', { class: 'answer', style: { background: COLORS[pos % 6] }, onclick }, shapeFor(pos), text ? h('span', { class: 'atext' }, text) : null);
+  function tile(pos, text, onclick, id) {
+    return h('button', { class: 'answer', 'data-id': id, style: { background: COLORS[pos % 6] }, onclick }, shapeFor(pos), text ? h('span', { class: 'atext' }, text) : null);
   }
 
   function choiceGrid(q, submit, multi) {
@@ -262,7 +334,7 @@
           b.classList.toggle('picked', chosen.has(o.id));
           b.setAttribute('aria-pressed', chosen.has(o.id));
           send.disabled = !chosen.size;
-        });
+        }, o.id);
         return b;
       }));
     return multi ? h('div', { class: 'choice-wrap' }, h('p', { class: 'hint' }, t('pickMany')), grid, send) : grid;
@@ -283,7 +355,7 @@
   }
 
   function puzzleUI(q, submit) {
-    let order = q.items.map((it) => it.id);
+    const order = q.items.map((it) => it.id);
     const byId = new Map(q.items.map((it) => [it.id, it.text]));
     const list = h('ol', { class: 'puzzle' });
     const draw = () => {
@@ -357,21 +429,39 @@
     let cls = 'res-neutral';
     let icon = '💬';
     let title = d.answered ? t('thanks') : t('noAnswer');
-    if (d.scored) {
-      if (d.ok) { cls = 'res-good'; icon = '✔'; title = t('correct'); sound.good(); } else { cls = 'res-bad'; icon = d.answered ? '✖' : '⏰'; title = d.answered ? t('wrong') : t('timeUp'); sound.bad(); }
+    if (d.spectator) { icon = '👀'; title = t('spectator'); } else if (d.scored) {
+      if (d.ok) { cls = 'res-good'; icon = '✔'; title = t('correct'); sound.good(); FX.vibrate(60); } else { cls = 'res-bad'; icon = d.answered ? '✖' : '⏰'; title = d.answered ? t('wrong') : t('timeUp'); sound.bad(); FX.vibrate([180, 80, 180]); }
     }
+    const pts = h('div', { class: 'pts' }, '+0');
     const kids = [
       h('div', { class: 'res-icon' }, icon),
       h('h1', {}, title),
-      d.scored && d.ok ? h('div', { class: 'pts' }, '+' + fmt(d.pts)) : null,
-      d.scored && d.streak >= 2 ? h('div', { class: 'streak' }, '🔥 ' + t('streak', { n: d.streak })) : null,
-      d.rank ? h('p', { class: 'rank' }, t('rankOf', { rank: d.rank, players: d.players })) : null,
+      d.scored && d.ok ? pts : null,
+      d.card ? h('p', { class: 'card-active' }, ART.CARD_ICONS[d.card], ' ', t('cardWas.' + d.card)) : null,
+      d.scored && d.streak >= 2 ? h('div', { class: 'streak' }, h('span', { class: 'streak-fire' }, '🔥'), ' ', t('streak', { n: d.streak })) : null,
     ];
+    // Rejimga xos
+    if (d.mode === 'survival' && d.lives !== null && d.lives !== undefined) {
+      if (d.saved && !d.ok && !d.spectator) kids.push(h('p', { class: 'mode-note' }, t('allWrongSaved')));
+      kids.push(hearts(d.lives, 3, 'big-hearts' + (d.lostLife ? ' shake' : '')));
+      if (d.lostLife) kids.push(h('p', { class: 'mode-note' }, d.alive ? t('lostLife') : t('eliminated')));
+    }
+    if (d.mode === 'boss' && d.boss) {
+      kids.push(h('div', { class: 'boss-mini' }, h('span', { style: { fontSize: '1.6rem' } }, '🐉'),
+        h('div', { class: 'hpbar' }, h('i', { style: { width: (d.boss.hp / d.boss.hpMax) * 100 + '%' } }), h('b', {}, fmt(d.boss.hp)))));
+      if (d.ok && d.pts) kids.push(h('p', {}, t('youHit', { n: fmt(d.pts) })));
+    }
+    if (d.mode === 'map' && d.teamCities !== null && d.teamCities !== undefined) {
+      kids.push(h('p', { class: 'mode-note' }, teamChip(d.team), ' ', t('teamCitiesN', { n: d.teamCities })));
+    }
+    if (d.rank && d.mode !== 'boss' && d.mode !== 'map') kids.push(h('p', { class: 'rank' }, t('rankOf', { rank: d.rank, players: d.players })));
     if (d.self) {
       if (d.reveal) kids.push(reveal(d.reveal, d.given));
       kids.push(h('button', { class: 'btn btn-light', onclick: () => next() }, d.index + 1 >= d.total ? t('finish') : t('next')));
     }
     frame('result ' + cls, h('div', { class: 'center-msg' }, kids));
+    if (d.scored && d.ok) FX.countUp(pts, 0, d.pts, 700), setTimeout(() => { pts.textContent = '+' + fmt(d.pts); }, 750);
+    if (d.scored && d.ok && d.streak >= 3 && d.streak % 3 === 0) FX.confetti(1800, 0.4);
   }
 
   // Mustaqil rejimda to'g'ri javobni ko'rsatish
@@ -396,8 +486,8 @@
         if (given !== null && given !== undefined) line(t('yourAnswer'), fmtNum(given));
         break;
       case 'pin': {
-        const pb = h('div', { class: 'pin-box small' }, h('img', { src: q.image || '', alt: '' }));
         if (!q.image) return null;
+        const pb = h('div', { class: 'pin-box small' }, h('img', { src: q.image, alt: '' }));
         pb.append(h('span', { class: 'pin-target', style: { left: q.target.x * 100 + '%', top: q.target.y * 100 + '%', width: q.radius * 200 + '%', paddingBottom: q.radius * 200 + '%' } }));
         if (given) pb.append(h('span', { class: 'pin-marker', style: { left: given.x * 100 + '%', top: given.y * 100 + '%' } }, svgIcon('drop', 'pin-icon')));
         box.append(pb);
@@ -407,6 +497,45 @@
         return null;
     }
     return box;
+  }
+
+  // ---------- sirli sandiq ----------
+  function chestText(r) {
+    switch (r.outcome) {
+      case 'coins': return t('chest.coins', { n: fmt(r.amount) });
+      case 'card': return t('chest.card', { card: t('card.' + r.card) });
+      case 'life': return t('chest.life');
+      case 'steal': return t('chest.steal', { n: fmt(r.amount), name: r.other });
+      case 'swap': return t('chest.swap', { name: r.other });
+      default: return t('chest.empty');
+    }
+  }
+
+  function renderChest(d) {
+    const timer = h('p', { class: 'chest-timer muted' }, '');
+    if (!d.eligible) {
+      frame('chest-screen', h('div', { class: 'center-msg' }, h('div', { style: { width: '160px', opacity: 0.5 }, html: ART.chest(false) }), h('h2', {}, t('noChestTitle')), h('p', { class: 'muted' }, t('noChestText'))));
+      return;
+    }
+    const showResult = (r) => {
+      frame('chest-screen', h('div', { class: 'center-msg' },
+        h('div', { style: { width: '200px' }, html: ART.chest(true) }),
+        h('p', { class: 'chest-result' }, chestText(r))));
+      if (r.outcome !== 'empty') { sound.good(); FX.confetti(1500, 0.5); }
+      FX.vibrate(80);
+    };
+    if (d.opened) return showResult(d.opened);
+    const btn = h('button', { class: 'chest-btn', 'aria-label': t('openChest'), html: ART.chest(false), onclick: () => {
+      btn.classList.add('opening');
+      btn.disabled = true;
+      socket.emit('player:chest', {}, (r) => {
+        if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
+        if (typeof r.score === 'number') { me.score = r.score; save(); }
+        setTimeout(() => showResult(r), 500);
+      });
+    } });
+    frame('chest-screen', h('div', { class: 'center-msg' }, h('h1', {}, t('chestTitle')), btn, h('p', {}, t('tapChest')), timer));
+    stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
   }
 
   function renderFinished(d) {
@@ -422,14 +551,20 @@
   function renderPodium(d) {
     sound.end();
     const medal = ['🥇', '🥈', '🥉'][d.rank - 1] || '🎉';
+    const extra = [];
+    if (d.mode === 'boss' && d.boss) extra.push(h('p', { class: d.boss.defeated ? 'victory' : 'defeat' }, d.boss.defeated ? t('bossWin') : t('bossLose')), h('p', {}, t('yourDamage', { n: fmt(d.dmg) })));
+    if (d.mode === 'survival') extra.push(h('p', { class: 'mode-note' }, d.alive ? t('survived') : t('eliminated')));
     frame('podium-screen', h('div', { class: 'center-msg' },
+      me.avatar ? av(me.avatar, 110, 'me-avatar') : null,
       h('div', { class: 'big-emoji' }, medal),
       h('h1', {}, t('placeN', { rank: d.rank })),
       h('p', { class: 'muted' }, t('ofPlayers', { players: d.players })),
+      extra,
       h('p', { class: 'score-big' }, fmt(d.score), ' ', h('small', {}, t('points'))),
       h('p', {}, t('correctOf', { n: d.correct, total: d.totalScored })),
       d.teamRank ? h('p', {}, teamChip(d.team), ' ', t('teamPlace', { rank: d.teamRank })) : null,
       h('button', { class: 'btn btn-light', onclick: () => { forget(); renderJoin(); } }, t('playAgain'))));
+    if (d.rank <= 3 || (d.boss && d.boss.defeated)) FX.confetti(4000, d.rank === 1 ? 1 : 0.6);
   }
 
   function message(emoji, title, text) {
@@ -442,6 +577,7 @@
   const saved = load();
   if (saved && saved.token) {
     me = saved;
+    FX.applyTheme(me.theme);
     render(() => frame('wait', h('div', { class: 'center-msg' }, h('div', { class: 'spinner' }), h('h2', {}, t('reconnecting')))));
     connect();
   } else {

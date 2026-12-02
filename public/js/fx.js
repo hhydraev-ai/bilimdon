@@ -1,0 +1,93 @@
+/* Effektlar: konfetti, raqamlarni sanash, tebranish, mavzu fonlari */
+(function () {
+  'use strict';
+
+  function confetti(ms = 3500, power = 1) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = document.createElement('canvas');
+    c.className = 'confetti';
+    document.body.appendChild(c);
+    const ctx = c.getContext('2d');
+    const resize = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; };
+    resize();
+    const colors = ['#f76707', '#0ca678', '#d6336c', '#4263eb', '#ffb703', '#1098ad', '#ffffff'];
+    const N = Math.round(160 * power);
+    const parts = Array.from({ length: N }, () => ({
+      x: Math.random() * c.width,
+      y: -Math.random() * c.height * 0.5,
+      vx: (Math.random() - 0.5) * 4 * devicePixelRatio,
+      vy: (2 + Math.random() * 4) * devicePixelRatio,
+      w: (6 + Math.random() * 8) * devicePixelRatio,
+      h: (4 + Math.random() * 6) * devicePixelRatio,
+      r: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.3,
+      col: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    const t0 = performance.now();
+    function frame(now) {
+      const el = now - t0;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.globalAlpha = el > ms - 600 ? Math.max(0, (ms - el) / 600) : 1;
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vy += 0.03 * devicePixelRatio;
+        if (p.y > c.height + 20 && el < ms - 1200) { p.y = -20; p.x = Math.random() * c.width; p.vy = (2 + Math.random() * 3) * devicePixelRatio; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+      if (el < ms) requestAnimationFrame(frame); else c.remove();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function countUp(el, from, to, ms = 900) {
+    const t0 = performance.now();
+    const fmt = (n) => Math.round(n).toLocaleString('ru-RU').replace(/ /g, ' ');
+    function f(now) {
+      const k = Math.min(1, (now - t0) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(f);
+    }
+    requestAnimationFrame(f);
+  }
+
+  const vibrate = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* */ } };
+
+  // ---------- mavzular ----------
+  const THEMES = ['default', 'space', 'navruz', 'winter', 'ornament', 'sea'];
+  function applyTheme(name, look) {
+    name = THEMES.includes(name) ? name : 'default';
+    THEMES.forEach((t) => document.body.classList.remove('theme-' + t));
+    document.body.classList.add('theme-' + name);
+    let layer = document.getElementById('bgfx');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'bgfx';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.prepend(layer);
+    }
+    layer.innerHTML = '';
+    layer.style.backgroundImage = '';
+    if (look && look.bgImage) {
+      layer.classList.add('custom');
+      layer.style.backgroundImage = `linear-gradient(rgba(5,20,25,.55), rgba(5,20,25,.7)), url("${look.bgImage}")`;
+      return;
+    }
+    layer.classList.remove('custom');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const n = reduce ? 0 : { space: 0, navruz: 18, winter: 40, ornament: 0, sea: 22 }[name] || 0;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('i');
+      s.style.left = Math.random() * 100 + '%';
+      s.style.animationDelay = -Math.random() * 20 + 's';
+      s.style.animationDuration = 8 + Math.random() * 14 + 's';
+      const size = name === 'winter' ? 4 + Math.random() * 8 : name === 'sea' ? 6 + Math.random() * 18 : 10 + Math.random() * 14;
+      s.style.width = s.style.height = size + 'px';
+      layer.appendChild(s);
+    }
+    if (name === 'space') {
+      layer.insertAdjacentHTML('beforeend', '<b class="planet p1"></b><b class="planet p2"></b><b class="stars s1"></b><b class="stars s2"></b>');
+    }
+  }
+
+  window.FX = { confetti, countUp, vibrate, applyTheme, THEMES };
+})();

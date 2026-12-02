@@ -1,7 +1,12 @@
 /* Boshlovchi ekrani: rejim tanlash, lobby, savollar, natijalar, reyting, podium */
 (function () {
   'use strict';
-  const { h, $, clear, COLORS, shapeFor, svgIcon, typeIcon, sound, clock, countdown, toast, fmt, logo, download, api } = UI;
+  const { h, $, clear, COLORS, shapeFor, typeIcon, sound, clock, countdown, toast, fmt, logo, download, api } = UI;
+  const av = (a, size, cls) => h('span', { class: 'av-wrap', html: ART.avatar(a, size, cls) });
+  const MODES = ['classic', 'accuracy', 'team', 'self', 'race', 'survival', 'boss', 'map'];
+  const MODE_ICONS = { classic: '⚡', accuracy: '🎯', team: '👥', self: '🧭', race: '🐪', survival: '❤️', boss: '🐉', map: '🗺️' };
+  const NEW_MODES = ['race', 'survival', 'boss', 'map'];
+  FX.applyTheme('default');
   const t = I18N.t;
   const app = $('#app');
   const params = new URLSearchParams(location.search);
@@ -25,15 +30,17 @@
     if (stopTimer) { stopTimer(); stopTimer = null; }
     clear(app);
     app.className = 'screen ' + cls;
-    const soundBtn = h('button', { class: 'icon-btn', title: t('sound'), 'aria-label': t('sound'), onclick: () => { sound.muted = !sound.muted; soundBtn.textContent = sound.muted ? '🔇' : '🔊'; } }, sound.muted ? '🔇' : '🔊');
+    const soundBtn = h('button', { class: 'icon-btn', title: t('sound'), 'aria-label': t('sound'), onclick: () => { sound.muted = !sound.muted; soundBtn.textContent = sound.muted ? '🔇' : '🔊'; if (sound.muted) Music.stop(); else musicFor(phase); } }, sound.muted ? '🔇' : '🔊');
+    const vol = h('input', { type: 'range', class: 'vol', min: 0, max: 1, step: 0.05, value: Music.volume, title: t('volume'), 'aria-label': t('volume'), oninput: (e) => Music.setVolume(Number(e.target.value)) });
     const fsBtn = h('button', { class: 'icon-btn', title: t('fullscreen'), 'aria-label': t('fullscreen'), onclick: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {})) }, '⛶');
     app.append(
       h('header', { class: 'topbar host-top' },
         logo(),
+        game && game.look && game.look.logo ? h('img', { class: 'host-logo', src: game.look.logo, alt: '' }) : null,
         game ? h('span', { class: 'top-pin' }, t('pin'), ': ', h('b', {}, game.pin)) : null,
         h('span', { class: 'spacer' }),
         extra,
-        soundBtn, fsBtn, I18N.switcher()),
+        soundBtn, vol, fsBtn, I18N.switcher()),
       h('main', { class: 'stage' }, body));
   }
 
@@ -46,30 +53,55 @@
       render(() => frame('setup', h('div', { class: 'card' }, h('h2', {}, t('err.notFound')), h('a', { class: 'btn btn-dark', href: '/library' }, t('backLibrary')))));
       return;
     }
-    const opts = { mode: 'classic', teams: 2, showOnDevices: true, shuffle: false, streak: true, lateJoin: true };
+    const opts = { mode: 'classic', teams: 2, showOnDevices: true, shuffle: false, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false };
+    FX.applyTheme(opts.theme, { bgImage: quiz.bgImage });
     render(() => {
-      const modes = ['classic', 'accuracy', 'team', 'self'];
-      const icons = { classic: '⚡', accuracy: '🎯', team: '👥', self: '🧭' };
       const teamsRow = h('label', { class: 'opt-row teams-row' }, t('teamCount'),
         h('select', { onchange: (e) => { opts.teams = Number(e.target.value); } },
           [2, 3, 4, 5, 6].map((n) => h('option', { value: n, selected: n === opts.teams }, n))));
-      const cards = h('div', { class: 'mode-grid' }, modes.map((m) => h('button', {
-        class: 'mode-card' + (opts.mode === m ? ' on' : ''), 'aria-pressed': opts.mode === m,
+      const liveOnly = h('div', {});
+      const refresh = () => {
+        teamsRow.classList.toggle('hidden', !['team', 'map'].includes(opts.mode));
+        liveOnly.classList.toggle('hidden', opts.mode === 'self');
+      };
+      const cards = h('div', { class: 'mode-grid' }, MODES.map((m) => h('button', {
+        class: 'mode-card' + (opts.mode === m ? ' on' : '') + (NEW_MODES.includes(m) ? ' new' : ''), 'data-new': t('newBadge'), 'aria-pressed': opts.mode === m,
         onclick: (e) => {
           opts.mode = m;
           cards.querySelectorAll('.mode-card').forEach((c) => { c.classList.remove('on'); c.setAttribute('aria-pressed', 'false'); });
           e.currentTarget.classList.add('on');
           e.currentTarget.setAttribute('aria-pressed', 'true');
-          teamsRow.classList.toggle('hidden', m !== 'team');
+          refresh();
         },
-      }, h('span', { class: 'mode-ico' }, icons[m]), h('b', {}, t('modeName.' + m)), h('small', {}, t('modeDesc.' + m)))));
-      teamsRow.classList.toggle('hidden', opts.mode !== 'team');
+      }, h('span', { class: 'mode-ico' }, MODE_ICONS[m]), h('b', {}, t('modeName.' + m)), h('small', {}, t('modeDesc.' + m)))));
       const toggle = (key, label) => h('label', { class: 'opt-row' },
         h('input', { type: 'checkbox', checked: opts[key], onchange: (e) => { opts[key] = e.target.checked; } }), label);
+      const themes = h('div', { class: 'theme-grid' }, FX.THEMES.map((th) => h('button', {
+        type: 'button', class: 'theme-swatch sw-' + th + (opts.theme === th ? ' on' : ''), 'aria-pressed': opts.theme === th,
+        onclick: (e) => {
+          opts.theme = th;
+          themes.querySelectorAll('.theme-swatch').forEach((b) => b.classList.remove('on'));
+          e.currentTarget.classList.add('on');
+          FX.applyTheme(th, { bgImage: quiz.bgImage });
+        },
+      }, t('theme.' + th))));
+      const musics = h('div', { class: 'music-row' }, Music.tracks.concat('off').map((m) => h('button', {
+        type: 'button', class: opts.music === m ? 'on' : '',
+        onclick: (e) => {
+          opts.music = m;
+          musics.querySelectorAll('button').forEach((b) => b.classList.remove('on'));
+          e.currentTarget.classList.add('on');
+          if (m === 'off') Music.stop(); else Music.play(m, 'lobby');
+        },
+      }, t('music.' + m))));
       const problemsBox = quiz.problems && quiz.problems.length
         ? h('div', { class: 'warn' }, t('quizHasProblems'), ' ', h('a', { href: '/edit?id=' + quiz.id }, t('fixInEditor')))
         : null;
       const startBtn = h('button', { class: 'btn btn-accent btn-lg', disabled: !!problemsBox, onclick: () => create(quiz, opts, startBtn) }, t('openLobby'));
+      liveOnly.append(
+        h('h3', {}, '🎁 ', t('extras')),
+        toggle('powerups', t('opt.powerups')),
+        toggle('chests', t('opt.chests')));
       frame('setup', h('div', { class: 'setup' },
         h('div', { class: 'setup-head' },
           h('p', { class: 'muted' }, t('youHost')),
@@ -84,9 +116,29 @@
           toggle('showOnDevices', t('opt.showOnDevices')),
           toggle('shuffle', t('opt.shuffle')),
           toggle('streak', t('opt.streak')),
-          toggle('lateJoin', t('opt.lateJoin'))),
+          toggle('lateJoin', t('opt.lateJoin')),
+          liveOnly),
+        h('h3', {}, '🎨 ', t('themeTitle')),
+        themes,
+        h('h3', {}, '🎵 ', t('musicTitle')),
+        musics,
         h('div', { class: 'setup-actions' }, h('a', { class: 'btn btn-ghost', href: '/library' }, t('backLibrary')), startBtn)));
+      refresh();
     });
+  }
+
+  // Musiqa holati bosqichga qarab
+  function musicFor(d) {
+    if (!game || !game.opts || sound.muted) return;
+    const m = game.opts.music;
+    if (!d || m === 'off') return;
+    if (['ready', 'question'].includes(d.phase)) Music.play(m, 'question');
+    else if (d.phase === 'podium') Music.stop();
+    else Music.play(m, 'lobby');
+  }
+
+  function applyLook() {
+    if (game && game.opts) FX.applyTheme(game.opts.theme, game.look);
   }
 
   function connect() {
@@ -97,7 +149,8 @@
       if (game) socket.emit('host:rejoin', { pin: game.pin, hostToken: game.hostToken }, (r) => {
         if (!r || r.error) { sessionStorage.removeItem(SAVE_KEY); game = null; phase = null; toast(t('err.gameGone'), 'bad'); renderSetup(); return; }
         Object.assign(game, r);
-        if (!phase) { phase = { phase: 'lobby' }; render(renderLobby); }
+        applyLook();
+        if (!phase) { phase = { phase: 'lobby' }; render(renderLobby); musicFor(phase); }
       });
     });
     socket.on('disconnect', () => app.classList.add('offline'));
@@ -114,7 +167,9 @@
     socket.on('phase', (d) => {
       phase = d;
       clock.sync(d.serverNow);
+      musicFor(d);
       switch (d.phase) {
+        case 'chest': return render(() => renderChest(d));
         case 'ready': return render(() => renderReady(d));
         case 'question': return render(() => renderQuestion(d));
         case 'result': return render(() => renderResult(d));
@@ -122,6 +177,21 @@
         case 'running': return render(() => renderRunning(d));
         case 'podium': return render(() => renderPodium(d));
         default: return undefined;
+      }
+    });
+    socket.on('cardUsed', (d) => {
+      let box = $('.card-toast');
+      if (!box) { box = h('div', { class: 'card-toast' }); document.body.appendChild(box); }
+      const el = h('div', {}, av(d.avatar, 26), d.name, ' ', ART.CARD_ICONS[d.card]);
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    });
+    socket.on('chestFeed', (d) => {
+      if (phase && phase.phase === 'chest') {
+        phase.feed = (phase.feed || []).concat(d);
+        const feed = $('.chest-feed');
+        if (feed) feed.prepend(chestLine(d));
+        sound.join();
       }
     });
     socket.on('answerCount', (d) => {
@@ -137,10 +207,12 @@
     socket.emit('host:create', { quizId: quiz.id, options: opts, key: sessionStorage.getItem('bd.key') || '' }, (r) => {
       btn.disabled = false;
       if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
-      game = { pin: r.pin, hostToken: r.hostToken, joinUrl: r.joinUrl, qr: r.qr, opts: r.opts, title: r.title, total: r.total };
+      game = { pin: r.pin, hostToken: r.hostToken, joinUrl: r.joinUrl, qr: r.qr, opts: r.opts, title: r.title, total: r.total, look: r.look };
       sessionStorage.setItem(SAVE_KEY, JSON.stringify({ pin: game.pin, hostToken: game.hostToken, quiz: quizId }));
       phase = { phase: 'lobby' };
+      applyLook();
       render(renderLobby);
+      musicFor(phase);
     });
   }
 
@@ -161,7 +233,7 @@
         class: 'chip' + (p.connected ? '' : ' off'), title: t('kick'),
         style: p.team !== null && p.team !== undefined ? { background: COLORS[p.team % 6] } : null,
         onclick: () => { if (confirm(t('kickConfirm', { name: p.name }))) emit('host:kick', { playerId: p.id }); },
-      }, p.name))
+      }, av(p.avatar, 34), p.name))
       : h('p', { class: 'muted waiting' }, t('waitingPlayers')));
     const teams = game.opts.mode === 'team'
       ? h('div', { class: 'team-legend' }, Array.from({ length: game.opts.teams }, (_, i) => h('span', { class: 'team-chip', style: { background: COLORS[i % 6] } }, t('team.' + i), ' · ', players.filter((p) => p.team === i).length)))
@@ -311,13 +383,15 @@
         viz = null;
     }
     const scored = ['quiz', 'truefalse', 'type', 'puzzle', 'slider', 'pin'].includes(q.type);
-    const nextLabel = d.last ? t('finalResults') : scored ? t('scoreboard') : t('next');
+    const special = ['race', 'survival', 'boss', 'map'].includes(d.mode);
+    const nextLabel = d.last && !(scored && special) ? t('finalResults') : scored ? t('nextLabel.' + (special ? d.mode : 'scoreboard')) : t('next');
     frame('result-host', h('div', { class: 'qhost' },
       h('div', { class: 'qhost-head' },
         h('span', { class: 'qcounter' }, `${d.index + 1}/${d.total}`),
         h('h1', { class: 'qtitle' }, q.text || ''),
         h('button', { class: 'btn btn-accent', onclick: () => emit('host:next') }, nextLabel)),
       h('p', { class: 'result-summary' }, t('nAnswered', { n: s.answered }), scored ? ' · ' + t('nCorrect', { n: s.correct }) : ''),
+      modeInfoLine(d),
       viz), [endBtn()]);
   }
 
@@ -357,20 +431,106 @@
     return box;
   }
 
-  // ---------- reyting ----------
+  // ---------- natijadagi rejim satri ----------
+  function modeInfoLine(d) {
+    const i = d.info;
+    if (!i) return null;
+    if (d.mode === 'survival') return h('p', { class: 'surv-banner' }, i.saved ? '🛟 ' + t('allWrongSavedHost') : '❤️ ' + t('aliveN', { n: i.alive }) + (i.out.length ? ' · 💀 ' + t('outN', { n: i.out.length }) : ''));
+    if (d.mode === 'boss') return h('div', { class: 'boss-mini', style: { margin: '0 auto' } }, h('span', { style: { fontSize: '1.8rem' } }, '🐉'),
+      h('div', { class: 'hpbar' }, h('i', { style: { width: (i.hp / i.hpMax) * 100 + '%' } }), h('b', {}, `${fmt(i.hp)} / ${fmt(i.hpMax)}`)), h('b', { style: { color: '#ff8787' } }, '−' + fmt(i.dmg)));
+    if (d.mode === 'map' && i.events) return h('p', { class: 'result-summary' }, '🗺️ ', t('capturedN', { n: i.events.length }));
+    return null;
+  }
+
+  // ---------- reyting (rejimga qarab) ----------
+  function boardHead(d, title) {
+    return h('div', { class: 'qhost-head' },
+      h('span', { class: 'qcounter' }, `${d.index + 1}/${d.total}`),
+      h('h1', {}, title),
+      h('button', { class: 'btn btn-accent', onclick: () => emit('host:next') }, d.last ? t('finalResults') : t('next')));
+  }
+
   function renderScoreboard(d) {
+    if (d.race) return renderRace(d);
+    if (d.survival) return renderSurvival(d);
+    if (d.boss) return renderBoss(d);
+    if (d.map) return renderMap(d);
     frame('scoreboard-host', h('div', { class: 'board' },
-      h('div', { class: 'qhost-head' },
-        h('span', { class: 'qcounter' }, `${d.index + 1}/${d.total}`),
-        h('h1', {}, t('scoreboard')),
-        h('button', { class: 'btn btn-accent', onclick: () => emit('host:next') }, t('next'))),
+      boardHead(d, t('scoreboard')),
       d.teams ? teamBars(d.teams) : null,
-      h('ol', { class: 'leader' }, d.top.map((p, i) => h('li', { style: { animationDelay: i * 90 + 'ms' } },
-        h('span', { class: 'lrank' }, i + 1),
-        h('span', { class: 'lname' }, p.name, p.team !== null && p.team !== undefined ? h('span', { class: 'team-dot', style: { background: COLORS[p.team % 6] } }) : null),
-        p.delta ? h('span', { class: 'ldelta' }, '+' + fmt(p.delta)) : null,
-        h('b', { class: 'lscore' }, fmt(p.score))))),
+      leaderList(d.top),
       !d.top.length ? h('p', { class: 'muted' }, t('noPlayers')) : null), [endBtn()]);
+  }
+
+  function leaderList(top) {
+    return h('ol', { class: 'leader' }, top.map((p, i) => h('li', { style: { animationDelay: i * 90 + 'ms' } },
+      h('span', { class: 'lrank' }, i + 1),
+      av(p.avatar, 40),
+      h('span', { class: 'lname' }, p.name, p.team !== null && p.team !== undefined ? h('span', { class: 'team-dot', style: { background: COLORS[p.team % 6] } }) : null),
+      p.delta ? h('span', { class: 'ldelta' }, '+' + fmt(p.delta)) : null,
+      h('b', { class: 'lscore' }, fmt(p.score)))));
+  }
+
+  function renderRace(d) {
+    const R = d.race;
+    const pct = (sc) => Math.min(100, (sc / R.finish) * 100);
+    const lanes = R.lanes.map((p) => {
+      const runner = h('div', { class: 'runner', style: { left: pct(p.prev) + '%' } },
+        h('span', { html: ART.camel(['#d4a373', '#c08457', '#e9c49a', '#b5835a'][p.avatar ? p.avatar.c % 4 : 0]) }), av(p.avatar, 32), h('span', { class: 'rname' }, p.name, p.delta ? ' +' + fmt(p.delta) : ''));
+      return { el: h('div', { class: 'race-lane' }, runner), runner, to: pct(p.score) };
+    });
+    const marks = h('div', { class: 'race-marks' }, SILKMAP.RACE.map((m) => {
+      const c = SILKMAP.CITIES.find((x) => x.id === m.id);
+      return h('div', { class: 'mark', style: { left: m.at * 100 + '%' } }, h('span', { html: ART.dome(['#1c7ed6', '#0ca678', '#e8590c'][SILKMAP.RACE.indexOf(m)]) + (I18N.lang === 'ru' ? c.ru : c.uz) }));
+    }));
+    frame('scoreboard-host', h('div', { class: 'board' },
+      boardHead(d, '🐪 ' + t('modeName.race')),
+      h('div', { class: 'race' }, marks, h('div', { class: 'race-finish' }), lanes.map((l) => l.el)),
+      R.others ? h('p', { class: 'race-others' }, t('moreCaravans', { n: R.others })) : null), [endBtn()]);
+    requestAnimationFrame(() => requestAnimationFrame(() => lanes.forEach((l) => { l.runner.style.left = l.to + '%'; })));
+    sound.go();
+  }
+
+  function renderSurvival(d) {
+    const S = d.survival;
+    const hearts = (n) => h('span', { class: 'hearts' }, [0, 1, 2].map((i) => h('span', { class: i < n ? '' : 'lost' }, '❤️')));
+    frame('scoreboard-host', h('div', { class: 'board' },
+      boardHead(d, '❤️ ' + t('modeName.survival')),
+      h('p', { class: 'surv-banner' }, S.saved ? '🛟 ' + t('allWrongSavedHost') : t('aliveOf', { n: S.alive, total: S.total })),
+      h('div', { class: 'surv-grid' }, S.rows.map((p) => h('div', { class: 'surv-card' + (p.alive ? '' : ' out') + (p.lost ? ' lost' : '') },
+        av(p.avatar, 44), h('span', { class: 'lname' }, p.name), p.alive ? hearts(p.lives) : h('span', {}, '💀'))))), [endBtn()]);
+    if (S.rows.some((r) => r.lost)) sound.bad();
+  }
+
+  function renderBoss(d) {
+    const B = d.boss;
+    const box = h('div', { class: 'dragon-box' + (B.dmg ? ' hit' : ''), html: ART.dragon() });
+    if (B.dmg) box.append(h('span', { class: 'dmg-float' }, '−' + fmt(B.dmg)));
+    const bar = h('i', { style: { width: (B.prevHp / B.hpMax) * 100 + '%' } });
+    const label = h('b', {}, `${fmt(B.prevHp)} / ${fmt(B.hpMax)}`);
+    frame('scoreboard-host', h('div', { class: 'board' },
+      boardHead(d, '🐉 ' + t('modeName.boss')),
+      h('div', { class: 'boss-wrap' }, box,
+        h('div', {}, h('div', { class: 'hpbar' }, bar, label),
+          h('h3', { style: { marginTop: '16px' } }, t('topHitters')),
+          B.hitters.length ? leaderList(B.hitters.map((p) => ({ ...p, score: p.delta, delta: 0 }))) : h('p', { class: 'muted' }, t('noHits'))))), [endBtn()]);
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = (B.hp / B.hpMax) * 100 + '%'; FX.countUp(label, B.prevHp, B.hp, 1400); setTimeout(() => { label.textContent = `${fmt(B.hp)} / ${fmt(B.hpMax)}`; }, 1450); }));
+    if (B.dmg) sound.good();
+    if (B.defeated) setTimeout(() => { box.classList.add('dead'); FX.confetti(3500); Music.fanfare(); }, 1500);
+  }
+
+  function renderMap(d) {
+    const M = d.map;
+    const changed = new Set(M.events.map((e) => e.city));
+    const cityName = (id) => { const c = SILKMAP.CITIES.find((x) => x.id === id); return I18N.lang === 'ru' ? c.ru : c.uz; };
+    frame('scoreboard-host', h('div', { class: 'board' },
+      boardHead(d, '🗺️ ' + t('modeName.map')),
+      h('div', { class: 'map-wrap' },
+        h('div', { html: ART.silkMap(M.owners, COLORS, { highlight: changed, lang: I18N.lang }) }),
+        h('div', { class: 'map-side' },
+          (d.teams || []).map((x) => h('div', { class: 'map-team', style: { borderLeftColor: COLORS[x.team % 6] } }, t('team.' + x.team), h('b', {}, x.cities))),
+          M.events.length ? h('div', { class: 'map-events' }, M.events.map((e) => h('div', {}, h('span', { class: 'team-dot', style: { background: COLORS[e.team % 6] } }), ' ', t('team.' + e.team), ' → ', h('b', {}, cityName(e.city)), e.from !== null ? ` (${t('fromTeam', { team: t('team.' + e.from) })})` : ''))) : h('p', { class: 'muted' }, t('noCaptures'))))), [endBtn()]);
+    if (M.events.length) sound.good();
   }
 
   function teamBars(teams) {
@@ -379,6 +539,31 @@
       h('span', { class: 'tb-name' }, t('team.' + x.team), h('small', {}, ` · ${x.members}`)),
       h('div', { class: 'tb-track' }, h('div', { class: 'tb-fill', style: { width: (x.score / max) * 100 + '%', background: COLORS[x.team % 6] } })),
       h('b', {}, fmt(x.score)))));
+  }
+
+  // ---------- sirli sandiq ----------
+  function chestLine(d) {
+    let text;
+    switch (d.outcome) {
+      case 'coins': text = t('chestHost.coins', { n: fmt(d.amount) }); break;
+      case 'card': text = t('chestHost.card', { card: t('card.' + d.card) }); break;
+      case 'life': text = t('chestHost.life'); break;
+      case 'steal': text = t('chestHost.steal', { n: fmt(d.amount), name: d.other }); break;
+      case 'swap': text = t('chestHost.swap', { name: d.other }); break;
+      default: text = t('chestHost.empty');
+    }
+    return h('div', {}, av(d.avatar, 36), h('b', {}, d.name), ' — ', text);
+  }
+
+  function renderChest(d) {
+    const timer = h('p', { class: 'chest-timer' }, '');
+    frame('chest-host-screen', h('div', { class: 'board' },
+      h('div', { class: 'qhost-head' }, h('span', { class: 'qcounter' }, `${d.index + 1}/${d.total}`), h('h1', {}, '🎁 ', t('chestTitle')),
+        h('button', { class: 'btn btn-accent', onclick: () => emit('host:next') }, t('next'))),
+      h('div', { class: 'chest-host' },
+        h('div', {}, h('div', { class: 'chest-btn', html: ART.chest(false) }), h('p', { class: 'result-summary' }, t('chestEligible', { n: d.eligible })), timer),
+        h('div', { class: 'chest-feed' }, (d.feed || []).slice().reverse().map(chestLine)))), [endBtn()]);
+    stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
   }
 
   // ---------- mustaqil rejim jarayoni ----------
@@ -402,17 +587,23 @@
 
   // ---------- podium ----------
   function renderPodium(d) {
-    sound.end();
     sessionStorage.removeItem(SAVE_KEY);
     const place = (p, n) => p ? h('div', { class: 'place p' + n },
+      av(p.avatar, 84),
       h('span', { class: 'pl-name' }, p.name),
-      h('span', { class: 'pl-score' }, fmt(p.score)),
+      h('span', { class: 'pl-score' }, d.mode === 'survival' ? (p.alive ? '❤️'.repeat(Math.max(1, p.lives)) : '💀') + ' · ' + fmt(p.score) : fmt(p.score)),
       h('div', { class: 'pl-block' }, h('span', { class: 'medal' }, ['🥇', '🥈', '🥉'][n - 1]))) : h('div', { class: 'place p' + n + ' empty' });
+    const podium = h('div', { class: 'podium' }, place(d.top[1], 2), place(d.top[0], 1), place(d.top[2], 3));
+    const banners = [];
+    if (d.boss) banners.push(h('div', { class: d.boss.defeated ? 'victory' : 'defeat' }, d.boss.defeated ? '🏆 ' + t('bossWinHost') : '🐉 ' + t('bossLoseHost')));
+    if (d.mvp && d.mvp.dmg) banners.push(h('p', { class: 'team-win' }, '⚔️ ', t('mvp', { name: d.mvp.name, n: fmt(d.mvp.dmg) })));
+    if (d.teams && d.teams.length) banners.push(h('div', { class: 'team-win' }, '🏆 ', t('teamWins', { team: t('team.' + d.teams[0].team) }), d.mode === 'map' ? ' · ' + t('citiesN', { n: d.teams[0].cities }) : ''));
     frame('podium-host', h('div', { class: 'podium-wrap' },
       h('h1', {}, d.title),
-      d.teams ? h('div', { class: 'team-win' }, '🏆 ', t('teamWins', { team: t('team.' + d.teams[0].team) })) : null,
-      h('div', { class: 'podium' }, place(d.top[1], 2), place(d.top[0], 1), place(d.top[2], 3)),
-      d.teams ? teamBars(d.teams) : null,
+      banners,
+      podium,
+      d.map ? h('div', { style: { width: 'min(760px, 100%)' }, html: ART.silkMap(d.map.owners, COLORS, { lang: I18N.lang }) }) : null,
+      d.teams && d.mode !== 'map' ? teamBars(d.teams) : null,
       h('div', { class: 'podium-actions' },
         h('button', { class: 'btn btn-light', onclick: () => exportCsv(d) }, '⬇ ', t('downloadCsv')),
         h('a', { class: 'btn btn-accent', href: '/host?quiz=' + encodeURIComponent(quizId) }, t('playAgain')),
@@ -425,6 +616,10 @@
         h('h3', {}, t('perQuestion')),
         h('ol', { class: 'q-summary' }, d.summary.map((s) => h('li', {}, h('span', {}, s.text || t('type.' + s.type)), ' — ',
           s.scored ? h('b', { class: s.correctPct >= 50 ? 'good' : 'bad' }, s.correctPct + '% ' + t('correctWord')) : h('span', { class: 'muted' }, t('nAnswered', { n: s.answered }))))))), []);
+    // Baraban → 3-o'rin → 2-o'rin → 1-o'rin + konfetti
+    Music.drumroll(2.4);
+    requestAnimationFrame(() => podium.classList.add('go'));
+    setTimeout(() => { Music.fanfare(); sound.end(); FX.confetti(5000); }, 2600);
   }
 
   function exportCsv(d) {
