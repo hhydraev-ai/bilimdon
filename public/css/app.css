@@ -925,3 +925,10 @@ html:has(.modal-overlay), body:has(.modal-overlay) { overflow: hidden; }
 .time-group { display: inline-flex; align-items: flex-end; gap: 6px; }
 .time-all-btn { white-space: nowrap; }
 .time-all select { flex: 1; min-width: 0; }
+/* Kartochka tugmalari: bir qatorda, kartochkadan chiqmaydi */
+.qc-actions { flex-wrap: nowrap; min-width: 0; }
+.qc-actions > .btn { white-space: nowrap; padding-left: 14px; padding-right: 14px; min-width: 0; }
+.qc-actions > .btn-accent { flex: 1 1 auto; justify-content: center; text-align: center; }
+.qc-actions > .btn-ghost { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.qc-actions .more { flex: 0 0 auto; }
+.qc-actions .more > summary { padding-left: 12px; padding-right: 12px; }
