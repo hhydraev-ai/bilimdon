@@ -128,9 +128,10 @@ test('klassik rejim: lobby → savollar → natija → reyting → podium', asyn
   assert.ok(started.ok);
 
   let questionsSeen = 0;
+  let podiumData;
   for (;;) {
     const hp = await next(host, 'phase', (d) => ['question', 'podium'].includes(d.phase));
-    if (hp.phase === 'podium') break;
+    if (hp.phase === 'podium') { podiumData = hp; break; }
     questionsSeen++;
     const q = hp.question;
     // Boshlovchiga to'g'ri javob hali yuborilmagan bo'lishi kerak
@@ -174,6 +175,22 @@ test('klassik rejim: lobby → savollar → natija → reyting → podium', asyn
     }
   }
   assert.strictEqual(questionsSeen, 12);
+
+  // To'liq hisobot ma'lumoti: har savol taqsimoti + har o'quvchi javoblari
+  assert.ok(Array.isArray(podiumData.summary));
+  const sq = podiumData.summary.find((s) => s.type === 'quiz' && Array.isArray(s.options));
+  assert.ok(sq, "hisobotда variantли savol bo'lishi kerak");
+  assert.strictEqual(sq.counts.length, sq.options.length);
+  assert.strictEqual(sq.answered, 3);
+  assert.strictEqual(sq.correctCount, 2);
+  assert.strictEqual(sq.correctPct, 67);
+  assert.ok(sq.counts.reduce((a, b) => a + b, 0) >= 3, 'taqsimot sanoqlari');
+  assert.ok(typeof sq.avgMs === 'number' && sq.avgMs > 0);
+  assert.strictEqual(podiumData.all.length, 3);
+  assert.ok(podiumData.all.every((p) => Array.isArray(p.answers) && p.answers.length === podiumData.summary.length));
+  const ali = podiumData.all.find((p) => p.name === 'Ali');
+  assert.ok(ali.answers.some((r) => r && r.ok && typeof r.ms === 'number'), "Ali to'g'ri javoblari vaqt bilan");
+
   host.close();
   ps.forEach((p) => p.close());
 });
