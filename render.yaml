@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: bilimdon
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Viktorinalarni boshqarish uchun parol (o'zingiz kiriting)
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Neon'dagi bazaning ulanish manzili: postgresql://...
+      - key: DATABASE_URL
+        sync: false

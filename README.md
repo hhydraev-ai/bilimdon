@@ -1,0 +1,90 @@
+# Bilimdon — jonli viktorina o'yini
+
+Boshlovchi katta ekranda savollarni ko'rsatadi, o'yinchilar esa **telefonidan PIN kod bilan** ulanib javob beradi.
+Barcha savol turlari va o'yin rejimlari **tekin va cheklovsiz**. Ilova o'zbek, rus va ingliz tillarida.
+
+## Nimalar bor
+
+**11 ta savol turi:** test (2–6 variant, bir nechta to'g'ri javob ham mumkin), to'g'ri/noto'g'ri, javob yozish,
+tartiblash, shkala (son tanlash), rasmda belgilash, so'rovnoma, baholash (1–10), so'zlar buluti, ochiq savol, slayd.
+
+**4 ta o'yin rejimi:**
+- **Klassik** — hamma bir vaqtda o'ynaydi, tez va to'g'ri javob ko'proq ball oladi.
+- **Aniqlik** — tezlik hisobga olinmaydi, har bir to'g'ri javob 1000 ball.
+- **Jamoaviy** — o'yinchilar 2–6 jamoaga avtomatik bo'linadi.
+- **Mustaqil** — har kim o'z tezligida yechadi va to'g'ri javobni darhol ko'radi (uy vazifasi uchun).
+
+**Yana:** QR kod bilan kirish, ikki baravar ball, ketma-ket to'g'ri javob bonusi, variantlarni aralashtirish,
+o'yinchini chiqarib yuborish, lobbini qulflash, sahifa yangilansa qayta ulanish, reyting, podium,
+natijalarni Excel uchun CSV faylga yuklab olish, viktorinalarni JSON orqali import/eksport, rasm yuklash.
+
+## 1. Kompyuterda ishga tushirish
+
+1. [nodejs.org](https://nodejs.org) saytidan **Node.js** ni o'rnating (LTS versiyasi, 18 yoki undan yangi).
+2. Ushbu papkani oching va:
+   - **Windows:** `start.bat` faylini ikki marta bosing.
+   - **Mac / Linux:** terminalda papkaga kiring va `npm install` so'ng `npm start` yozing.
+3. Ekranda ikki manzil chiqadi:
+   ```
+   Shu kompyuterda:   http://localhost:3000/library
+   Telefonlar uchun:  http://192.168.1.25:3000
+   ```
+4. Kompyuterda birinchi manzilni oching → viktorinani tanlang → **O'ynash** → rejimni tanlang → **Lobbini ochish**.
+5. Proyektor yoki katta ekranga chiqaring. O'yinchilar QR kodni skanerlaydi yoki telefon manzilini ochib, PIN kodni kiritadi.
+
+**Muhim:** telefonlar kompyuter bilan **bitta Wi-Fi tarmog'ida** bo'lishi kerak. Windows "Ruxsat berilsinmi?"
+deb so'rasa, "Shaxsiy tarmoq" uchun ruxsat bering.
+
+## 2. Internetga joylash (istalgan joydan ulanish uchun)
+
+Shunda o'yinchilar boshqa shahardan ham, mobil internet orqali ham ulana oladi.
+
+**Render.com + Neon (ikkalasi ham tekin):**
+1. Ushbu papkani GitHub'ga yuklang.
+2. [neon.com](https://neon.com) da tekin baza yarating va **ulanish manzilini** (`postgresql://...`) nusxalang.
+   Render'ning tekin serveri uxlaganda diskdagi fayllar o'chadi, shuning uchun viktorinalar bazada saqlanadi.
+3. Render'da **New → Blueprint** ni tanlang va repozitoriyni ko'rsating (`render.yaml` tayyor).
+4. So'ralganda `ADMIN_PASSWORD` (o'zingiz o'ylab topgan parol) va `DATABASE_URL` (Neon manzili) ni kiriting.
+
+Tekin serverda 15 daqiqa hech kim kirmasa, u uxlaydi; keyingi kirishda ~1 daqiqa ichida uyg'onadi.
+O'yindan oldin sahifani bir marta ochib qo'ysangiz kifoya.
+
+Railway, Fly.io yoki o'z VPS serveringiz ham bo'ladi: `npm install && npm start`, port `PORT` o'zgaruvchisidan olinadi.
+
+## Sozlamalar (muhit o'zgaruvchilari)
+
+| O'zgaruvchi | Nima qiladi | Standart |
+| --- | --- | --- |
+| `PORT` | Server porti | `3000` |
+| `ADMIN_PASSWORD` | Viktorinalarni yaratish/tahrirlash va o'yin ochish uchun parol | yo'q (hamma uchun ochiq) |
+| `PUBLIC_URL` | QR kodda ko'rinadigan manzil, masalan `https://bilimdon.onrender.com` | avtomatik |
+| `DATABASE_URL` | PostgreSQL manzili (masalan, Neon). Berilsa, viktorinalar bazada saqlanadi | yo'q (faylda) |
+| `DATA_DIR` | Baza bo'lmasa, viktorinalar saqlanadigan papka | `./data` |
+| `MAX_PLAYERS` | Bitta o'yindagi eng ko'p o'yinchi | `500` |
+
+## Boshqaruv
+
+- **Probel / Enter / →** — keyingi bosqich (boshlovchi ekranida).
+- O'yinchi ismini lobbida bosing — o'yindan chiqariladi.
+- **⛶** — to'liq ekran, **🔊** — ovozni o'chirish/yoqish.
+
+## Tekshirish
+
+```
+npm test
+```
+13 ta test: ball hisoblash, javoblarni tekshirish va haqiqiy socket orqali boshlovchi + bir nechta o'yinchi bilan
+barcha rejimlarda to'liq o'yin.
+
+## Tuzilishi
+
+```
+server.js          Express + Socket.IO server, REST API
+lib/game.js        O'yin jarayoni: lobby, savollar, ballar, reyting, podium
+lib/scoring.js     To'g'ri javobni tekshirish va ball hisoblash
+lib/quiz.js        Viktorina ma'lumotlarini tekshirish
+lib/store.js       Viktorinalarni data/quizzes.json faylida saqlash
+public/            Sahifalar: / (o'yinchi), /library, /edit, /host
+```
+
+Litsenziya: MIT.
