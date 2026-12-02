@@ -12,6 +12,7 @@
   let id = params.get('id') || '';
   let quiz = { title: '', description: '', cover: '', theme: 'default', bgImage: '', logo: '', lang: I18N.lang, questions: [] };
   let trState = 'none';
+  let trReason = null;
   let aiOn = false;
   let cur = 0;
   let dirty = false;
@@ -62,6 +63,7 @@
         const q = await api('GET', '/api/quizzes/' + id);
         quiz = { title: q.title, description: q.description, cover: q.cover, theme: q.theme || 'default', bgImage: q.bgImage || '', logo: q.logo || '', lang: q.lang || 'uz', questions: q.questions };
         trState = q.trState || 'none';
+    trReason = q.trReason || null;
       } catch (e) {
         toast(t('err.notFound'), 'bad');
         id = '';
@@ -85,7 +87,11 @@
         if (dirty) { toast(t('saveFirst'), 'warn'); return; }
         trState = 'working';
         draw();
-        try { const r = await api('POST', `/api/quizzes/${id}/translate`); trState = r.trState; } catch (e) { trState = 'error'; toast(t('err.' + e.message), 'bad'); }
+        try {
+          const r = await api('POST', `/api/quizzes/${id}/translate`);
+          trState = r.trState; trReason = r.trReason || null;
+          if (trState === 'error') toast(t('err.' + (trReason === 'quota' ? 'aiQuota' : 'aiFailed')), 'bad');
+        } catch (e) { trState = 'error'; toast(t('err.' + e.message), 'bad'); }
         draw();
       },
     }, h('span', { html: ART.icon('world-map', 20) }), t(label));
@@ -97,7 +103,7 @@
       if (!id) return;
       const q = await api('GET', '/api/quizzes/' + id).catch(() => null);
       if (!q) return;
-      trState = q.trState;
+      trState = q.trState; trReason = q.trReason || null;
       const chip = $('.tr-chip');
       if (chip) chip.replaceWith(trChip());
       if (trState === 'working') pollTr();

@@ -126,21 +126,21 @@ const summary = (q) => ({
   updatedAt: q.updatedAt,
   problems: problems(q).length,
   lang: q.lang || 'uz',
-  trState: ai.translationState(q),
+  trState: ai.translationState(q), trReason: q.translations?.reason || null,
 });
 
 app.get('/healthz', (req, res) => res.json({ ok: true, db: store.usesDb() }));
 app.get('/api/quizzes', requireUser, (req, res) => res.json(store.list(req.user.id).map(summary)));
 app.get('/api/quizzes/:id', requireUser, (req, res) => {
   const q = own(req, res);
-  if (q) res.json({ ...q, translations: undefined, trState: ai.translationState(q), problems: problems(q) });
+  if (q) res.json({ ...q, translations: undefined, trState: ai.translationState(q), trReason: q.translations?.reason || null, problems: problems(q) });
 });
 app.post('/api/quizzes', requireUser, safe(async (req, res) => {
   const q = sanitizeQuiz({ ...req.body, id: undefined, createdAt: undefined });
   q.ownerId = req.user.id;
   await store.save(q);
   if (!problems(q).length) ai.ensureTranslations(q, store.save);
-  res.json({ ...q, translations: undefined, trState: ai.translationState(q), problems: problems(q) });
+  res.json({ ...q, translations: undefined, trState: ai.translationState(q), trReason: q.translations?.reason || null, problems: problems(q) });
 }));
 app.put('/api/quizzes/:id', requireUser, safe(async (req, res) => {
   const old = own(req, res);
@@ -150,7 +150,7 @@ app.put('/api/quizzes/:id', requireUser, safe(async (req, res) => {
   if (old.translations) q.translations = old.translations; // tarjimalarni faqat server boshqaradi
   await store.save(q);
   if (!problems(q).length) ai.ensureTranslations(q, store.save);
-  res.json({ ...q, translations: undefined, trState: ai.translationState(q), problems: problems(q) });
+  res.json({ ...q, translations: undefined, trState: ai.translationState(q), trReason: q.translations?.reason || null, problems: problems(q) });
 }));
 app.delete('/api/quizzes/:id', requireUser, safe(async (req, res) => {
   if (!own(req, res)) return undefined;
@@ -176,7 +176,7 @@ app.post('/api/ai/generate', requireUser, async (req, res) => {
   } catch (e) {
     console.error('AI xatosi:', e.message);
     const code = e.code || (e.status === 429 ? 'aiBusy' : 'aiFailed');
-    res.status(code === 'aiNoTopic' ? 400 : 502).json({ error: e.status === 429 ? 'aiBusy' : code });
+    res.status(code === 'aiNoTopic' ? 400 : 502).json({ error: code });
   }
 });
 app.post('/api/quizzes/:id/translate', requireUser, safe(async (req, res) => {
@@ -185,7 +185,7 @@ app.post('/api/quizzes/:id/translate', requireUser, safe(async (req, res) => {
   if (!ai.status().enabled) return res.status(400).json({ error: 'aiOff' });
   if (problems(q).length) return res.status(400).json({ error: 'invalidQuiz' });
   await ai.ensureTranslations(q, store.save);
-  res.json({ trState: ai.translationState(q) });
+  res.json({ trState: ai.translationState(q), trReason: q.translations?.reason || null });
 }));
 
 // PIN tekshirish (o'yinchi sahifasi uchun)

@@ -496,7 +496,7 @@
     'guard.noteWarn': "Halol o'yin yoqilgan: savol paytida ilovadan chiqsangiz, o'qituvchi buni ko'radi.",
     'guard.lockedTitle': 'Siz ilovadan chiqdingiz', 'guard.lockedText': "Savol paytida boshqa ilovaga o'tildi, shuning uchun bu savolga javob qabul qilinmaydi.",
     'err.aiOff': "Sun'iy intellekt hali ulanmagan", 'err.aiLimit': 'Bugungi AI limiti tugadi, ertaga urinib ko\'ring', 'err.aiBusy': "AI hozir band, bir daqiqadan keyin urinib ko'ring",
-    'err.aiFailed': "AI javob bera olmadi, qayta urinib ko'ring", 'err.aiNoTopic': 'Mavzuni yoki matnni kiriting',
+    'err.aiFailed': "AI javob bera olmadi, qayta urinib ko'ring", 'err.aiQuota': "Gemini tekin tarifining kunlik limiti tugadi. Ertaga tiklanadi yoki kalitga to'lov (billing) ulansa, limit ko'payadi.", 'err.aiNoTopic': 'Mavzuni yoki matnni kiriting',
     'err.googleOff': "Google bilan kirish hali sozlanmagan", 'err.googleFailed': "Google orqali kirib bo'lmadi, qayta urinib ko'ring",
   });
   Object.assign(D.ru, {
@@ -531,7 +531,7 @@
     'guard.noteWarn': 'Включена честная игра: если выйти из приложения во время вопроса, учитель это увидит.',
     'guard.lockedTitle': 'Вы вышли из приложения', 'guard.lockedText': 'Во время вопроса было открыто другое приложение, поэтому ответ на этот вопрос не принимается.',
     'err.aiOff': 'ИИ пока не подключён', 'err.aiLimit': 'Дневной лимит ИИ исчерпан, попробуйте завтра', 'err.aiBusy': 'ИИ сейчас занят, попробуйте через минуту',
-    'err.aiFailed': 'ИИ не смог ответить, попробуйте ещё раз', 'err.aiNoTopic': 'Введите тему или текст',
+    'err.aiFailed': 'ИИ не смог ответить, попробуйте ещё раз', 'err.aiQuota': 'Дневной лимит бесплатного тарифа Gemini исчерпан. Он сбросится завтра, либо подключите биллинг к ключу, чтобы увеличить лимит.', 'err.aiNoTopic': 'Введите тему или текст',
     'err.googleOff': 'Вход через Google ещё не настроен', 'err.googleFailed': 'Не удалось войти через Google, попробуйте ещё раз',
   });
   Object.assign(D.en, {
@@ -566,7 +566,7 @@
     'guard.noteWarn': 'Honest play is on: if you leave the app during a question, the teacher will see it.',
     'guard.lockedTitle': 'You left the app', 'guard.lockedText': 'Another app was opened during the question, so this answer is not accepted.',
     'err.aiOff': 'AI is not connected yet', 'err.aiLimit': "Today's AI limit is used up, try tomorrow", 'err.aiBusy': 'AI is busy, try again in a minute',
-    'err.aiFailed': "AI couldn't answer, try again", 'err.aiNoTopic': 'Enter a topic or a text',
+    'err.aiFailed': "AI couldn't answer, try again", 'err.aiQuota': "Gemini free tier's daily limit is used up. It resets tomorrow, or enable billing on the key to raise the limit.", 'err.aiNoTopic': 'Enter a topic or a text',
     'err.googleOff': 'Google sign-in is not set up yet', 'err.googleFailed': "Couldn't sign in with Google, try again",
   });
 

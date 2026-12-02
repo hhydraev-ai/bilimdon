@@ -110,3 +110,25 @@ test("tarjima: limitda kutadi, bir til xato bo'lsa ikkinchisi saqlanadi, qayta u
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
   }
 });
+
+test("kunlik kvota (429, RetryInfo yo'q) tugasa: darhol to'xtaydi, aiQuota kodi, bekorga kutmaydi", async () => {
+  const prev = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'mock';
+  let calls = 0;
+  ai._setMock(() => { calls++; throw Object.assign(new Error('gemini 429 quota'), { status: 429, quotaDaily: true }); });
+  try {
+    const e = await ai.generateQuiz({ topic: 'x', count: 10 }).then(() => null, (err) => err);
+    assert.strictEqual(e.code, 'aiQuota');
+    assert.strictEqual(calls, 1, 'kunlik kvotada faqat bitta urinish bo\'lishi kerak');
+    // tarjima ham xuddi shunday: reason=quota
+    calls = 0;
+    const q = { id: 'q9', lang: 'uz', title: 'T', questions: [{ type: 'quiz', text: 'A', options: ['a', 'b'], correct: [0], time: 20 }] };
+    const tr = await ai.ensureTranslations(q, null);
+    assert.strictEqual(tr.status, 'error');
+    assert.strictEqual(tr.reason, 'quota');
+    assert.strictEqual(calls, 2, 'ikki til uchun bittadan urinish (kutishsiz)');
+  } finally {
+    ai._setMock(null);
+    if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
+  }
+});
