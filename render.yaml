@@ -13,3 +13,9 @@ services:
       # Neon'dagi bazaning ulanish manzili: postgresql://...
       - key: DATABASE_URL
         sync: false
+      # Sun'iy intellekt: aistudio.google.com dan olingan Gemini API kaliti
+      - key: GEMINI_API_KEY
+        sync: false
+      # Google bilan kirish: Google Cloud'dagi OAuth "Client ID" (…apps.googleusercontent.com)
+      - key: GOOGLE_CLIENT_ID
+        sync: false

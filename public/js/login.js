@@ -14,6 +14,38 @@
   FX.applyTheme('default');
   I18N.onChange(draw);
 
+  // "Google bilan kirish" (serverda GOOGLE_CLIENT_ID sozlangan bo'lsa)
+  let googleId = '';
+  let gsiLoaded = false;
+  fetch('/api/config').then((r) => r.json()).then((c) => { googleId = c.googleClientId || ''; if (googleId) loadGsi(); }).catch(() => {});
+  function loadGsi() {
+    if (gsiLoaded) return renderGoogle();
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client';
+    sc.async = true;
+    sc.onload = () => { gsiLoaded = true; renderGoogle(); };
+    document.head.appendChild(sc);
+  }
+  function renderGoogle() {
+    const box = $('#gbtn');
+    if (!box || !window.google || !googleId) return;
+    box.parentElement.classList.remove('hidden');
+    google.accounts.id.initialize({ client_id: googleId, callback: onGoogle, ux_mode: 'popup', auto_select: false });
+    clear(box);
+    google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: mode === 'register' ? 'signup_with' : 'signin_with', shape: 'pill', width: Math.min(360, box.clientWidth || 320), locale: I18N.lang });
+  }
+  async function onGoogle(resp) {
+    const msg = $('.form-error');
+    try {
+      const r = await fetch('/api/auth/google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ credential: resp.credential }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { if (msg) msg.textContent = t('err.' + (j.error || 'network')); return; }
+      location.replace(next);
+    } catch (e) {
+      if (msg) msg.textContent = t('err.network');
+    }
+  }
+
   // Allaqachon kirgan bo'lsa — to'g'ri ichkariga
   fetch('/api/auth/me').then((r) => { if (r.ok) location.replace(next); }).catch(() => {});
 
@@ -63,7 +95,9 @@
             h('button', { role: 'tab', class: !isReg ? 'on' : '', 'aria-selected': !isReg, onclick: () => { mode = 'login'; draw(); } }, t('auth.login')),
             h('button', { role: 'tab', class: isReg ? 'on' : '', 'aria-selected': isReg, onclick: () => { mode = 'register'; draw(); } }, t('auth.register'))),
           h('h2', {}, isReg ? t('auth.regTitle') : t('auth.loginTitle')),
+          h('div', { class: 'google-wrap hidden' }, h('div', { id: 'gbtn', class: 'gbtn' }), h('div', { class: 'or-line' }, h('span', {}, t('auth.or')))),
           form)));
+    if (googleId) loadGsi();
     setTimeout(() => { const i = form.querySelector('input'); if (i) i.focus(); }, 50);
   }
   draw();

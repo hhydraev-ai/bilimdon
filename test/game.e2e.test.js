@@ -8,6 +8,8 @@ const path = require('path');
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-'));
 process.env.READY_MS = '50';
+process.env.AI_PROVIDER = 'mock';
+process.env.GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com';
 const { io: Client } = require('socket.io-client');
 const { server, io: ioServer, store } = require('../server');
 
@@ -54,9 +56,10 @@ const next = (s, ev, pred = () => true) => new Promise((resolve, reject) => {
 
 async function sampleQuizId() {
   const list = await fetch(base + '/api/quizzes', { headers: { cookie: COOKIE } }).then((r) => r.json());
-  assert.ok(list.length >= 1);
-  assert.strictEqual(list[0].problems, 0);
-  return list[0].id;
+  const sample = list.find((q) => q.title === 'Bilimdon: namunaviy viktorina');
+  assert.ok(sample);
+  assert.strictEqual(sample.problems, 0);
+  return sample.id;
 }
 
 // To'g'ri javobni savol ko'rinishidan topish uchun boshlovchidagi "reveal"dan foydalanmaymiz —
@@ -530,4 +533,169 @@ test("akkaunt: har bir o'qituvchi faqat o'z viktorinalarini ko'radi va o'ynata o
   const anon = Client(base, { transports: ['websocket'], forceNew: true });
   opened.push(anon);
   assert.strictEqual((await call(anon, 'host:create', { quizId: other })).error, 'login');
+});
+
+
+// ---------- Google bilan kirish ----------
+const crypto = require('crypto');
+const googleLib = require('../lib/google');
+const gkeys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+googleLib._setKeySource(async () => ({ keys: [{ ...gkeys.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }], ttl: 3600e3 }));
+function googleToken(claims, key = gkeys.privateKey) {
+  const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const head = enc({ alg: 'RS256', kid: 'k1', typ: 'JWT' });
+  const body = enc({ iss: 'https://accounts.google.com', aud: process.env.GOOGLE_CLIENT_ID, exp: Math.floor(Date.now() / 1000) + 600, email_verified: true, ...claims });
+  const sig = crypto.sign('RSA-SHA256', Buffer.from(head + '.' + body), key).toString('base64url');
+  return `${head}.${body}.${sig}`;
+}
+const gpost = (credential) => fetch(base + '/api/auth/google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ credential }) });
+
+test("Google: to'g'ri token bilan akkaunt ochiladi, soxta tokenlar rad etiladi", async () => {
+  const cfg = await fetch(base + '/api/config').then((r) => r.json());
+  assert.strictEqual(cfg.googleClientId, process.env.GOOGLE_CLIENT_ID);
+  const ok = await gpost(googleToken({ sub: 'g-111', email: 'muallima@gmail.com', name: 'Muallima Gulnora' }));
+  assert.strictEqual(ok.status, 200);
+  const j = await ok.json();
+  assert.strictEqual(j.user.email, 'muallima@gmail.com');
+  assert.strictEqual(j.user.google, true);
+  const cookie = (ok.headers.get('set-cookie') || '').split(';')[0];
+  const list = await fetch(base + '/api/quizzes', { headers: { cookie } }).then((r) => r.json());
+  assert.strictEqual(list.length, 1, 'yangi Google akkauntiga ham namunaviy viktorina');
+  // Qayta kirish — o'sha akkaunt
+  const again = await (await gpost(googleToken({ sub: 'g-111', email: 'muallima@gmail.com' }))).json();
+  assert.strictEqual(again.user.id, j.user.id);
+  // Mavjud pochta akkauntiga Google ulanadi
+  const linked = await (await gpost(googleToken({ sub: 'g-222', email: 'ustoz@example.com' }))).json();
+  assert.strictEqual(linked.user.email, 'ustoz@example.com');
+  // Soxta: boshqa kalit bilan imzolangan, boshqa aud, muddati o'tgan, buzilgan
+  const other = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+  assert.strictEqual((await gpost(googleToken({ sub: 'x', email: 'x@gmail.com' }, other))).status, 401);
+  assert.strictEqual((await gpost(googleToken({ sub: 'x', email: 'x@gmail.com', aud: 'boshqa' }))).status, 401);
+  assert.strictEqual((await gpost(googleToken({ sub: 'x', email: 'x@gmail.com', exp: 1000 }))).status, 401);
+  assert.strictEqual((await gpost(googleToken({ sub: 'x', email: 'x@gmail.com', iss: 'evil.com' }))).status, 401);
+  assert.strictEqual((await gpost('abc.def.ghi')).status, 401);
+  // Google akkauntiga parol bilan kirib bo'lmaydi
+  const pw = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'muallima@gmail.com', password: '' }) });
+  assert.strictEqual(pw.status, 401);
+});
+
+// ---------- sun'iy intellekt (sinov provayderi) ----------
+const aiLib = require('../lib/ai');
+const tag = { ru: '[RU] ', en: '[EN] ' };
+aiLib._setMock((kind, user) => {
+  if (kind === 'generate') {
+    return '```json\n' + JSON.stringify({ title: 'Fotosintez', questions: [
+      { type: 'quiz', text: 'Fotosintez qayerda boradi?', options: ['Xloroplast', 'Yadro', 'Mitoxondriya', 'Ribosoma'], correct: [0], time: 20 },
+      { type: 'truefalse', text: "O'simliklar kislorod chiqaradi.", correct: true, time: 15 },
+      { type: 'type', text: 'Fotosintezda qaysi gaz yutiladi?', accepted: ['karbonat angidrid', 'CO2'], time: 25 },
+      { type: 'quiz', text: '', options: ['a'], correct: [5] }, // yaroqsiz — tashlab yuboriladi
+      { type: 'pin', text: 'rasm' }, // ruxsat etilmagan tur
+    ] }) + '\n```';
+  }
+  const lang = kind.split(':')[1];
+  const src = JSON.parse(user.slice(user.indexOf('{')));
+  const tr = (x) => (typeof x === 'string' ? tag[lang] + x : x);
+  return JSON.stringify({ title: tr(src.title), description: src.description, questions: src.questions.map((q) => ({
+    i: q.i, text: tr(q.text), options: q.options && q.options.map(tr), items: q.items && q.items.map(tr), accepted: q.accepted && q.accepted.map(tr), low: q.low, high: q.high,
+  })) });
+});
+
+test("AI: mavzu bo'yicha test yaratadi, yaroqsiz savollarni tashlaydi", async () => {
+  const r = await fetch(base + '/api/ai/generate', { method: 'POST', headers: { 'content-type': 'application/json', cookie: COOKIE }, body: JSON.stringify({ topic: 'Fotosintez', count: 10, types: ['quiz', 'truefalse', 'type'], lang: 'uz' }) });
+  assert.strictEqual(r.status, 200);
+  const j = await r.json();
+  assert.strictEqual(j.title, 'Fotosintez');
+  assert.deepStrictEqual(j.questions.map((q) => q.type), ['quiz', 'truefalse', 'type']);
+  const noTopic = await fetch(base + '/api/ai/generate', { method: 'POST', headers: { 'content-type': 'application/json', cookie: COOKIE }, body: '{}' });
+  assert.strictEqual((await noTopic.json()).error, 'aiNoTopic');
+  assert.strictEqual((await fetch(base + '/api/ai/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 401);
+});
+
+test("tarjima: saqlanganda AI boshqa 2 tilga tarjima qiladi, o'quvchi tanlagan tilda ko'radi", async () => {
+  const hdr = { 'content-type': 'application/json', cookie: COOKIE };
+  const made = await fetch(base + '/api/quizzes', { method: 'POST', headers: hdr, body: JSON.stringify({ title: 'Tarjima testi', lang: 'uz', questions: [
+    { type: 'quiz', text: 'Poytaxt?', options: ['Toshkent', 'Samarqand'], correct: [0], time: 20 },
+    { type: 'type', text: "Ikki qo'shuv ikki?", accepted: ["to'rt", '4'], time: 20 },
+  ] }) }).then((x) => x.json());
+  const tr = await fetch(base + `/api/quizzes/${made.id}/translate`, { method: 'POST', headers: hdr }).then((x) => x.json());
+  assert.strictEqual(tr.trState, 'ready');
+  const host = client();
+  const c = await call(host, 'host:create', { quizId: made.id, options: { mode: 'accuracy', showOnDevices: true } });
+  assert.deepStrictEqual(c.langs.sort(), ['en', 'ru', 'uz']);
+  const ru = client();
+  const uz = client();
+  assert.strictEqual((await call(ru, 'player:join', { pin: c.pin, name: 'Ivan', lang: 'ru' })).lang, 'ru');
+  await call(uz, 'player:join', { pin: c.pin, name: 'Olim', lang: 'uz' });
+  await call(host, 'host:start');
+  const [qru, quz] = await Promise.all([next(ru, 'phase', (d) => d.phase === 'question'), next(uz, 'phase', (d) => d.phase === 'question')]);
+  assert.strictEqual(qru.question.text, '[RU] Poytaxt?');
+  assert.strictEqual(quz.question.text, 'Poytaxt?');
+  assert.ok(qru.question.options.some((o) => o.text === '[RU] Toshkent'));
+  // Tartib va to'g'ri javob indekslari bir xil
+  assert.deepStrictEqual(qru.question.options.map((o) => o.id), quz.question.options.map((o) => o.id));
+  const res = next(ru, 'phase', (d) => d.phase === 'result');
+  await call(ru, 'player:answer', { index: 0, answer: [0] });
+  await call(uz, 'player:answer', { index: 0, answer: [1] });
+  assert.strictEqual((await res).ok, true);
+  // Yozma javob: tarjima qilingan javob ham qabul qilinadi
+  await call(host, 'host:next');
+  await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  await call(host, 'host:next');
+  await next(ru, 'phase', (d) => d.phase === 'question' && d.index === 1);
+  const r2 = next(ru, 'phase', (d) => d.phase === 'result' && d.index === 1);
+  await call(ru, 'player:answer', { index: 1, answer: "[RU] to'rt" });
+  await call(uz, 'player:answer', { index: 1, answer: '4' });
+  assert.strictEqual((await r2).ok, true);
+  [host, ru, uz].forEach((x) => x.close());
+});
+
+// ---------- halol o'yin ----------
+test("halol o'yin: savol paytida ilovadan chiqqan o'quvchining javobi bloklanadi va o'qituvchi xabar oladi", async () => {
+  const quizId = await sampleQuizId();
+  const host = client();
+  const c = await call(host, 'host:create', { quizId, options: { mode: 'accuracy', guard: 'block' } });
+  const a = client();
+  const b = client();
+  await call(a, 'player:join', { pin: c.pin, name: 'Halol' });
+  await call(b, 'player:join', { pin: c.pin, name: 'Ayyor' });
+  await call(host, 'host:start');
+  await next(host, 'phase', (d) => d.phase === 'question' && d.question.type === 'slide');
+  // Slaydda chiqish hisobga olinmaydi
+  assert.strictEqual((await call(b, 'player:away', { index: 0, kind: 'hidden' })).locked, undefined);
+  await call(host, 'host:next');
+  const hq = await next(host, 'phase', (d) => d.phase === 'question');
+  const pq = await next(b, 'phase', (d) => d.phase === 'question' && d.index === hq.index);
+  const lock = next(b, 'phase', (d) => d.phase === 'locked');
+  const alert = next(host, 'cheat');
+  const r = await call(b, 'player:away', { index: hq.index, kind: 'blur' });
+  assert.strictEqual(r.locked, true);
+  await lock;
+  const al = await alert;
+  assert.deepStrictEqual([al.name, al.count, al.locked], ['Ayyor', 1, true]);
+  // Qaytib kelib javob bermoqchi bo'lsa — qabul qilinmaydi
+  assert.strictEqual((await call(b, 'player:answer', { index: hq.index, answer: rightAnswer(pq.question) })).error, 'already');
+  const res = next(b, 'phase', (d) => d.phase === 'result');
+  await call(a, 'player:answer', { index: hq.index, answer: rightAnswer(pq.question) });
+  const rb = await res;
+  assert.strictEqual(rb.pts, 0);
+  await call(host, 'host:end');
+  const pod = await next(host, 'phase', (d) => d.phase === 'podium');
+  assert.strictEqual(pod.all.find((p) => p.name === 'Ayyor').away, 1);
+  [host, a, b].forEach((x) => x.close());
+});
+
+test("halol o'yin: 'ogohlantirish' rejimida javob bloklanmaydi, faqat xabar", async () => {
+  const quizId = await sampleQuizId();
+  const host = client();
+  const c = await call(host, 'host:create', { quizId, options: { guard: 'warn' } });
+  const a = client();
+  await call(a, 'player:join', { pin: c.pin, name: 'Ogoh' });
+  await call(host, 'host:start');
+  await next(host, 'phase', (d) => d.phase === 'question' && d.question.type === 'slide');
+  await call(host, 'host:next');
+  const hq = await next(host, 'phase', (d) => d.phase === 'question');
+  const r = await call(a, 'player:away', { index: hq.index, kind: 'hidden' });
+  assert.strictEqual(r.locked, false);
+  assert.strictEqual((await next(host, 'cheat')).locked, false);
+  [host, a].forEach((x) => x.close());
 });

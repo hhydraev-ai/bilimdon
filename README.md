@@ -70,11 +70,27 @@ Railway, Fly.io yoki o'z VPS serveringiz ham bo'ladi: `npm install && npm start`
 | O'zgaruvchi | Nima qiladi | Standart |
 | --- | --- | --- |
 | `PORT` | Server porti | `3000` |
+| `GEMINI_API_KEY` | Sun'iy intellekt (Google Gemini, tekin darajasi bor): test tuzish va avtomatik tarjima | yo'q (AI o'chiq) |
+| `ANTHROPIC_API_KEY` | Gemini o'rniga Claude ishlatish uchun (ixtiyoriy) | yo'q |
+| `GEMINI_MODEL` / `ANTHROPIC_MODEL` | Modelni qo'lda tanlash | avtomatik |
+| `AI_DAILY_LIMIT` | Bir o'qituvchi uchun kunlik AI so'rovlar soni | `40` |
+| `GOOGLE_CLIENT_ID` | "Google bilan kirish" uchun OAuth Client ID | yo'q (tugma ko'rinmaydi) |
 | `SESSION_SECRET` | Kirish sessiyalarini imzolash kaliti (berilmasa, avtomatik yaratilib bazada saqlanadi) | avtomatik |
 | `PUBLIC_URL` | QR kodda ko'rinadigan manzil, masalan `https://bilimdon.onrender.com` | avtomatik |
 | `DATABASE_URL` | PostgreSQL manzili (masalan, Neon). Berilsa, viktorinalar bazada saqlanadi | yo'q (faylda) |
 | `DATA_DIR` | Baza bo'lmasa, viktorinalar saqlanadigan papka | `./data` |
 | `MAX_PLAYERS` | Bitta o'yindagi eng ko'p o'yinchi | `500` |
+
+## Sun'iy intellekt, tarjima va halol o'yin
+
+- **AI bilan test tuzish:** muharrirda "AI yordamchi" — mavzu, sinf, savollar soni, turlari, qiyinlik va shartlar yoziladi
+  yoki darslik matni qo'yiladi; AI savollarni tuzib viktorinaga qo'shadi. Yaroqsiz savollar avtomatik tashlab yuboriladi.
+- **Avtomatik tarjima:** viktorina saqlanganda AI uni qolgan ikki tilga (o'zbek/rus/ingliz) tarjima qilib qo'yadi.
+  O'quvchi qo'shilayotganda savollar tilini tanlaydi. To'g'ri javob indekslari va tartib barcha tillarda bir xil.
+- **Halol o'yin:** savol matnini faqat katta ekranda ko'rsatish (standart), savol paytida ilovadan chiqishni aniqlash
+  (bloklash yoki ogohlantirish), telefonda belgilash/nusxalash/uzoq bosib qidirishni o'chirish, ism bilan suv belgisi,
+  hisobotda har bir o'quvchining chiqishlar soni. Hech bir sayt telefonning skrinshot tugmasini to'liq taqiqlay olmaydi —
+  himoya buni befoyda qilishga qaratilgan.
 
 ## Sahifalar
 

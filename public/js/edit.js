@@ -10,7 +10,9 @@
   const TIMES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
 
   let id = params.get('id') || '';
-  let quiz = { title: '', description: '', cover: '', theme: 'default', bgImage: '', logo: '', questions: [] };
+  let quiz = { title: '', description: '', cover: '', theme: 'default', bgImage: '', logo: '', lang: I18N.lang, questions: [] };
+  let trState = 'none';
+  let aiOn = false;
   let cur = 0;
   let dirty = false;
   let saving = false;
@@ -58,14 +60,106 @@
     if (id) {
       try {
         const q = await api('GET', '/api/quizzes/' + id);
-        quiz = { title: q.title, description: q.description, cover: q.cover, theme: q.theme || 'default', bgImage: q.bgImage || '', logo: q.logo || '', questions: q.questions };
+        quiz = { title: q.title, description: q.description, cover: q.cover, theme: q.theme || 'default', bgImage: q.bgImage || '', logo: q.logo || '', lang: q.lang || 'uz', questions: q.questions };
+        trState = q.trState || 'none';
       } catch (e) {
         toast(t('err.notFound'), 'bad');
         id = '';
       }
     }
+    const st = await api('GET', '/api/ai/status').catch(() => ({ enabled: false }));
+    aiOn = !!st.enabled;
     if (!quiz.questions.length) quiz.questions.push(defaults('quiz'));
     draw();
+    if (params.get('ai') === '1') openAi();
+    if (trState === 'working') pollTr();
+  }
+
+  // ---------- tarjima holati ----------
+  function trChip() {
+    if (!aiOn || !id) return null;
+    const label = { ready: 'tr.ready', working: 'tr.working', stale: 'tr.stale', none: 'tr.none', error: 'tr.error' }[trState] || 'tr.none';
+    return h('button', {
+      class: 'tr-chip tr-' + trState, title: t('tr.help'),
+      onclick: async () => {
+        if (dirty) { toast(t('saveFirst'), 'warn'); return; }
+        trState = 'working';
+        draw();
+        try { const r = await api('POST', `/api/quizzes/${id}/translate`); trState = r.trState; } catch (e) { trState = 'error'; toast(t('err.' + e.message), 'bad'); }
+        draw();
+      },
+    }, h('span', { html: ART.icon('world-map', 20) }), t(label));
+  }
+  let pollT = null;
+  function pollTr() {
+    clearTimeout(pollT);
+    pollT = setTimeout(async () => {
+      if (!id) return;
+      const q = await api('GET', '/api/quizzes/' + id).catch(() => null);
+      if (!q) return;
+      trState = q.trState;
+      const chip = $('.tr-chip');
+      if (chip) chip.replaceWith(trChip());
+      if (trState === 'working') pollTr();
+    }, 3000);
+  }
+
+  // ---------- AI bilan savollar yaratish ----------
+  function openAi() {
+    if (!aiOn) { toast(t('err.aiOff'), 'warn'); return; }
+    const TYPES_AI = ['quiz', 'truefalse', 'type', 'puzzle', 'slider', 'poll'];
+    const picked = new Set(['quiz', 'truefalse']);
+    const f = (name, label, el) => h('label', { class: 'field' }, label, el);
+    const topic = h('input', { maxlength: 300, placeholder: t('ai.topicPh') });
+    const level = h('input', { maxlength: 80, placeholder: t('ai.levelPh') });
+    const count = h('select', {}, [5, 8, 10, 12, 15, 20, 25, 30].map((n) => h('option', { value: n, selected: n === 10 }, n)));
+    const diff = h('select', {}, ['easy', 'medium', 'hard'].map((d) => h('option', { value: d, selected: d === 'medium' }, t('ai.diff.' + d))));
+    const lang = h('select', {}, ['uz', 'ru', 'en'].map((l) => h('option', { value: l, selected: l === (quiz.lang || 'uz') }, t('langName.' + l))));
+    const notes = h('textarea', { rows: 2, maxlength: 1000, placeholder: t('ai.notesPh') });
+    const source = h('textarea', { rows: 4, maxlength: 12000, placeholder: t('ai.sourcePh') });
+    const types = h('div', { class: 'ai-types' }, TYPES_AI.map((ty) => h('label', { class: 'ai-type' + (picked.has(ty) ? ' on' : '') },
+      h('input', { type: 'checkbox', checked: picked.has(ty), onchange: (e) => { if (e.target.checked) picked.add(ty); else picked.delete(ty); e.target.parentElement.classList.toggle('on', e.target.checked); } }),
+      UI.typeIcon(ty), t('type.' + ty))));
+    const mode = h('select', {}, h('option', { value: 'append' }, t('ai.append')), h('option', { value: 'replace' }, t('ai.replace')));
+    const status = h('p', { class: 'ai-status muted' });
+    const go = h('button', { class: 'btn btn-accent btn-lg', onclick: async () => {
+      if (!topic.value.trim() && !source.value.trim()) { status.textContent = t('err.aiNoTopic'); return; }
+      go.disabled = true;
+      box.classList.add('busy');
+      status.textContent = t('ai.working');
+      try {
+        const r = await api('POST', '/api/ai/generate', { topic: topic.value, level: level.value, count: Number(count.value), difficulty: diff.value, lang: lang.value, notes: notes.value, source: source.value, types: [...picked] });
+        const blank = quiz.questions.length === 1 && !quiz.questions[0].text.trim();
+        if (mode.value === 'replace' || blank) quiz.questions = r.questions;
+        else quiz.questions.push(...r.questions);
+        if (!quiz.title.trim()) quiz.title = r.title;
+        quiz.lang = lang.value;
+        cur = Math.max(0, quiz.questions.length - r.questions.length);
+        touch();
+        overlay.remove();
+        draw();
+        toast(t('ai.added', { n: r.questions.length }), 'good');
+      } catch (e) {
+        status.textContent = t('err.' + e.message);
+        go.disabled = false;
+        box.classList.remove('busy');
+      }
+    } }, h('span', { html: ART.icon('sparkles', 24) }), t('ai.generate'));
+    const box = h('div', { class: 'card ai-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('ai.title') },
+      h('div', { class: 'ai-head' }, h('span', { html: ART.icon('light-bulb', 44) }), h('div', {}, h('h2', {}, t('ai.title')), h('p', { class: 'muted' }, t('ai.lead'))),
+        h('button', { class: 'icon-btn ai-close', 'aria-label': t('cancel'), onclick: () => overlay.remove() }, '✕')),
+      f('topic', t('ai.topic'), topic),
+      h('div', { class: 'grid3' }, f('level', t('ai.level'), level), f('count', t('ai.count'), count), f('diff', t('ai.difficulty'), diff)),
+      h('div', { class: 'field' }, t('ai.types'), types),
+      f('notes', t('ai.notes'), notes),
+      h('details', { class: 'ai-src' }, h('summary', {}, t('ai.fromText')), source),
+      h('div', { class: 'grid3' }, f('lang', t('ai.lang'), lang), f('mode', t('ai.where'), mode), h('div', {})),
+      status,
+      h('div', { class: 'ai-actions' }, h('button', { class: 'btn btn-ghost', onclick: () => overlay.remove() }, t('cancel')), go),
+      h('p', { class: 'muted small' }, t('ai.check')));
+    const overlay = h('div', { class: 'modal-overlay', onclick: (e) => { if (e.target === overlay) overlay.remove(); } }, box);
+    document.body.appendChild(overlay);
+    setTimeout(() => topic.focus(), 50);
   }
 
   async function save() {
@@ -78,6 +172,8 @@
       id = res.id;
       history.replaceState(null, '', '/edit?id=' + id);
       dirty = false;
+      trState = res.trState || trState;
+      if (trState === 'working') pollTr();
       toast(res.problems.length ? t('savedWithProblems', { n: res.problems.length }) : t('saved'), res.problems.length ? 'warn' : 'good');
       draw();
     } catch (e) {
@@ -97,6 +193,8 @@
         h('a', { class: 'btn btn-ghost small', href: '/library', onclick: (e) => { if (dirty && !confirm(t('unsavedLeave'))) e.preventDefault(); } }, '← ', t('backLibrary')),
         titleInput,
         h('span', { class: 'spacer' }),
+        trChip(),
+        aiOn ? h('button', { class: 'btn btn-ai small', onclick: openAi }, h('span', { html: ART.icon('sparkles', 20) }), t('ai.button')) : null,
         id ? h('a', { class: 'btn btn-ghost small', href: '/host?quiz=' + id, onclick: (e) => { if (dirty) { e.preventDefault(); toast(t('saveFirst'), 'warn'); } } }, '▶ ', t('play')) : null,
         h('button', { id: 'saveBtn', class: 'btn btn-accent' + (dirty ? ' pulse' : ''), onclick: save }, t('save')),
         I18N.switcher()),
@@ -117,6 +215,9 @@
           h('button', { class: 'btn btn-ghost small', onclick: () => coverInput.click() }, t('uploadImage')),
           quiz.cover ? h('button', { class: 'btn btn-ghost small', onclick: () => { quiz.cover = ''; touch(); draw(); } }, t('remove')) : null),
         coverInput),
+      h('label', { class: 'field' }, t('quizLang'),
+        h('select', { onchange: (e) => { quiz.lang = e.target.value; touch(); } },
+          ['uz', 'ru', 'en'].map((l) => h('option', { value: l, selected: (quiz.lang || 'uz') === l }, t('langName.' + l))))),
       h('label', { class: 'field' }, t('themeTitle'),
         h('select', { onchange: (e) => { quiz.theme = e.target.value; touch(); } },
           ['default', 'space', 'navruz', 'winter', 'ornament', 'sea'].map((th) => h('option', { value: th, selected: quiz.theme === th }, t('theme.' + th))))),

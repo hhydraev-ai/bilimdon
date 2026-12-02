@@ -11,6 +11,10 @@ const store = require('./lib/store');
 const { sanitizeQuiz, problems } = require('./lib/quiz');
 const { Game } = require('./lib/game');
 const auth = require('./lib/auth');
+const google = require('./lib/google');
+const ai = require('./lib/ai');
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/+$/, '');
@@ -68,6 +72,35 @@ app.post('/api/auth/login', safe(async (req, res) => {
   res.json({ user: store.publicUser(u) });
 }));
 
+// Google bilan kirish: brauzerdan kelgan ID tokenni tekshirib, akkaunt topamiz yoki yaratamiz
+const googleLimit = auth.limiter(20, 10 * 60e3);
+app.post('/api/auth/google', safe(async (req, res) => {
+  if (!GOOGLE_CLIENT_ID) return res.status(400).json({ error: 'googleOff' });
+  if (!googleLimit(ip(req))) return res.status(429).json({ error: 'tooMany' });
+  let info;
+  try {
+    info = await google.verifyIdToken(String(req.body?.credential || ''), GOOGLE_CLIENT_ID);
+  } catch (e) {
+    return res.status(401).json({ error: 'googleFailed' });
+  }
+  let u = store.findByGoogle(info.sub);
+  if (!u && info.email) {
+    u = store.findByEmail(info.email);
+    if (u) { u.googleSub = info.sub; if (!u.picture && info.picture) u.picture = info.picture; await store.updateUser(u); }
+  }
+  if (!u) {
+    if (!info.email) return res.status(400).json({ error: 'badEmail' });
+    const name = String(info.name || info.given_name || info.email.split('@')[0]).slice(0, 60);
+    const r = await store.createUser({ name, email: info.email, pass: null, googleSub: info.sub, picture: String(info.picture || '').slice(0, 500) });
+    if (r.error) return res.status(409).json(r);
+    u = r.user;
+  }
+  res.setHeader('Set-Cookie', auth.cookieHeader(auth.sign(store.getSecret(), u.id), isSecure(req)));
+  res.json({ user: store.publicUser(u) });
+}));
+
+app.get('/api/config', (req, res) => res.json({ googleClientId: GOOGLE_CLIENT_ID, ai: ai.status() }));
+
 app.post('/api/auth/logout', (req, res) => {
   res.setHeader('Set-Cookie', auth.clearCookie(isSecure(req)));
   res.json({ ok: true });
@@ -92,31 +125,67 @@ const summary = (q) => ({
   types: [...new Set(q.questions.map((x) => x.type))],
   updatedAt: q.updatedAt,
   problems: problems(q).length,
+  lang: q.lang || 'uz',
+  trState: ai.translationState(q),
 });
 
 app.get('/healthz', (req, res) => res.json({ ok: true, db: store.usesDb() }));
 app.get('/api/quizzes', requireUser, (req, res) => res.json(store.list(req.user.id).map(summary)));
 app.get('/api/quizzes/:id', requireUser, (req, res) => {
   const q = own(req, res);
-  if (q) res.json({ ...q, problems: problems(q) });
+  if (q) res.json({ ...q, translations: undefined, trState: ai.translationState(q), problems: problems(q) });
 });
 app.post('/api/quizzes', requireUser, safe(async (req, res) => {
   const q = sanitizeQuiz({ ...req.body, id: undefined, createdAt: undefined });
   q.ownerId = req.user.id;
   await store.save(q);
-  res.json({ ...q, problems: problems(q) });
+  if (!problems(q).length) ai.ensureTranslations(q, store.save);
+  res.json({ ...q, translations: undefined, trState: ai.translationState(q), problems: problems(q) });
 }));
 app.put('/api/quizzes/:id', requireUser, safe(async (req, res) => {
   const old = own(req, res);
   if (!old) return undefined;
   const q = sanitizeQuiz({ ...req.body, id: old.id, createdAt: old.createdAt });
   q.ownerId = req.user.id;
+  if (old.translations) q.translations = old.translations; // tarjimalarni faqat server boshqaradi
   await store.save(q);
-  res.json({ ...q, problems: problems(q) });
+  if (!problems(q).length) ai.ensureTranslations(q, store.save);
+  res.json({ ...q, translations: undefined, trState: ai.translationState(q), problems: problems(q) });
 }));
 app.delete('/api/quizzes/:id', requireUser, safe(async (req, res) => {
   if (!own(req, res)) return undefined;
   res.json({ ok: await store.remove(req.params.id) });
+}));
+
+// ---------- sun'iy intellekt ----------
+const aiLimit = new Map(); // userId -> [vaqtlar]
+function aiAllowed(uid) {
+  const now = Date.now();
+  const arr = (aiLimit.get(uid) || []).filter((t) => now - t < 24 * 3600e3);
+  if (arr.length >= (Number(process.env.AI_DAILY_LIMIT) || 40)) return false;
+  arr.push(now);
+  aiLimit.set(uid, arr);
+  return true;
+}
+app.get('/api/ai/status', requireUser, (req, res) => res.json(ai.status()));
+app.post('/api/ai/generate', requireUser, async (req, res) => {
+  if (!ai.status().enabled) return res.status(400).json({ error: 'aiOff' });
+  if (!aiAllowed(req.user.id)) return res.status(429).json({ error: 'aiLimit' });
+  try {
+    res.json(await ai.generateQuiz(req.body || {}));
+  } catch (e) {
+    console.error('AI xatosi:', e.message);
+    const code = e.code || (e.status === 429 ? 'aiBusy' : 'aiFailed');
+    res.status(code === 'aiNoTopic' ? 400 : 502).json({ error: e.status === 429 ? 'aiBusy' : code });
+  }
+});
+app.post('/api/quizzes/:id/translate', requireUser, safe(async (req, res) => {
+  const q = own(req, res);
+  if (!q) return undefined;
+  if (!ai.status().enabled) return res.status(400).json({ error: 'aiOff' });
+  if (problems(q).length) return res.status(400).json({ error: 'invalidQuiz' });
+  await ai.ensureTranslations(q, store.save);
+  res.json({ trState: ai.translationState(q) });
 }));
 
 // PIN tekshirish (o'yinchi sahifasi uchun)
@@ -124,7 +193,7 @@ const games = new Map();
 app.get('/api/game/:pin', (req, res) => {
   const g = games.get(String(req.params.pin));
   if (!g) return res.json({ exists: false });
-  res.json({ exists: true, title: g.title, error: g.canJoin(), theme: g.opts.theme, mode: g.opts.mode });
+  res.json({ exists: true, title: g.title, error: g.canJoin(), theme: g.opts.theme, mode: g.opts.mode, sourceLang: g.sourceLang, langs: [g.sourceLang, ...Object.keys(g.variants)], showOnDevices: g.opts.showOnDevices, guard: g.opts.guard });
 });
 
 // ---------- tarmoq manzili ----------
@@ -185,11 +254,15 @@ io.on('connection', (socket) => {
     const pin = newPin();
     const game = new Game({ pin, quiz, options: data.options, io });
     games.set(pin, game);
+    // Tarjimalar hali tayyor bo'lmasa — fonda tayyorlab, o'yinga qo'shamiz
+    if (ai.translationState(quiz) !== 'ready' && ai.status().enabled) {
+      ai.ensureTranslations(quiz, store.save).then((tr) => { if (tr && tr.status === 'ready' && games.get(pin) === game) game.setTranslations(tr); });
+    }
     socket.join(game.hostRoom);
     socket.data = { role: 'host', pin, hostToken: game.hostToken };
     game.joinUrl = `${baseUrl(socket)}/join?pin=${pin}`;
     game.qr = await QRCode.toDataURL(game.joinUrl, { margin: 1, width: 360, color: { dark: '#0b2e33', light: '#ffffff' } });
-    r({ ok: true, pin, hostToken: game.hostToken, joinUrl: game.joinUrl, qr: game.qr, opts: game.opts, title: game.title, total: game.questions.length, look: game.look });
+    r({ ok: true, pin, hostToken: game.hostToken, joinUrl: game.joinUrl, qr: game.qr, opts: game.opts, title: game.title, total: game.questions.length, look: game.look, langs: [game.sourceLang, ...Object.keys(game.variants)], aiOn: ai.status().enabled });
     game.emitLobby();
   });
 
@@ -230,7 +303,7 @@ io.on('connection', (socket) => {
     joinTries.push(now);
     const g = games.get(String(data?.pin || ''));
     if (!g) return r({ error: 'noGame' });
-    const res = g.join(socket.id, data.name, data.avatar);
+    const res = g.join(socket.id, data.name, data.avatar, data.lang);
     if (res.error) return r(res);
     socket.join(g.room);
     socket.data = { role: 'player', pin: g.pin, playerId: res.player.id };
@@ -270,6 +343,13 @@ io.on('connection', (socket) => {
     const g = playerGame();
     if (!g) return r({ error: 'noGame' });
     r(g.openChest(socket.data.playerId));
+  });
+
+  socket.on('player:away', (data, ack) => {
+    const r = reply(ack);
+    const g = playerGame();
+    if (!g) return r({ error: 'noGame' });
+    r(g.reportAway(socket.data.playerId, Number(data?.index), data?.kind));
   });
 
   socket.on('player:next', (data, ack) => {

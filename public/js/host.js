@@ -53,7 +53,7 @@
       render(() => frame('setup', h('div', { class: 'card' }, h('h2', {}, t('err.notFound')), h('a', { class: 'btn btn-dark', href: '/library' }, t('backLibrary')))));
       return;
     }
-    const opts = { mode: 'classic', teams: 2, showOnDevices: true, shuffle: false, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false };
+    const opts = { mode: 'classic', teams: 2, showOnDevices: false, shuffle: false, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block' };
     FX.applyTheme(opts.theme, { bgImage: quiz.bgImage });
     render(() => {
       const teamsRow = h('label', { class: 'opt-row teams-row' }, t('teamCount'),
@@ -113,11 +113,11 @@
         h('div', { class: 'card opts' },
           h('h3', {}, t('options')),
           teamsRow,
-          toggle('showOnDevices', t('opt.showOnDevices')),
           toggle('shuffle', t('opt.shuffle')),
           toggle('streak', t('opt.streak')),
           toggle('lateJoin', t('opt.lateJoin')),
           liveOnly),
+        guardBox(opts),
         h('h3', { class: 'ih' }, ic('artist-palette', 30), t('themeTitle')),
         themes,
         h('h3', { class: 'ih' }, ic('musical-notes', 30), t('musicTitle')),
@@ -125,6 +125,31 @@
         h('div', { class: 'setup-actions' }, h('a', { class: 'btn btn-ghost', href: '/library' }, t('backLibrary')), startBtn)));
       refresh();
     });
+  }
+
+  // Halol o'yin sozlamalari
+  function guardBox(opts) {
+    const levels = h('div', { class: 'guard-levels', role: 'radiogroup' }, ['block', 'warn', 'off'].map((g) => h('button', {
+      type: 'button', role: 'radio', 'aria-checked': opts.guard === g, class: opts.guard === g ? 'on' : '',
+      onclick: (e) => {
+        opts.guard = g;
+        levels.querySelectorAll('button').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-checked', 'false'); });
+        e.currentTarget.classList.add('on');
+        e.currentTarget.setAttribute('aria-checked', 'true');
+      },
+    }, h('b', {}, t('guard.' + g)), h('small', {}, t('guard.' + g + 'Desc')))));
+    const devices = h('label', { class: 'opt-row' },
+      h('input', { type: 'checkbox', checked: opts.showOnDevices, onchange: (e) => { opts.showOnDevices = e.target.checked; hideNote.classList.toggle('hidden', !e.target.checked); } }),
+      t('opt.showOnDevices'));
+    const hideNote = h('p', { class: 'warn small' + (opts.showOnDevices ? '' : ' hidden') }, t('guard.textWarn'));
+    return h('div', { class: 'card opts guard-box' },
+      h('h3', { class: 'ih' }, ic('shield', 30), t('guard.title')),
+      h('p', { class: 'honest-note' }, t('guard.lead')),
+      levels,
+      devices,
+      hideNote,
+      h('details', {}, h('summary', { class: 'small', style: { cursor: 'pointer', fontWeight: 700 } }, t('guard.howTitle')),
+        h('ul', { class: 'honest-note' }, ['guard.how1', 'guard.how2', 'guard.how3', 'guard.how4', 'guard.how5'].map((k) => h('li', {}, t(k))))));
   }
 
   // Musiqa holati bosqichga qarab
@@ -179,6 +204,19 @@
         default: return undefined;
       }
     });
+    socket.on('cheat', (d) => {
+      let box = $('.cheat-toast');
+      if (!box) { box = h('div', { class: 'cheat-toast' + (d.locked ? '' : ' warn') }); document.body.appendChild(box); }
+      const el = h('div', {}, av(d.avatar, 26), t(d.locked ? 'guard.alertLocked' : 'guard.alertWarn', { name: d.name, n: d.count }));
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 6000);
+      sound.bad();
+    });
+    socket.on('translations', (d) => {
+      if (game) { game.langs = [game.langs ? game.langs[0] : 'uz', ...d.langs]; }
+      const pill = $('.lang-pill');
+      if (pill) pill.replaceWith(langPill());
+    });
     socket.on('cardUsed', (d) => {
       let box = $('.card-toast');
       if (!box) { box = h('div', { class: 'card-toast' }); document.body.appendChild(box); }
@@ -208,7 +246,7 @@
       btn.disabled = false;
       if (r && r.error === 'login') { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
       if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
-      game = { pin: r.pin, hostToken: r.hostToken, joinUrl: r.joinUrl, qr: r.qr, opts: r.opts, title: r.title, total: r.total, look: r.look };
+      game = { pin: r.pin, hostToken: r.hostToken, joinUrl: r.joinUrl, qr: r.qr, opts: r.opts, title: r.title, total: r.total, look: r.look, langs: r.langs, aiOn: r.aiOn };
       sessionStorage.setItem(SAVE_KEY, JSON.stringify({ pin: game.pin, hostToken: game.hostToken, quiz: quizId }));
       phase = { phase: 'lobby' };
       applyLook();
@@ -234,7 +272,7 @@
         class: 'chip' + (p.connected ? '' : ' off'), title: t('kick'),
         style: p.team !== null && p.team !== undefined ? { background: COLORS[p.team % 6] } : null,
         onclick: () => { if (confirm(t('kickConfirm', { name: p.name }))) emit('host:kick', { playerId: p.id }); },
-      }, av(p.avatar, 34), p.name))
+      }, av(p.avatar, 34), p.name, p.lang ? h('small', { class: 'chip-lang' }, p.lang.toUpperCase()) : null, p.away ? h('span', { class: 'cheat-badge', title: t('guard.awayCount') }, p.away) : null))
       : h('p', { class: 'muted waiting' }, t('waitingPlayers')));
     const teams = game.opts.mode === 'team'
       ? h('div', { class: 'team-legend' }, Array.from({ length: game.opts.teams }, (_, i) => h('span', { class: 'team-chip', style: { background: COLORS[i % 6] } }, t('team.' + i), ' · ', players.filter((p) => p.team === i).length)))
@@ -251,11 +289,20 @@
         h('div', { class: 'lobby-bar' },
           h('span', { class: 'count-badge' }, '👤 ', h('b', { class: 'player-count' }, players.length)),
           h('span', { class: 'mode-pill' }, t('modeName.' + game.opts.mode)),
+          langPill(),
           h('span', { class: 'spacer' }),
           h('button', { class: 'btn btn-ghost small', onclick: () => emit('host:lock', { locked: !locked }) }, locked ? '🔒 ' + t('unlock') : '🔓 ' + t('lock')),
           h('button', { class: 'btn btn-accent', disabled: !players.length, onclick: () => emit('host:start').then(() => sound.go()) }, t('start'))),
         teams,
         list)), [h('button', { class: 'btn btn-ghost small', onclick: closeGame }, t('cancel'))]);
+  }
+
+  function langPill() {
+    const langs = (game && game.langs) || [];
+    const ready = langs.length >= 3;
+    return h('span', { class: 'lang-pill', title: t('qLang') }, ic('world-map', 20),
+      langs.map((l) => l.toUpperCase()).join(' · ') || '—',
+      game && game.aiOn && !ready ? h('small', {}, ' ' + t('tr.working')) : null);
   }
 
   function closeGame() {
@@ -580,7 +627,7 @@
         h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, t('name')), h('th', {}, t('progress')), h('th', {}, t('correctShort')), h('th', {}, t('points')))),
         h('tbody', {}, d.rows.map((r) => h('tr', { class: r.connected ? '' : 'off' },
           h('td', {}, r.rank),
-          h('td', {}, r.name),
+          h('td', {}, r.name, r.away ? h('span', { class: 'cheat-badge', title: t('guard.awayCount') }, r.away) : null),
           h('td', {}, h('div', { class: 'mini-track' }, h('i', { style: { width: (r.pos / d.total) * 100 + '%' } })), h('small', {}, r.done ? ' ✔' : ` ${r.pos}/${d.total}`)),
           h('td', {}, r.correct),
           h('td', {}, h('b', {}, fmt(r.score)))))))), []);
@@ -612,8 +659,8 @@
       h('details', { class: 'card report' },
         h('summary', {}, t('fullReport')),
         h('table', { class: 'progress-table' },
-          h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, t('name')), d.teams ? h('th', {}, t('teamWord')) : null, h('th', {}, t('correctShort')), h('th', {}, t('points')))),
-          h('tbody', {}, d.all.map((p) => h('tr', {}, h('td', {}, p.rank), h('td', {}, p.name), d.teams ? h('td', {}, t('team.' + p.team)) : null, h('td', {}, p.correct), h('td', {}, h('b', {}, fmt(p.score))))))),
+          h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, t('name')), d.teams ? h('th', {}, t('teamWord')) : null, h('th', {}, t('correctShort')), h('th', {}, t('guard.awayCol')), h('th', {}, t('points')))),
+          h('tbody', {}, d.all.map((p) => h('tr', {}, h('td', {}, p.rank), h('td', {}, p.name), d.teams ? h('td', {}, t('team.' + p.team)) : null, h('td', {}, p.correct), h('td', {}, p.away ? h('span', { class: 'cheat-badge' }, p.away) : '0'), h('td', {}, h('b', {}, fmt(p.score))))))),
         h('h3', {}, t('perQuestion')),
         h('ol', { class: 'q-summary' }, d.summary.map((s) => h('li', {}, h('span', {}, s.text || t('type.' + s.type)), ' — ',
           s.scored ? h('b', { class: s.correctPct >= 50 ? 'good' : 'bad' }, s.correctPct + '% ' + t('correctWord')) : h('span', { class: 'muted' }, t('nAnswered', { n: s.answered }))))))), []);
@@ -625,7 +672,7 @@
 
   function exportCsv(d) {
     const esc = (v) => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const head = ['#', t('name'), t('teamWord'), t('points'), t('correctShort'), ...d.summary.map((s, i) => `${i + 1}. ${s.text || t('type.' + s.type)}`)];
+    const head = ['#', t('name'), t('teamWord'), t('points'), t('correctShort'), t('guard.awayCol'), ...d.summary.map((s, i) => `${i + 1}. ${s.text || t('type.' + s.type)}`)];
     const show = (a) => {
       if (a === null || a === undefined) return '';
       if (Array.isArray(a)) return a.join(',');
@@ -633,7 +680,7 @@
       if (typeof a === 'boolean') return a ? t('true') : t('false');
       return a;
     };
-    const rows = d.all.map((p) => [p.rank, p.name, p.team !== null && p.team !== undefined ? t('team.' + p.team) : '', p.score, p.correct,
+    const rows = d.all.map((p) => [p.rank, p.name, p.team !== null && p.team !== undefined ? t('team.' + p.team) : '', p.score, p.correct, p.away || 0,
       ...p.answers.map((r, i) => (!r ? '' : d.summary[i].scored ? `${r.ok ? '✔' : '✖'} ${r.pts}` : show(r.a)))]);
     const csv = '﻿' + [head, ...rows].map((r) => r.map(esc).join(';')).join('\r\n');
     download(`bilimdon-${(d.title || 'natija').replace(/[^\p{L}\p{N}]+/gu, '-')}.csv`, csv, 'text/csv');

@@ -6,12 +6,14 @@
   const app = $('#app');
   let quizzes = [];
   let user = null;
+  let aiOn = false;
   let filter = '';
 
   I18N.onChange(() => draw());
 
   async function load() {
     user = await UI.requireUser();
+    aiOn = !!(await api('GET', '/api/ai/status').catch(() => ({}))).enabled;
     try {
       quizzes = await api('GET', '/api/quizzes');
     } catch (e) {
@@ -35,6 +37,7 @@
           h('div', { class: 'lib-actions' },
             search,
             h('button', { class: 'btn btn-ghost', onclick: () => fileInput.click() }, '⬆ ', t('importJson')),
+            aiOn ? h('a', { class: 'btn btn-ai', href: '/edit?ai=1' }, h('span', { html: ART.icon('sparkles', 22) }), t('ai.newWithAi')) : null,
             h('a', { class: 'btn btn-accent', href: '/edit' }, '＋ ', t('newQuiz')))),
         fileInput,
         grid,
@@ -60,7 +63,8 @@
         h('h3', {}, q.title),
         q.description ? h('p', { class: 'muted clamp' }, q.description) : null,
         h('div', { class: 'qc-types' }, q.types.map((ty) => h('span', { title: t('type.' + ty) }, typeIcon(ty)))),
-        q.problems ? h('p', { class: 'warn small' }, t('needsFix', { n: q.problems })) : null),
+        q.problems ? h('p', { class: 'warn small' }, t('needsFix', { n: q.problems })) : null,
+        aiOn && !q.problems ? h('p', { class: 'tr-mini tr-' + q.trState }, h('span', { html: ART.icon('world-map', 16) }), t('langName.' + (q.lang || 'uz')), ' · ', t('tr.' + (q.trState === 'ready' ? 'ready' : q.trState === 'working' ? 'working' : 'none'))) : null),
       h('div', { class: 'qc-actions' },
         h('a', { class: 'btn btn-accent' + (q.problems ? ' disabled' : ''), href: q.problems ? '/edit?id=' + q.id : '/host?quiz=' + q.id }, '▶ ', t('play')),
         h('a', { class: 'btn btn-ghost', href: '/edit?id=' + q.id }, t('edit')),

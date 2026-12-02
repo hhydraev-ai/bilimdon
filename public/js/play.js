@@ -67,7 +67,7 @@
       if (!g.exists) { msg.textContent = t('err.noGame'); return; }
       if (g.error) { msg.textContent = t('err.' + g.error); return; }
       FX.applyTheme(g.theme);
-      renderName(pin, g.title, g.mode);
+      renderName(pin, g.title, g.mode, g);
     } catch (e) {
       msg.textContent = t('err.network');
     }
@@ -81,8 +81,9 @@
     return { a: Math.floor(Math.random() * ART.AVATAR_COUNT), c: Math.floor(Math.random() * ART.AVATAR_BG.length) };
   }
 
-  function renderName(pin, title, mode) {
+  function renderName(pin, title, mode, info = {}) {
     const pick = savedAvatar();
+    if (!pick.lang) pick.lang = ['uz', 'ru', 'en'].includes(I18N.lang) ? I18N.lang : 'uz';
     render(() => {
       const input = h('input', { class: 'big-input', id: 'nick', maxlength: 20, autocomplete: 'off', placeholder: t('nickPlaceholder'), 'aria-label': t('nickPlaceholder') });
       const msg = h('p', { class: 'form-error', role: 'alert' });
@@ -99,10 +100,17 @@
         ART.AVATAR_BG.forEach((col, i) => colors.append(h('button', { type: 'button', class: i === pick.c ? 'on' : '', style: { background: col }, role: 'radio', 'aria-checked': i === pick.c, 'aria-label': t('colorN', { n: i + 1 }), onclick: () => { pick.c = i; draw(); } })));
       };
       draw();
-      const form = h('form', { class: 'card join-card', onsubmit: (e) => { e.preventDefault(); join(pin, input.value, pick, msg, submit); } },
+      // Savollar tili (o'qituvchi viktorinasi AI orqali tarjima qilingan bo'ladi)
+      const langs = h('div', { class: 'lang-pick', role: 'radiogroup', 'aria-label': t('qLang') }, ['uz', 'ru', 'en'].map((l) => h('button', {
+        type: 'button', role: 'radio', 'aria-checked': pick.lang === l, class: pick.lang === l ? 'on' : '',
+        onclick: () => { pick.lang = l; I18N.setLang(l); },
+      }, t('langName.' + l), h('small', {}, { uz: "O'zbekcha", ru: 'Русский', en: 'English' }[l]))));
+      const form = h('form', { class: 'card join-card', onsubmit: (e) => { e.preventDefault(); goFullscreen(info.guard); join(pin, input.value, pick, msg, submit); } },
         h('p', { class: 'game-title' }, title || ''),
         mode ? h('p', { class: 'muted small', style: { textAlign: 'center', margin: 0 } }, t('modeName.' + mode)) : null,
         h('div', { class: 'row' }, input, dice),
+        h('p', { class: 'small', style: { margin: 0, fontWeight: 700 } }, t('qLang')),
+        langs,
         h('p', { class: 'small', style: { margin: 0, fontWeight: 700 } }, t('pickAvatar')),
         grid, colors, submit, msg);
       frame('join', [form, h('button', { class: 'host-link linklike', onclick: () => renderJoin() }, t('otherPin'))], { bar: false });
@@ -114,20 +122,59 @@
     name = name.replace(/\s+/g, ' ').trim();
     if (!name) { msg.textContent = t('err.noName'); return; }
     btn.disabled = true;
-    localStorage.setItem('bd.avatar', JSON.stringify(avatar));
+    localStorage.setItem('bd.avatar', JSON.stringify({ a: avatar.a, c: avatar.c, lang: avatar.lang }));
     connect();
-    socket.emit('player:join', { pin, name, avatar }, (r) => {
+    socket.emit('player:join', { pin, name, avatar: { a: avatar.a, c: avatar.c }, lang: avatar.lang }, (r) => {
       btn.disabled = false;
       if (!r || r.error) { msg.textContent = t('err.' + ((r && r.error) || 'network')); return; }
       me = { pin, token: r.token, score: 0, ...pickInfo(r) };
       save();
       FX.applyTheme(me.theme);
+      setupGuard();
       sound.join();
       FX.vibrate(40);
       renderLobby();
     });
   }
-  const pickInfo = (r) => ({ playerId: r.playerId, name: r.name, team: r.team, mode: r.mode, title: r.title, avatar: r.avatar, theme: r.theme, lives: r.lives, powerups: r.powerups });
+  const pickInfo = (r) => ({ playerId: r.playerId, name: r.name, team: r.team, mode: r.mode, title: r.title, avatar: r.avatar, theme: r.theme, lives: r.lives, powerups: r.powerups, lang: r.lang, guard: r.guard });
+
+  // ---------- halol o'yin ----------
+  // Sayt telefonning skrinshot yoki ekran yordamchisini o'chira olmaydi. Lekin o'quvchi savol paytida
+  // boshqa ilovaga o'tsa (Gemini, Google, skrinshotni ulashish, ekran bo'yicha qidiruv) sahifa fokusni yo'qotadi —
+  // buni aniqlab, o'qituvchiga xabar beramiz va sozlamaga qarab savolni bloklaymiz.
+  let guardCtx = null; // { index } — javob kutilayotgan savol
+  let lastAway = 0;
+  let guardOn = false;
+  function goFullscreen(guard) {
+    if (!guard || guard === 'off') return;
+    const el = document.documentElement;
+    try { if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) { /* */ }
+  }
+  function away(kind) {
+    if (!guardOn || !guardCtx || !socket) return;
+    const now = Date.now();
+    if (now - lastAway < 1500) return;
+    lastAway = now;
+    socket.emit('player:away', { index: guardCtx.index, kind });
+  }
+  function setupGuard() {
+    if (!me || !me.guard || me.guard === 'off') return;
+    document.body.classList.add('guarded');
+    document.documentElement.setAttribute('translate', 'no');
+    if (!document.querySelector('.watermark')) {
+      const wm = h('div', { class: 'watermark', 'aria-hidden': 'true' }, Array.from({ length: 40 }, () => h('span', {}, me.name + ' · ' + (me.pin || ''))));
+      document.body.appendChild(wm);
+    }
+    if (guardOn) return;
+    guardOn = true;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) away('hidden'); });
+    window.addEventListener('blur', () => away('blur'));
+    window.addEventListener('pagehide', () => away('hidden'));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) away('fullscreen'); });
+    ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach((ev) => document.addEventListener(ev, (e) => {
+      if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault();
+    }));
+  }
 
   // ---------- ulanish ----------
   function connect() {
@@ -149,6 +196,7 @@
       Object.assign(me, pickInfo(r));
       save();
       FX.applyTheme(me.theme);
+      setupGuard();
     });
   }
 
@@ -158,7 +206,9 @@
     if (typeof d.score === 'number') { lastScore = me.score || 0; me.score = d.score; }
     if (typeof d.lives === 'number') me.lives = d.lives;
     save();
+    if (d.phase !== 'question' || d.answered || d.spectator) guardCtx = null;
     switch (d.phase) {
+      case 'locked': return render(() => renderLocked(d));
       case 'lobby': return renderLobby();
       case 'ready': return render(() => renderReady(d));
       case 'question': return render(() => (d.answered ? renderAnswered() : renderQuestion(d)));
@@ -181,6 +231,7 @@
       me.mode === 'survival' ? hearts(me.lives ?? 3, 3, 'big-hearts') : null,
       h('p', { class: 'mode-note' }, t('mode.' + me.mode)),
       me.powerups ? h('p', { class: 'mode-note' }, h('span', { html: ART.icon('gem-stone', 22) }), ' ', t('cardsIntro')) : null,
+      me.guard && me.guard !== 'off' ? h('p', { class: 'guard-note' }, h('span', { html: ART.icon('shield', 26) }), t(me.guard === 'block' ? 'guard.noteBlock' : 'guard.noteWarn')) : null,
       h('button', { class: 'btn btn-ghost small', onclick: leave }, t('leave')))));
   }
 
@@ -226,7 +277,7 @@
       socket.emit('player:answer', { index: d.index, answer }, (r) => {
         sending = false;
         app.classList.remove('sending');
-        if (r && r.ok) { FX.vibrate(25); if (!d.self) renderAnswered(); return; }
+        if (r && r.ok) { guardCtx = null; FX.vibrate(25); if (!d.self) renderAnswered(); return; }
         const code = (r && r.error) || 'network';
         if (code === 'closed' || code === 'already') { if (!d.self) renderAnswered(); return; }
         toast(t('err.' + code), 'bad');
@@ -246,6 +297,7 @@
     }
 
     frame('question q-' + q.type, [timebar, body], { top: questionTop(d, timerEl) });
+    guardCtx = d.spectator || q.type === 'slide' ? null : { index: d.index };
 
     if (q.time && d.endsAt) {
       stopTimer = countdown(d.endsAt, q.time, (sec, frac, changed) => {
@@ -255,6 +307,7 @@
         if (changed && sec <= 5 && sec > 0) sound.tick();
       }, () => {
         timedOut = true;
+        guardCtx = null;
         if (d.self) render(() => timeUp(d));
         else if (!d.spectator) render(() => frame('wait', h('div', { class: 'center-msg' }, big('timer-clock'), h('h2', {}, t('timeUp')), h('p', { class: 'muted' }, t('waitOthers')))));
       });
@@ -420,6 +473,17 @@
       h('div', { class: 'range-ends' }, h('span', {}, q.low || ''), h('span', {}, q.high || '')));
   }
 
+  function renderLocked(d) {
+    guardCtx = null;
+    FX.vibrate([300, 100, 300]);
+    sound.bad();
+    frame('result locked-screen', h('div', { class: 'center-msg' },
+      big('shield'),
+      h('h1', {}, t('guard.lockedTitle')),
+      h('p', {}, t('guard.lockedText')),
+      d.self ? h('button', { class: 'btn btn-light', onclick: () => next() }, t('next')) : h('p', { class: 'muted' }, t('waitOthers'))));
+  }
+
   function renderAnswered() {
     frame('answered', h('div', { class: 'center-msg' }, h('div', { class: 'spinner' }), h('h2', {}, t('answerSent')), h('p', { class: 'muted' }, t('waitOthers'))));
   }
@@ -578,6 +642,8 @@
   if (saved && saved.token) {
     me = saved;
     FX.applyTheme(me.theme);
+    if (me.lang) I18N.setLang(me.lang);
+    setupGuard();
     render(() => frame('wait', h('div', { class: 'center-msg' }, h('div', { class: 'spinner' }), h('h2', {}, t('reconnecting')))));
     connect();
   } else {
