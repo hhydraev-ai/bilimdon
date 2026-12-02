@@ -81,3 +81,32 @@ test("AI limitiga (429) urilsa kutib qayta so'raydi; yetmasa 'partial' qaytaradi
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
   }
 });
+
+test("tarjima: limitda kutadi, bir til xato bo'lsa ikkinchisi saqlanadi, qayta urinishda faqat yetishmagani so'raladi", async () => {
+  const prev = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'mock';
+  const quiz = { id: 'tq1', lang: 'uz', title: 'T', questions: [{ type: 'quiz', text: 'Savol', options: ['a', 'b'], correct: [0], time: 20 }] };
+  const asked = [];
+  let ruFail = true;
+  let hit429 = false;
+  ai._setMock((kind) => {
+    asked.push(kind);
+    if (kind === 'translate:ru' && !hit429) { hit429 = true; throw Object.assign(new Error('gemini 429'), { status: 429, retryAfter: 1 }); }
+    if (kind === 'translate:en' && ruFail) throw new Error('buzuq');
+    return JSON.stringify({ title: kind, questions: [{ i: 0, text: kind, options: ['x', 'y'] }] });
+  });
+  try {
+    const tr1 = await ai.ensureTranslations(quiz, null);
+    assert.strictEqual(tr1.status, 'error');
+    assert.ok(tr1.langs.ru && !tr1.langs.en);
+    assert.strictEqual(asked.filter((k) => k === 'translate:ru').length, 2); // 429 dan keyin qayta
+    ruFail = false;
+    asked.length = 0;
+    const tr2 = await ai.ensureTranslations(quiz, null);
+    assert.strictEqual(tr2.status, 'ready');
+    assert.deepStrictEqual(asked, ['translate:en']);
+  } finally {
+    ai._setMock(null);
+    if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
+  }
+});

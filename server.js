@@ -252,11 +252,13 @@ io.on('connection', (socket) => {
     if (!quiz || quiz.ownerId !== user.id) return r({ error: 'notFound' });
     if (problems(quiz).length) return r({ error: 'invalidQuiz' });
     const pin = newPin();
-    const game = new Game({ pin, quiz, options: data.options, io });
+    // Faqat joriy matnga mos tarjimalar (eskirganlari emas); qisman tayyorlari ham ishlatiladi
+    const fresh = quiz.translations && quiz.translations.hash === ai.contentHash(quiz) ? quiz.translations : null;
+    const game = new Game({ pin, quiz: { ...quiz, translations: fresh ? { ...fresh, status: 'ready' } : null }, options: data.options, io });
     games.set(pin, game);
-    // Tarjimalar hali tayyor bo'lmasa — fonda tayyorlab, o'yinga qo'shamiz
+    // Tarjimalar hali to'liq bo'lmasa — fonda tayyorlab, o'yinga qo'shamiz
     if (ai.translationState(quiz) !== 'ready' && ai.status().enabled) {
-      ai.ensureTranslations(quiz, store.save).then((tr) => { if (tr && tr.status === 'ready' && games.get(pin) === game) game.setTranslations(tr); });
+      ai.ensureTranslations(quiz, store.save).then((tr) => { if (tr && tr.langs && games.get(pin) === game) game.setTranslations(tr); });
     }
     socket.join(game.hostRoom);
     socket.data = { role: 'host', pin, hostToken: game.hostToken };
