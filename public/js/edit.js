@@ -204,6 +204,16 @@
         h('section', { class: 'ed-main' }, q ? questionEditor(q) : null)));
   }
 
+  // Vaqtni barcha savollarga birdan qo'yish (slaydlardan tashqari)
+  const timeOpts = (cur) => (TIMES.includes(cur) || !cur ? TIMES : [...TIMES, cur].sort((a, b) => a - b));
+  function setAllTimes(sec) {
+    let n = 0;
+    for (const q of quiz.questions) if (q.type !== 'slide') { q.time = sec; n++; }
+    touch();
+    draw();
+    toast(t('timeAllDone', { n, s: sec }), 'good');
+  }
+
   function settingsBox() {
     const coverInput = h('input', { type: 'file', accept: 'image/*', class: 'hidden', onchange: async (e) => { quiz.cover = await readFileAsDataURL(e.target.files[0], 900); touch(); draw(); } });
     return h('details', { class: 'card ed-settings' },
@@ -219,6 +229,15 @@
       h('label', { class: 'field' }, t('quizLang'),
         h('select', { onchange: (e) => { quiz.lang = e.target.value; touch(); } },
           ['uz', 'ru', 'en'].map((l) => h('option', { value: l, selected: (quiz.lang || 'uz') === l }, t('langName.' + l))))),
+      (() => {
+        const common = quiz.questions.filter((q) => q.type !== 'slide').map((q) => q.time);
+        const same = common.length && common.every((x) => x === common[0]) ? common[0] : 0;
+        const sel = h('select', {}, !same ? h('option', { value: '', selected: true }, t('timeMixed')) : null,
+          timeOpts(same).map((sec) => h('option', { value: sec, selected: sec === same }, t('seconds', { n: sec }))));
+        return h('div', { class: 'field' }, t('timeAllLabel'),
+          h('div', { class: 'row time-all' }, sel,
+            h('button', { class: 'btn btn-primary small', onclick: () => { if (sel.value) setAllTimes(Number(sel.value)); } }, t('timeApply'))));
+      })(),
       h('label', { class: 'field' }, t('themeTitle'),
         h('select', { onchange: (e) => { quiz.theme = e.target.value; touch(); } },
           ['default', 'space', 'navruz', 'winter', 'ornament', 'sea'].map((th) => h('option', { value: th, selected: quiz.theme === th }, t('theme.' + th))))),
@@ -292,9 +311,11 @@
         h('label', { class: 'field inline' }, t('questionType'),
           h('select', { onchange: (e) => { quiz.questions[cur] = defaults(e.target.value, q); touch(); draw(); } },
             TYPES.map((ty) => h('option', { value: ty, selected: ty === q.type }, t('type.' + ty))))),
-        q.type !== 'slide' ? h('label', { class: 'field inline' }, t('timeLimit'),
-          h('select', { onchange: (e) => set('time', Number(e.target.value)) },
-            TIMES.map((s) => h('option', { value: s, selected: s === q.time }, t('seconds', { n: s }))))) : null,
+        q.type !== 'slide' ? h('div', { class: 'time-group' },
+          h('label', { class: 'field inline' }, t('timeLimit'),
+            h('select', { onchange: (e) => set('time', Number(e.target.value)) },
+              timeOpts(q.time).map((s) => h('option', { value: s, selected: s === q.time }, t('seconds', { n: s }))))),
+          quiz.questions.length > 1 ? h('button', { class: 'btn btn-ghost small time-all-btn', title: t('timeApplyAllHint'), onclick: () => setAllTimes(q.time) }, '⏱ ', t('timeApplyAll')) : null) : null,
         SCORED.includes(q.type) ? h('label', { class: 'field inline' }, t('pointsLabel'),
           h('select', { onchange: (e) => set('points', Number(e.target.value)) },
             [[1, t('pts.standard')], [2, t('pts.double')], [0, t('pts.none')]].map(([v, l]) => h('option', { value: v, selected: v === q.points }, l)))) : null),

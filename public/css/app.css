@@ -922,3 +922,6 @@ body.player.guarded .pin-box img { pointer-events: auto; }
   .ai-modal, .ed-side, .ed-main, .chest-feed, .modal-overlay { scrollbar-width: thin; scrollbar-color: rgba(112, 72, 232, .4) transparent; }
 }
 html:has(.modal-overlay), body:has(.modal-overlay) { overflow: hidden; }
+.time-group { display: inline-flex; align-items: flex-end; gap: 6px; }
+.time-all-btn { white-space: nowrap; }
+.time-all select { flex: 1; min-width: 0; }
