@@ -1,4 +1,4 @@
-/* Umumiy to'liq hisobot ko'rinishi: host podiumда va saqlangan hisobot sahifasida ishlatiladi */
+/* Umumiy to'liq hisobot ko'rinishi: host podiumda va saqlangan hisobot sahifasida ishlatiladi */
 (function () {
   const { h, fmt } = window.UI;
   const t = (k, v) => window.t(k, v);

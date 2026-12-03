@@ -1,4 +1,4 @@
-/* CSV import: shablon, parser va savollarга aylantirish. Brauzer (window.QWCSV) va Node (module.exports) uchun. */
+/* CSV import: shablon, parser va savollarga aylantirish. Brauzer (window.QWCSV) va Node (module.exports) uchun. */
 (function (root) {
   'use strict';
 
@@ -74,7 +74,7 @@
     return { questions: out, errors };
   }
 
-  // Shablon CSV (sarlavha + 3 namuna). headers — tilга qarab.
+  // Shablon CSV (sarlavha + 3 namuna). headers — tilga qarab.
   function template(headers) {
     const h = headers || ['Savol raqami', 'Savol matni', 'Javob 1', 'Javob 2', 'Javob 3', 'Javob 4', 'Vaqt (soniya)', "To'g'ri javob raqami"];
     const rows = [
