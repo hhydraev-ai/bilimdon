@@ -169,6 +169,63 @@
     setTimeout(() => topic.focus(), 50);
   }
 
+  function openCsv() {
+    const headers = [t('csv.hNum'), t('csv.hText'), t('csv.hA1'), t('csv.hA2'), t('csv.hA3'), t('csv.hA4'), t('csv.hTime'), t('csv.hCorrect')];
+    const mode = h('select', {}, h('option', { value: 'append' }, t('ai.append')), h('option', { value: 'replace' }, t('ai.replace')));
+    const status = h('p', { class: 'ai-status muted' });
+    const fileInput = h('input', { type: 'file', accept: '.csv,text/csv', class: 'hidden', onchange: (e) => { const f = e.target.files[0]; if (f) readCsv(f); } });
+
+    function readCsv(file) {
+      const reader = new FileReader();
+      reader.onerror = () => { status.textContent = t('csv.readErr'); };
+      reader.onload = () => {
+        try {
+          const rows = QWCSV.parse(String(reader.result));
+          const { questions, errors } = QWCSV.rowsToQuestions(rows, { defaultTime: 20 });
+          if (!questions.length) {
+            status.className = 'ai-status bad';
+            status.textContent = errors.length ? t('csv.allBad', { n: errors.length }) : t('csv.empty');
+            return;
+          }
+          const blank = quiz.questions.length === 1 && !quiz.questions[0].text.trim();
+          if (mode.value === 'replace' || blank) quiz.questions = questions.map((q) => defaults('quiz', q));
+          else quiz.questions.push(...questions.map((q) => defaults('quiz', q)));
+          cur = Math.max(0, quiz.questions.length - questions.length);
+          touch();
+          overlay.remove();
+          draw();
+          if (errors.length) toast(t('csv.doneSome', { n: questions.length, e: errors.length }), 'warn', 8000);
+          else toast(t('csv.done', { n: questions.length }), 'good');
+        } catch (err) {
+          status.className = 'ai-status bad';
+          status.textContent = t('csv.readErr');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    const box = h('div', { class: 'card ai-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('csv.title') },
+      h('div', { class: 'ai-head' }, h('span', { class: 'csv-emoji' }, '📄'),
+        h('div', {}, h('h2', {}, t('csv.title')), h('p', { class: 'muted' }, t('csv.lead'))),
+        h('button', { class: 'icon-btn ai-close', 'aria-label': t('cancel'), onclick: () => overlay.remove() }, '✕')),
+      h('ol', { class: 'csv-steps' },
+        h('li', {}, t('csv.step1')),
+        h('li', {}, t('csv.step2')),
+        h('li', {}, t('csv.step3'))),
+      h('div', { class: 'csv-actions' },
+        h('button', { class: 'btn btn-dark', onclick: () => UI.download('quizwiz-shablon.csv', QWCSV.template(headers), 'text/csv;charset=utf-8') },
+          '⬇ ', t('csv.download')),
+        h('div', { class: 'field inline' }, t('ai.where'), mode)),
+      status,
+      h('div', { class: 'ai-actions' },
+        h('button', { class: 'btn btn-ghost', onclick: () => overlay.remove() }, t('cancel')),
+        h('button', { class: 'btn btn-accent btn-lg', onclick: () => fileInput.click() }, '⬆ ', t('csv.upload'))),
+      fileInput,
+      h('p', { class: 'muted small' }, t('csv.note')));
+    const overlay = h('div', { class: 'modal-overlay', onclick: (e) => { if (e.target === overlay) overlay.remove(); } }, box);
+    document.body.appendChild(overlay);
+  }
+
   async function save() {
     if (saving) return;
     saving = true;
@@ -202,6 +259,7 @@
         h('span', { class: 'spacer' }),
         trChip(),
         aiOn ? h('button', { class: 'btn btn-ai small', onclick: openAi }, h('span', { html: ART.icon('sparkles', 20) }), t('ai.button')) : null,
+        h('button', { class: 'btn btn-ghost small', onclick: openCsv }, '📄 ', t('csv.button')),
         id ? h('a', { class: 'btn btn-ghost small', href: '/host?quiz=' + id, onclick: (e) => { if (dirty) { e.preventDefault(); toast(t('saveFirst'), 'warn'); } } }, '▶ ', t('play')) : null,
         h('button', { id: 'saveBtn', class: 'btn btn-accent' + (dirty ? ' pulse' : ''), onclick: save }, t('save')),
         I18N.switcher()),

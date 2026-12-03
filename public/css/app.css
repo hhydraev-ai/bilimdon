@@ -1022,3 +1022,10 @@ html:has(.modal-overlay), body:has(.modal-overlay) { overflow: hidden; }
 .logo-text { display: inline-flex; flex-direction: column; line-height: 1; }
 .logo-word { line-height: 1; }
 .logo-by { font-size: .46em; font-weight: 700; letter-spacing: .04em; opacity: .75; margin-top: 2px; }
+
+/* ===== CSV import modal ===== */
+.csv-emoji { font-size: 40px; line-height: 1; }
+.csv-steps { margin: 4px 0 14px; padding-left: 22px; line-height: 1.7; }
+.csv-steps li { margin-bottom: 2px; }
+.csv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 8px; }
+.ai-status.bad { color: #e03045; font-weight: 700; }
