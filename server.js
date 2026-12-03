@@ -126,6 +126,7 @@ const summary = (q) => ({
   updatedAt: q.updatedAt,
   problems: problems(q).length,
   lang: q.lang || 'uz',
+  public: !!q.public,
   trState: ai.translationState(q), trReason: q.translations?.reason || null,
 });
 
@@ -155,6 +156,22 @@ app.put('/api/quizzes/:id', requireUser, safe(async (req, res) => {
 app.delete('/api/quizzes/:id', requireUser, safe(async (req, res) => {
   if (!own(req, res)) return undefined;
   res.json({ ok: await store.remove(req.params.id) });
+}));
+app.get('/api/discover', requireUser, (req, res) => res.json(
+  store.listPublic({ excludeOwner: req.user.id, query: req.query.q }).map((q) => {
+    const owner = store.getUser(q.ownerId);
+    return {
+      id: q.id, title: q.title, description: q.description || '',
+      cover: q.cover || '', theme: q.theme || 'default',
+      count: q.questions.length, lang: q.lang || 'uz',
+      owner: owner ? owner.name : '', updatedAt: q.updatedAt,
+    };
+  })));
+app.post('/api/quizzes/:id/copy', requireUser, safe(async (req, res) => {
+  const src = store.get(req.params.id);
+  if (!src || (!src.public && src.ownerId !== req.user.id)) return res.status(404).json({ error: 'notFound' });
+  const copy = await store.copyQuiz(req.params.id, req.user.id, '');
+  return res.json(copy ? { id: copy.id, title: copy.title } : { error: 'failed' });
 }));
 
 // ---------- o'yin hisobotlari (tarix) ----------

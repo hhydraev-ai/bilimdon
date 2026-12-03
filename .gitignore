@@ -1,3 +1,5 @@
 node_modules/
 data/quizzes.json
 data/*.tmp
+data/secret
+data/*.json

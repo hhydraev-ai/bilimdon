@@ -41,3 +41,43 @@ test('hisobot: eng yangi 60 tasi saqlanadi (eskilari o\'chadi)', async () => {
   assert.strictEqual(list[0].title, 'R64', 'eng yangisi birinchi');
   assert.ok(!list.some((r) => r.title === 'R0'), 'eng eskisi o\'chgan');
 });
+
+const Q = (over) => ({ title: 'Test', questions: [{ type: 'quiz', text: 'S', time: 20, options: [{ text: 'A', correct: true }, { text: 'B' }] }], ...over });
+
+async function saveQ(q, owner) {
+  const s = require('../lib/quiz').sanitizeQuiz({ ...q, id: undefined });
+  s.ownerId = owner;
+  await store.save(s);
+  return s.id;
+}
+
+test('listPublic: faqat ommaviy va to\'ldirilgan viktorinalar, egasiniki chiqarib tashlanadi', async () => {
+  await saveQ(Q({ title: 'Ochiq', public: true }), 'u-a');
+  await saveQ(Q({ title: 'Yopiq', public: false }), 'u-a');
+  await saveQ(Q({ title: 'Ommaviy lekin bo\'sh', public: true, questions: [] }), 'u-a');
+  await saveQ(Q({ title: 'Boshqa o\'qituvchi', public: true }), 'u-b');
+
+  const forB = store.listPublic({ excludeOwner: 'u-b' });
+  const titles = forB.map((x) => x.title);
+  assert.ok(titles.includes('Ochiq'), 'ommaviy ko\'rinadi');
+  assert.ok(!titles.includes('Yopiq'), 'yopiq ko\'rinmaydi');
+  assert.ok(!titles.includes('Ommaviy lekin bo\'sh'), 'savolsiz viktorina ko\'rinmaydi');
+  assert.ok(!titles.includes('Boshqa o\'qituvchi'), 'o\'z viktorinasi chiqarib tashlanadi');
+
+  const found = store.listPublic({ excludeOwner: 'u-b', query: 'ochiq' });
+  assert.ok(found.length >= 1 && found.every((x) => /ochiq/i.test(x.title + (x.description || ''))), 'qidiruv ishlaydi');
+});
+
+test('copyQuiz: ommaviy viktorinani yangi egaga nusxalaydi (yopiq, yangi id)', async () => {
+  const quiz = require('../lib/quiz').sanitizeQuiz({ ...Q({ title: 'Manba', public: true }), id: undefined });
+  quiz.ownerId = 'u-src';
+  await store.save(quiz);
+
+  const copy = await store.copyQuiz(quiz.id, 'u-dst', '');
+  assert.ok(copy && copy.id && copy.id !== quiz.id, 'yangi id beriladi');
+  assert.strictEqual(copy.ownerId, 'u-dst', 'yangi ega');
+  assert.strictEqual(copy.public, false, 'nusxa yopiq bo\'ladi');
+  assert.strictEqual(copy.questions.length, quiz.questions.length, 'savollar ko\'chadi');
+  assert.ok(store.get(copy.id), 'nusxa saqlangan');
+  assert.strictEqual(await store.copyQuiz('yoqid', 'u-dst', ''), null, 'mavjud bo\'lmagan id -> null');
+});

@@ -215,6 +215,7 @@
         h('p', { class: 'muted small', style: { margin: '6px 12px' } }, user.email),
         h('a', { href: '/dashboard' }, tt('dashboard')),
         h('a', { href: '/library' }, tt('myQuizzes')),
+        h('a', { href: '/discover' }, tt('discover')),
         h('button', { onclick: async () => { await fetch('/api/auth/logout', { method: 'POST' }); location.href = '/'; } }, tt('logout'))));
   }
 

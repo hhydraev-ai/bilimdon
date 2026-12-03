@@ -322,6 +322,18 @@ textarea.text-answer { text-align: left; font-weight: 500; }
 .menu button:hover { background: var(--soft); }
 .danger { color: var(--bad) !important; }
 .empty { grid-column: 1 / -1; text-align: center; padding: 40px; }
+.empty-ic { display: inline-block; margin-bottom: 6px; opacity: .9; }
+
+/* kashfiyot sahifasi */
+.disc-owner { display: flex; align-items: center; gap: 4px; margin: 6px 0 0; }
+.disc-owner .i3d { vertical-align: -3px; }
+.discover-page .lib-head h1 { display: flex; align-items: center; gap: 8px; }
+.discover-page .lib-head h1 .i3d { vertical-align: -5px; }
+
+/* muharrirdagi "ommaviy" belgisi */
+.pub-field .pub-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.pub-field .pub-row input { width: 18px; height: 18px; accent-color: var(--accent, #0b9); }
+.pub-field small { display: block; margin-top: 4px; }
 
 /* ---------- muharrir ---------- */
 .editor .topbar .title-input { flex: 1; min-width: 180px; max-width: 460px; font-weight: 800; }

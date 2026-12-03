@@ -10,7 +10,7 @@
   const TIMES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
 
   let id = params.get('id') || '';
-  let quiz = { title: '', description: '', cover: '', theme: 'default', bgImage: '', logo: '', lang: I18N.lang, questions: [] };
+  let quiz = { title: '', description: '', cover: '', theme: 'default', bgImage: '', logo: '', lang: I18N.lang, public: false, questions: [] };
   let trState = 'none';
   let trReason = null;
   let aiOn = false;
@@ -61,7 +61,7 @@
     if (id) {
       try {
         const q = await api('GET', '/api/quizzes/' + id);
-        quiz = { title: q.title, description: q.description, cover: q.cover, theme: q.theme || 'default', bgImage: q.bgImage || '', logo: q.logo || '', lang: q.lang || 'uz', questions: q.questions };
+        quiz = { title: q.title, description: q.description, cover: q.cover, theme: q.theme || 'default', bgImage: q.bgImage || '', logo: q.logo || '', lang: q.lang || 'uz', public: !!q.public, questions: q.questions };
         trState = q.trState || 'none';
     trReason = q.trReason || null;
       } catch (e) {
@@ -304,7 +304,12 @@
       })(),
       h('label', { class: 'field' }, t('themeTitle'),
         h('select', { onchange: (e) => { quiz.theme = e.target.value; touch(); } },
-          ['default', 'space', 'navruz', 'winter', 'ornament', 'sea'].map((th) => h('option', { value: th, selected: quiz.theme === th }, t('theme.' + th))))),
+          ['default', 'newyear', 'space', 'navruz', 'winter', 'ornament', 'sea'].map((th) => h('option', { value: th, selected: quiz.theme === th }, t('theme.' + th))))),
+      h('label', { class: 'field pub-field' },
+        h('span', { class: 'row pub-row' },
+          h('input', { type: 'checkbox', checked: !!quiz.public, onchange: (e) => { quiz.public = e.target.checked; touch(); } }),
+          h('span', {}, t('publicLabel'))),
+        h('small', { class: 'muted' }, t('publicHint'))),
       imageField('bgImage', t('bgImage'), 1920),
       imageField('logo', t('logoImage'), 600));
   }
