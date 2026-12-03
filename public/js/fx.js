@@ -82,7 +82,7 @@
     // Mavzu bezaklari: [tasvir, harakat, soni, o'lcham min..max]
     const DECO = {
       default: [],
-      newyear: [['wrapped-gift', 'fall', 4, 42, 60], ['glowing-star', 'float', 4, 30, 50], ['snowflake', 'fall', 9, 22, 46], ['party-popper', 'float', 2, 46, 62]],
+      newyear: [['snowflake', 'fall', 11, 16, 44], ['glowing-star', 'twinkle', 5, 22, 46], ['wrapped-gift', 'fall', 3, 42, 58], ['sparkler', 'float', 2, 40, 54], ['bell', 'float', 1, 34, 44], ['christmas-tree', 'corner-l', 1, 150, 150], ['snowman', 'corner-r', 1, 120, 120]],
       space: [['ringed-planet', 'float', 1, 170, 170], ['rocket', 'float', 1, 90, 90], ['glowing-star', 'float', 3, 34, 54], ['star', 'float', 4, 22, 36]],
       navruz: [['tulip', 'fall', 4, 40, 64], ['cherry-blossom', 'fall', 5, 32, 52], ['sunflower', 'fall', 2, 44, 64], ['four-leaf-clover', 'fall', 2, 32, 44]],
       winter: [['snowflake', 'fall', 12, 24, 58]],
@@ -98,7 +98,15 @@
           img.className = 'deco ' + move;
           const size = Math.round(min + Math.random() * (max - min));
           img.style.width = img.style.height = size + 'px';
-          if (move === 'swim') {
+          if (move === 'corner-l' || move === 'corner-r') {
+            img.className = 'deco corner ' + (move === 'corner-l' ? 'corner-l' : 'corner-r');
+            img.style.animationDelay = -Math.random() * 4 + 's';
+          } else if (move === 'twinkle') {
+            img.style.left = Math.random() * 92 + '%';
+            img.style.top = Math.random() * 80 + '%';
+            img.style.animationDuration = 2.4 + Math.random() * 2.6 + 's';
+            img.style.animationDelay = -Math.random() * 4 + 's';
+          } else if (move === 'swim') {
             img.style.top = 10 + Math.random() * 75 + '%';
             img.style.animationDuration = 22 + Math.random() * 18 + 's';
             img.style.animationDelay = -Math.random() * 30 + 's';
