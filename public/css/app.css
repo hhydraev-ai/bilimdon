@@ -30,7 +30,7 @@ body.player .muted, body.host .muted { color: rgba(255, 255, 255, .72); }
 .small { font-size: .88rem; }
 .spacer { flex: 1; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.screen { min-height: 100dvh; display: flex; flex-direction: column; }
+.screen { min-height: 100dvh; display: flex; flex-direction: column; position: relative; z-index: 1; }
 .stage { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; }
 .stage.wide { max-width: 1240px; }
 .offline::before { content: '⚠ ' attr(data-offline); position: fixed; top: 6px; left: 50%; transform: translateX(-50%); background: var(--bad); color: #fff; padding: 4px 12px; border-radius: 99px; z-index: 50; font-size: .85rem; }
@@ -215,15 +215,15 @@ textarea.text-answer { text-align: left; font-weight: 500; }
 .qhost-head { display: flex; align-items: flex-start; gap: 14px; }
 .qhost-head .qtitle, .qhost-head h1 { flex: 1; text-align: center; font-size: clamp(1.4rem, 3vw, 2.4rem); background: #fff; color: var(--ink); padding: 14px 18px; border-radius: var(--radius); margin: 0; box-shadow: var(--shadow); }
 .board .qhost-head h1 { background: none; color: #fff; box-shadow: none; }
-.qhost-mid { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 120px; }
+.qhost-mid { display: flex; align-items: center; justify-content: center; gap: clamp(28px, 9vw, 130px); min-height: 110px; }
 .qimg-host { max-height: 34vh; border-radius: var(--radius); object-fit: contain; flex: 1; min-width: 0; }
 .timer-circle { --p: 1; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; font-size: 2.4rem; font-weight: 900; color: #fff; flex: none;
   background: radial-gradient(circle, var(--bg) 0 58%, transparent 59%), conic-gradient(var(--accent) calc(var(--p) * 360deg), rgba(255, 255, 255, .15) 0); }
 .timer-circle.hurry { animation: beat .5s infinite; --accent: #ff6b6b; }
 .answer-count { text-align: center; flex: none; min-width: 104px; }
 .answer-count b { display: block; font-size: 2.6rem; font-weight: 900; }
-.host-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.host-answers .answer { min-height: 90px; font-size: clamp(1.1rem, 2vw, 1.6rem); cursor: default; justify-content: flex-start; padding: 16px 20px; }
+.host-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1 1 auto; grid-auto-rows: 1fr; align-content: stretch; }
+.host-answers .answer { min-height: 90px; font-size: clamp(1.2rem, 2.2vw, 1.8rem); cursor: default; justify-content: flex-start; padding: 18px 24px; }
 .host-answers .answer.is-wrong { opacity: .35; }
 .host-answers .answer .acount { background: rgba(0, 0, 0, .2); border-radius: 8px; padding: 2px 10px; }
 .host-answers .answer .tick { font-size: 1.6rem; }
@@ -416,7 +416,7 @@ ol.le-list li { border-left: 8px solid; padding-left: 8px; border-radius: 6px; }
 /* =====================================================================
    2-bosqich: mavzular, avatarlar, rejimlar, kartalar, sandiq
    ===================================================================== */
-#bgfx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background-size: cover; background-position: center; }
+#bgfx { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background-size: cover; background-position: center; }
 body.player, body.host { background: radial-gradient(circle at 20% 0%, var(--bg2), var(--bg) 70%) fixed; }
 .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 90; }
 
@@ -1029,3 +1029,15 @@ html:has(.modal-overlay), body:has(.modal-overlay) { overflow: hidden; }
 .csv-steps li { margin-bottom: 2px; }
 .csv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 8px; }
 .ai-status.bad { color: #e03045; font-weight: 700; }
+
+/* ===== Yangi yil mavzusi ===== */
+body.theme-newyear { background: linear-gradient(170deg, #1a0b3a, #2b1055 48%, #0b1437) fixed; }
+.theme-newyear #bgfx::before { content: ''; position: absolute; top: 60px; left: 0; right: 0; height: 30px;
+  background-image:
+    radial-gradient(circle at 14px 14px, #ffd43b 5px, transparent 6px),
+    radial-gradient(circle at 42px 18px, #ff6b6b 5px, transparent 6px),
+    radial-gradient(circle at 70px 14px, #4dabf7 5px, transparent 6px),
+    radial-gradient(circle at 98px 18px, #69db7c 5px, transparent 6px);
+  background-size: 112px 30px; background-repeat: repeat-x;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, .55)); animation: twinkle 1.4s steps(2, jump-none) infinite; }
+@keyframes twinkle { 50% { opacity: .55; } }

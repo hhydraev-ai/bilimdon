@@ -53,13 +53,13 @@
   const vibrate = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* */ } };
 
   // ---------- mavzular ----------
-  const THEMES = ['default', 'space', 'navruz', 'winter', 'ornament', 'sea'];
+  const THEMES = ['default', 'newyear', 'space', 'navruz', 'winter', 'ornament', 'sea'];
   function applyTheme(name, look) {
     name = THEMES.includes(name) ? name : 'default';
     THEMES.forEach((t) => document.body.classList.remove('theme-' + t));
     document.body.classList.add('theme-' + name);
     // Sahifa chegarasidan tashqari (tortganda) ko'rinadigan rang mavzuga mos bo'lsin
-    const BASE = { default: '#0b2e33', space: '#0b0d26', navruz: '#0b4f3c', winter: '#2f6fae', ornament: '#0f2d5c', sea: '#073b4c' };
+    const BASE = { default: '#0b2e33', newyear: '#0b1437', space: '#0b0d26', navruz: '#0b4f3c', winter: '#2f6fae', ornament: '#0f2d5c', sea: '#073b4c' };
     document.documentElement.style.backgroundColor = BASE[name];
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', BASE[name]);
@@ -82,6 +82,7 @@
     // Mavzu bezaklari: [tasvir, harakat, soni, o'lcham min..max]
     const DECO = {
       default: [],
+      newyear: [['wrapped-gift', 'fall', 4, 42, 60], ['glowing-star', 'float', 4, 30, 50], ['snowflake', 'fall', 9, 22, 46], ['party-popper', 'float', 2, 46, 62]],
       space: [['ringed-planet', 'float', 1, 170, 170], ['rocket', 'float', 1, 90, 90], ['glowing-star', 'float', 3, 34, 54], ['star', 'float', 4, 22, 36]],
       navruz: [['tulip', 'fall', 4, 40, 64], ['cherry-blossom', 'fall', 5, 32, 52], ['sunflower', 'fall', 2, 44, 64], ['four-leaf-clover', 'fall', 2, 32, 44]],
       winter: [['snowflake', 'fall', 12, 24, 58]],
