@@ -11,7 +11,7 @@
   })();
   let mode = params.get('mode') === 'register' ? 'register' : 'login';
 
-  FX.applyTheme('default');
+  FX.applyTheme('newyear');
   I18N.onChange(draw);
 
   // "Google bilan kirish" (serverda GOOGLE_CLIENT_ID sozlangan bo'lsa)

@@ -25,12 +25,12 @@
   const forget = () => {
     try { localStorage.removeItem(SAVE_KEY); sessionStorage.removeItem(SAVE_KEY); } catch (e) { /* */ }
     me = null;
-    FX.applyTheme('default');
+    FX.applyTheme('newyear');
   };
   const av = (a, size, cls) => h('span', { class: 'av-wrap', html: ART.avatar(a, size, cls) });
 
   I18N.onChange(() => lastRender && lastRender());
-  FX.applyTheme('default');
+  FX.applyTheme('newyear');
 
   // ---------- ekran qobig'i ----------
   function frame(cls, body, { bar = true, top = null } = {}) {
