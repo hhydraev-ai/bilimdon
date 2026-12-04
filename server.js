@@ -158,13 +158,14 @@ app.delete('/api/quizzes/:id', requireUser, safe(async (req, res) => {
   res.json({ ok: await store.remove(req.params.id) });
 }));
 app.get('/api/discover', requireUser, (req, res) => res.json(
-  store.listPublic({ excludeOwner: req.user.id, query: req.query.q }).map((q) => {
+  store.listPublic({ query: req.query.q }).map((q) => {
     const owner = store.getUser(q.ownerId);
     return {
       id: q.id, title: q.title, description: q.description || '',
       cover: q.cover || '', theme: q.theme || 'default',
       count: q.questions.length, lang: q.lang || 'uz',
       owner: owner ? owner.name : '', updatedAt: q.updatedAt,
+      mine: q.ownerId === req.user.id,
     };
   })));
 app.post('/api/quizzes/:id/copy', requireUser, safe(async (req, res) => {

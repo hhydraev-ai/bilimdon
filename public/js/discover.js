@@ -6,7 +6,7 @@
   const app = $('#app');
   let user = null;
   let items = [];
-  let filter = '';
+  let filter = new URLSearchParams(location.search).get('q') || '';
 
   I18N.onChange(() => draw());
 
@@ -52,7 +52,14 @@
     }
   }
 
-  function card(q) {
+  function actions(q) {
+    if (q.mine) {
+      // O'zingizning ommaviy viktorinangiz: nusxa olish o'rniga ochish/o'ynash
+      return [
+        h('a', { class: 'btn btn-accent', href: '/host?quiz=' + q.id }, '▶ ', t('play')),
+        h('a', { class: 'btn btn-ghost', href: '/edit?id=' + q.id }, t('edit')),
+      ];
+    }
     const label = h('span', {}, t('disc.copy'));
     const copyBtn = h('button', { class: 'btn btn-accent' }, '＋ ', label);
     copyBtn.onclick = async () => {
@@ -72,16 +79,21 @@
         label.textContent = t('disc.copy');
       }
     };
-    return h('article', { class: 'quiz-card' },
+    return [copyBtn];
+  }
+
+  function card(q) {
+    return h('article', { class: 'quiz-card' + (q.mine ? ' is-mine' : '') },
       h('div', { class: 'qc-cover', style: q.cover ? { backgroundImage: `url("${q.cover}")` } : null },
-        h('span', { class: 'qc-count' }, t('disc.countN', { n: q.count }))),
+        h('span', { class: 'qc-count' }, t('disc.countN', { n: q.count })),
+        q.mine ? h('span', { class: 'qc-mine' }, t('disc.mine')) : null),
       h('div', { class: 'qc-body' },
         h('h3', {}, q.title),
         q.description ? h('p', { class: 'muted clamp' }, q.description) : null,
         h('p', { class: 'disc-owner muted small' },
           h('span', { html: ART.icon('owl', 16) }), ' ',
-          t('disc.by', { name: q.owner || '—' }), ' · ', t('langName.' + (q.lang || 'uz')))),
-      h('div', { class: 'qc-actions' }, copyBtn));
+          t('disc.by', { name: q.mine ? t('disc.you') : (q.owner || '—') }), ' · ', t('langName.' + (q.lang || 'uz')))),
+      h('div', { class: 'qc-actions' }, actions(q)));
   }
 
   load();

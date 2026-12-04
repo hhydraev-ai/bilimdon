@@ -58,7 +58,8 @@
   function card(q) {
     return h('article', { class: 'quiz-card' },
       h('div', { class: 'qc-cover', style: q.cover ? { backgroundImage: `url("${q.cover}")` } : null },
-        h('span', { class: 'qc-count' }, t('nQuestions', { n: q.count }))),
+        h('span', { class: 'qc-count' }, t('nQuestions', { n: q.count })),
+        q.public ? h('span', { class: 'qc-public' }, h('span', { html: ART.icon('compass', 14) }), ' ', t('publicBadge')) : null),
       h('div', { class: 'qc-body' },
         h('h3', {}, q.title),
         q.description ? h('p', { class: 'muted clamp' }, q.description) : null,
@@ -71,9 +72,48 @@
         h('details', { class: 'more' },
           h('summary', { class: 'btn btn-ghost', 'aria-label': t('more') }, '⋯'),
           h('div', { class: 'menu' },
+            h('button', { onclick: () => shareQuiz(q) }, h('span', { html: ART.icon('compass', 16) }), ' ', q.public ? t('shareCopyLink') : t('shareMakePublic')),
+            q.public ? h('button', { onclick: () => setPublic(q, false) }, t('unshare')) : null,
             h('button', { onclick: () => duplicate(q) }, t('duplicate')),
             h('button', { onclick: () => exportQuiz(q) }, t('exportJson')),
             h('button', { class: 'danger', onclick: () => remove(q) }, t('delete'))))));
+  }
+
+  function shareUrl(q) { return location.origin + '/discover?q=' + encodeURIComponent(q.title); }
+
+  async function copyText(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; } catch (e) { /* davomi */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  async function savePublic(q, val) {
+    const full = await api('GET', '/api/quizzes/' + q.id);
+    delete full.problems; delete full.trState; delete full.trReason;
+    full.public = val;
+    await api('PUT', '/api/quizzes/' + q.id, full);
+    q.public = val;
+  }
+
+  async function shareQuiz(q) {
+    try {
+      if (!q.public) await savePublic(q, true);
+      const ok = await copyText(shareUrl(q));
+      toast(ok ? t('shareDone') : t('shareNoCopy'), ok ? 'good' : 'bad');
+      load();
+    } catch (e) { toast(t('err.network'), 'bad'); }
+  }
+
+  async function setPublic(q, val) {
+    try {
+      await savePublic(q, val);
+      toast(t(val ? 'sharedOn' : 'sharedOff'), 'good');
+      load();
+    } catch (e) { toast(t('err.network'), 'bad'); }
   }
 
   async function duplicate(q) {

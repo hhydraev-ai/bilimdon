@@ -308,6 +308,9 @@ textarea.text-answer { text-align: left; font-weight: 500; }
 .quiz-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: visible; }
 .qc-cover { height: 120px; border-radius: var(--radius) var(--radius) 0 0; background: linear-gradient(135deg, var(--bg2), #1098ad) center/cover; position: relative; }
 .qc-count { position: absolute; left: 10px; bottom: 10px; background: rgba(0, 0, 0, .55); color: #fff; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: .85rem; }
+.qc-public, .qc-mine { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; background: rgba(16, 152, 173, .92); color: #fff; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: .76rem; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.qc-public .i3d { vertical-align: -2px; }
+.qc-mine { background: rgba(255, 183, 3, .95); color: #1a1a1a; }
 .qc-body { padding: 14px 16px 6px; flex: 1; }
 .qc-body h3 { font-size: 1.15rem; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
