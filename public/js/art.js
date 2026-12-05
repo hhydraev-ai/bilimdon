@@ -13,10 +13,14 @@
     return `<img class="i3d ${cls}" src="${BASE}${slug}.webp" width="${size}" height="${size}" alt="" draggable="false" loading="lazy">`;
   }
 
+  const AV_COUNT = (typeof window !== 'undefined' && window.BLOOKS) ? window.BLOOKS.COUNT : ANIMALS.length;
   function avatar(av, size = 48, extraClass = '') {
-    const a = av && Number.isInteger(av.a) ? av.a % ANIMALS.length : 0;
+    const a = av && Number.isInteger(av.a) ? ((av.a % AV_COUNT) + AV_COUNT) % AV_COUNT : 0;
     const c = av && Number.isInteger(av.c) ? av.c % BG.length : 0;
-    return `<span class="avatar ${extraClass}" style="width:${size}px;height:${size}px;background:radial-gradient(circle at 35% 30%, #fff 0, ${BG[c]} 55%, ${shade(BG[c])} 100%)"><img src="${BASE}${ANIMALS[a]}.webp" alt="" draggable="false"></span>`;
+    const inner = (typeof window !== 'undefined' && window.BLOOKS)
+      ? window.BLOOKS.svg(a)
+      : `<img src="${BASE}${ANIMALS[a % ANIMALS.length]}.webp" alt="" draggable="false">`;
+    return `<span class="avatar ${extraClass}" style="width:${size}px;height:${size}px;background:radial-gradient(circle at 35% 30%, #fff 0, ${BG[c]} 55%, ${shade(BG[c])} 100%)">${inner}</span>`;
   }
 
   function shade(hex) {
@@ -86,6 +90,6 @@
 
   window.ART = {
     avatar, icon, dragon, camel, dome, chest, silkMap, cardIcon, modeIcon, medal, hearts,
-    AVATAR_BG: BG, AVATAR_COUNT: ANIMALS.length,
+    AVATAR_BG: BG, AVATAR_COUNT: AV_COUNT,
   };
 })();

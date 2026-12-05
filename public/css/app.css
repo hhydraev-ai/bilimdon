@@ -668,6 +668,8 @@ h1, h2, h3 { font-weight: 900; letter-spacing: -.015em; }
 /* Avatarlar: rangli doira ichida 3D hayvon */
 span.avatar { display: inline-grid; place-items: center; border-radius: 50%; flex: none; box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .18); overflow: hidden; vertical-align: middle; }
 span.avatar img { width: 78%; height: 78%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .2)); }
+span.avatar { border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+span.avatar svg { width: 100%; height: 100%; display: block; }
 .av-wrap { display: inline-flex; line-height: 0; }
 .chip span.avatar { width: 34px !important; height: 34px !important; }
 .avatar-pick button span.avatar { width: 100% !important; height: auto !important; aspect-ratio: 1; }

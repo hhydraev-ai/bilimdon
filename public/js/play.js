@@ -106,7 +106,7 @@
         clear(grid);
         clear(colors);
         for (let i = 0; i < ART.AVATAR_COUNT; i++) {
-          grid.append(h('button', { type: 'button', class: i === pick.a ? 'on' : '', 'aria-label': t('animal.' + i), 'aria-checked': i === pick.a, role: 'radio', html: ART.avatar({ a: i, c: pick.c }, 64), onclick: () => { pick.a = i; draw(); } }));
+          grid.append(h('button', { type: 'button', class: i === pick.a ? 'on' : '', 'aria-label': (window.BLOOKS ? BLOOKS.name(i) : t('animal.' + i)), 'aria-checked': i === pick.a, role: 'radio', html: ART.avatar({ a: i, c: pick.c }, 64), onclick: () => { pick.a = i; draw(); } }));
         }
         ART.AVATAR_BG.forEach((col, i) => colors.append(h('button', { type: 'button', class: i === pick.c ? 'on' : '', style: { background: col }, role: 'radio', 'aria-checked': i === pick.c, 'aria-label': t('colorN', { n: i + 1 }), onclick: () => { pick.c = i; draw(); } })));
       };
