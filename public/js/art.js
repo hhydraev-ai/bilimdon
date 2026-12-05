@@ -38,7 +38,7 @@
   const cardIcon = (card, size = 34) => icon(CARD_IMG[card] || 'sparkles', size, 'card-i');
 
   const MODE_IMG = { classic: 'high-voltage', gold: 'coin', crypto: 'gem-stone', accuracy: 'bullseye', team: 'handshake', self: 'compass', race: 'two-hump-camel', survival: 'red-heart', boss: 'dragon', map: 'world-map' };
-  const modeIcon = (m, size = 44) => icon(MODE_IMG[m] || 'star', size);
+  const modeIcon = (m, size = 44) => ((typeof window !== 'undefined' && window.MODEART && window.MODEART.has(m)) ? window.MODEART.icon(m, size) : icon(MODE_IMG[m] || 'star', size));
   const medal = (n, size = 56) => icon(['1st-place-medal', '2nd-place-medal', '3rd-place-medal'][n - 1] || 'party-popper', size);
 
   function hearts(n, total = 3, size = 22) {
