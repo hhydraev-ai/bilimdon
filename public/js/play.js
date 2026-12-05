@@ -576,8 +576,16 @@
 
   // ---------- sirli sandiq ----------
   function chestText(r) {
+    if (me.mode === 'crypto') {
+      if (r.outcome === 'take') return t('crypto.stole', { n: fmt(r.amount), name: r.other || '' });
+      if (r.outcome === 'mine') return t('crypto.mined');
+      if (r.outcome === 'hackFail') return t('crypto.failed', { name: r.other || '' });
+    }
     switch (r.outcome) {
       case 'coins': return t('chest.coins', { n: fmt(r.amount) });
+      case 'mult': return t('chest.mult', { mult: r.mult, n: fmt(r.amount) });
+      case 'take': return t('chest.take', { n: fmt(r.amount), pct: r.pct, name: r.other || '' });
+      case 'lose': return t('chest.lose', { n: fmt(r.amount) });
       case 'card': return t('chest.card', { card: t('card.' + r.card) });
       case 'life': return t('chest.life');
       case 'steal': return t('chest.steal', { n: fmt(r.amount), name: r.other });
@@ -587,6 +595,7 @@
   }
 
   function renderChest(d) {
+    const gold = me.mode === 'gold';
     const timer = h('p', { class: 'chest-timer muted' }, '');
     if (!d.eligible) {
       frame('chest-screen', h('div', { class: 'center-msg' }, h('div', { style: { width: '160px', opacity: 0.5 }, html: ART.chest(false) }), h('h2', {}, t('noChestTitle')), h('p', { class: 'muted' }, t('noChestText'))));
@@ -596,20 +605,109 @@
       frame('chest-screen', h('div', { class: 'center-msg' },
         h('div', { style: { width: '200px' }, html: ART.chest(true) }),
         h('p', { class: 'chest-result' }, chestText(r))));
-      if (r.outcome !== 'empty') { sound.good(); FX.confetti(1500, 0.5); }
+      const dud = r.outcome === 'empty' || r.outcome === 'lose';
+      if (!dud) { sound.good(); FX.confetti(1500, 0.5); } else sound.bad && sound.bad();
       FX.vibrate(80);
     };
+    // take/swap uchun nishon tanlash
+    const pickTarget = (info) => {
+      const list = h('div', { class: 'chest-targets' },
+        (info.targets || []).map((tg) => h('button', {
+          class: 'target-btn', onclick: () => {
+            [...list.querySelectorAll('button')].forEach((x) => { x.disabled = true; });
+            socket.emit('player:chestTarget', { targetId: tg.id }, (r) => {
+              if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
+              if (typeof r.score === 'number') { me.score = r.score; save(); }
+              showResult(r);
+            });
+          },
+        }, h('span', { class: 'target-ava', html: ART.avatar(tg.avatar, 44) }),
+          h('span', { class: 'target-name' }, tg.name),
+          h('span', { class: 'target-score' }, fmt(tg.score)))));
+      frame('chest-screen', h('div', { class: 'center-msg' },
+        h('h2', {}, t(info.outcome === 'swap' ? 'chest.pickSwap' : 'chest.pickTake', { pct: info.pct || '' })),
+        list, timer));
+      stopTimer = countdown(info.endsAt || d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
+    };
+    // Crypto Hack: parol mini-o'yini
+    const pickPassword = (info) => {
+      const grid = h('div', { class: 'hack-pass' },
+        (info.options || []).map((code, i) => h('button', {
+          class: 'pass-btn', onclick: () => {
+            [...grid.querySelectorAll('button')].forEach((x) => { x.disabled = true; });
+            socket.emit('player:hackGuess', { guess: i }, (r) => {
+              if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
+              if (typeof r.score === 'number') { me.score = r.score; save(); }
+              showResult(r);
+            });
+          },
+        }, code)));
+      frame('chest-screen', h('div', { class: 'center-msg' },
+        h('h2', {}, t('crypto.pickPass', { name: info.target || '' })),
+        h('p', { class: 'muted' }, t('crypto.pickPassHint')),
+        grid, timer));
+      stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
+    };
+    // Crypto Hack: nishon tanlash yoki faqat qazish
+    const hackConsole = (info) => {
+      const list = h('div', { class: 'chest-targets' },
+        (info.targets || []).map((tg) => h('button', {
+          class: 'target-btn', onclick: () => {
+            [...document.querySelectorAll('.chest-targets button, .hack-skip')].forEach((x) => { x.disabled = true; });
+            socket.emit('player:chestTarget', { targetId: tg.id }, (r) => {
+              if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
+              if (typeof r.score === 'number') { me.score = r.score; save(); }
+              if (r.needGuess) pickPassword(r); else showResult(r);
+            });
+          },
+        }, h('span', { class: 'target-ava', html: ART.avatar(tg.avatar, 44) }),
+          h('span', { class: 'target-name' }, tg.name),
+          h('span', { class: 'target-score' }, fmt(tg.score)))));
+      const skip = h('button', {
+        class: 'btn btn-ghost hack-skip', onclick: () => {
+          [...document.querySelectorAll('.chest-targets button, .hack-skip')].forEach((x) => { x.disabled = true; });
+          socket.emit('player:chestTarget', { targetId: null }, (r) => {
+            if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
+            if (typeof r.score === 'number') { me.score = r.score; save(); }
+            showResult(r);
+          });
+        },
+      }, t('crypto.skip'));
+      frame('chest-screen', h('div', { class: 'center-msg' },
+        h('h1', {}, h('span', { html: ART.icon('gem-stone', 40) }), ' ', t('crypto.title')),
+        info.targets && info.targets.length ? h('p', {}, t('crypto.pickTarget')) : h('p', { class: 'muted' }, t('crypto.noTargets')),
+        list, skip, timer));
+      stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
+    };
+    const handle = (r, animatedBtn) => {
+      if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); if (animatedBtn) { animatedBtn.classList.remove('opening'); animatedBtn.disabled = false; } return; }
+      if (typeof r.score === 'number') { me.score = r.score; save(); }
+      if (r.hack) { hackConsole(r); return; }
+      if (r.needGuess) { pickPassword(r); return; }
+      if (r.needTarget) { pickTarget(r); return; }
+      setTimeout(() => showResult(r), 500);
+    };
     if (d.opened) return showResult(d.opened);
-    const btn = h('button', { class: 'chest-btn', 'aria-label': t('openChest'), html: ART.chest(false), onclick: () => {
+    if (d.kind === 'hack') {
+      // Crypto: avtomatik konsolni ochamiz
+      socket.emit('player:chest', {}, (r) => handle(r));
+      frame('chest-screen', h('div', { class: 'center-msg' }, h('h1', {}, h('span', { html: ART.icon('gem-stone', 40) }), ' ', t('crypto.title')), h('p', { class: 'muted' }, '…'), timer));
+      stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
+      return;
+    }
+    const openOne = (btn) => {
       btn.classList.add('opening');
-      btn.disabled = true;
-      socket.emit('player:chest', {}, (r) => {
-        if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
-        if (typeof r.score === 'number') { me.score = r.score; save(); }
-        setTimeout(() => showResult(r), 500);
-      });
-    } });
-    frame('chest-screen', h('div', { class: 'center-msg' }, h('h1', {}, t('chestTitle')), btn, h('p', {}, t('tapChest')), timer));
+      [...document.querySelectorAll('.chest-btn')].forEach((x) => { x.disabled = true; });
+      socket.emit('player:chest', {}, (r) => handle(r, btn));
+    };
+    if (gold) {
+      // Gold Quest: 3 sandiqdan birini tanlash (natija tasodifiy)
+      const chests = [0, 1, 2].map(() => h('button', { class: 'chest-btn gold3', 'aria-label': t('openChest'), html: ART.chest(false), onclick: (e) => openOne(e.currentTarget) }));
+      frame('chest-screen', h('div', { class: 'center-msg' }, h('h1', {}, t('chestTitle')), h('div', { class: 'chest-row' }, chests), h('p', {}, t('pickChest')), timer));
+    } else {
+      const btn = h('button', { class: 'chest-btn', 'aria-label': t('openChest'), html: ART.chest(false), onclick: () => openOne(btn) });
+      frame('chest-screen', h('div', { class: 'center-msg' }, h('h1', {}, t('chestTitle')), btn, h('p', {}, t('tapChest')), timer));
+    }
     stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
   }
 

@@ -583,6 +583,27 @@ body.theme-sea { background: linear-gradient(180deg, #0b7285, #0b5a73 50%, #073b
 .chest-feed div { background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-weight: 700; animation: slideIn .35s; }
 .chest-feed .avatar { width: 36px; height: 36px; }
 .chest-timer { font-size: 1.2rem; font-weight: 800; text-align: center; }
+/* Gold Quest: uch sandiq qatori */
+.chest-row { display: flex; gap: 10px; justify-content: center; align-items: flex-end; flex-wrap: wrap; }
+.chest-btn.gold3 { width: min(150px, 28vw); animation-duration: 1.6s; }
+.chest-btn.gold3:nth-child(2) { animation-delay: .2s; }
+.chest-btn.gold3:nth-child(3) { animation-delay: .4s; }
+.chest-btn.gold3:hover { transform: scale(1.05); }
+.chest-btn:disabled { cursor: default; opacity: .9; }
+/* take/swap uchun nishon tanlash */
+.chest-targets { display: flex; flex-direction: column; gap: 10px; width: min(420px, 92vw); margin: 8px auto 0; }
+.target-btn { display: flex; align-items: center; gap: 12px; background: #fff; color: var(--ink); border: 2px solid transparent; border-radius: 14px; padding: 10px 14px; cursor: pointer; font-weight: 800; transition: transform .1s, border-color .1s; }
+.target-btn:hover { transform: translateY(-2px); border-color: var(--accent, #1098ad); }
+.target-btn:disabled { opacity: .5; cursor: default; transform: none; }
+.target-ava { width: 44px; height: 44px; flex: 0 0 auto; }
+.target-name { flex: 1 1 auto; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.target-score { font-variant-numeric: tabular-nums; opacity: .85; }
+.hack-skip { margin-top: 12px; }
+/* Crypto Hack: parol mini-o'yini */
+.hack-pass { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: min(420px, 92vw); margin: 10px auto 0; }
+.pass-btn { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; padding: 18px 10px; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(10, 20, 40, .55); color: #e7f0ff; cursor: pointer; transition: transform .1s, border-color .1s, background .1s; }
+.pass-btn:hover { transform: translateY(-2px); border-color: #4dd4ff; background: rgba(20, 40, 70, .7); }
+.pass-btn:disabled { opacity: .5; cursor: default; transform: none; }
 
 /* ---------- podium bannerlari ---------- */
 .victory { font-size: 2rem; font-weight: 900; padding: 12px 24px; border-radius: 14px; background: linear-gradient(90deg, #2f9e44, #0ca678); }

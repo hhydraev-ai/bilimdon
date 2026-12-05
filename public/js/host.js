@@ -4,11 +4,13 @@
   const { h, $, clear, COLORS, shapeFor, typeIcon, sound, clock, countdown, toast, fmt, logo, download, api } = UI;
   const av = (a, size, cls) => h('span', { class: 'av-wrap', html: ART.avatar(a, size, cls) });
   const ic = (slug, size = 36) => h('span', { class: 'ic', html: ART.icon(slug, size) });
-  const MODES = ['classic', 'accuracy', 'team', 'self', 'race', 'survival', 'boss', 'map'];
-  const NEW_MODES = ['race', 'survival', 'boss', 'map'];
+  const MODES = ['classic', 'gold', 'crypto', 'accuracy', 'team', 'self', 'race', 'survival', 'boss', 'map'];
+  const NEW_MODES = ['gold', 'crypto', 'race', 'survival', 'boss', 'map'];
   // Rejim kartalari uchun teglar: o'yinchilar, taxminiy vaqt, mahorat turi
   const MODE_META = {
     classic: { players: '1–50', skill: 'speedAcc' },
+    gold: { players: '2–50', skill: 'luck' },
+    crypto: { players: '2–50', skill: 'strategy' },
     accuracy: { players: '1–50', skill: 'accuracy' },
     team: { players: '4–50', skill: 'teamwork' },
     self: { players: '1–100', skill: 'solo' },
@@ -651,6 +653,9 @@
     let text;
     switch (d.outcome) {
       case 'coins': text = t('chestHost.coins', { n: fmt(d.amount) }); break;
+      case 'mult': text = t('chestHost.mult', { mult: d.mult, n: fmt(d.amount) }); break;
+      case 'take': text = t('chestHost.take', { n: fmt(d.amount), pct: d.pct, name: d.other }); break;
+      case 'lose': text = t('chestHost.lose', { n: fmt(d.amount) }); break;
       case 'card': text = t('chestHost.card', { card: t('card.' + d.card) }); break;
       case 'life': text = t('chestHost.life'); break;
       case 'steal': text = t('chestHost.steal', { n: fmt(d.amount), name: d.other }); break;

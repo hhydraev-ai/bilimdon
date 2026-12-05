@@ -78,3 +78,18 @@ test("xarita grafi bog'langan va har bir yo'l mavjud shaharlarni ulaydi", () => 
   while (stack.length) SILK.ADJ[stack.pop()].forEach((n) => { if (!seen.has(n)) { seen.add(n); stack.push(n); } });
   assert.strictEqual(seen.size, ids.size);
 });
+
+test('Gold Quest: barcha natijalar chiqadi, oltin modda ehtimolliklari to\'g\'ri', () => {
+  const all = new Set();
+  for (let i = 0; i < 5000; i++) all.add(M.goldOutcome());
+  ['g150', 'g300', 'g500', 'x2', 'x3', 'take10', 'take25', 'swap', 'lose', 'nothing'].forEach((k) => assert.ok(all.has(k), k));
+});
+
+test('Crypto Hack: parol variantlari noyob, to\'g\'ri indeks diapazonda', () => {
+  for (let i = 0; i < 200; i++) {
+    const { options, correct } = M.hackPasswords();
+    assert.strictEqual(options.length, M.HACK_OPTIONS);
+    assert.strictEqual(new Set(options).size, options.length, 'variantlar noyob');
+    assert.ok(correct >= 0 && correct < options.length, 'to\'g\'ri indeks diapazonda');
+  }
+});

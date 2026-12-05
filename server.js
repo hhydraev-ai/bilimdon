@@ -380,6 +380,20 @@ io.on('connection', (socket) => {
     r(g.openChest(socket.data.playerId));
   });
 
+  socket.on('player:chestTarget', (data, ack) => {
+    const r = reply(ack);
+    const g = playerGame();
+    if (!g) return r({ error: 'noGame' });
+    r(g.chestTarget(socket.data.playerId, data && data.targetId));
+  });
+
+  socket.on('player:hackGuess', (data, ack) => {
+    const r = reply(ack);
+    const g = playerGame();
+    if (!g) return r({ error: 'noGame' });
+    r(g.hackGuess(socket.data.playerId, data && data.guess));
+  });
+
   socket.on('player:away', (data, ack) => {
     const r = reply(ack);
     const g = playerGame();

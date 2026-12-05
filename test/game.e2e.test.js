@@ -521,6 +521,52 @@ test("sirli sandiq: har 3 ta ballik savoldan keyin to'g'ri javob berganlarga", a
 });
 
 
+test("Gold Quest: har to'g'ri javobdan keyin sandiq; oltin faqat sandiqdan", async () => {
+  process.env.CHEST_MS = '500';
+  const { host, ps } = await startGame({ mode: 'gold' }, ['Oltinchi', 'Ikkinchi']);
+  const { pres } = await playQuestion(host, ps, [true, true]);
+  assert.strictEqual(pres[0].pts, 0, 'gold: bazaviy javob ball bermaydi');
+  assert.strictEqual(pres[0].score, 0, 'oltin faqat sandiqdan keladi');
+  await call(host, 'host:next'); // result -> chest
+  const hc = await next(host, 'phase', (d) => d.phase === 'chest');
+  assert.strictEqual(hc.eligible, 2, "ikkisi ham to'g'ri javob berdi");
+  for (const p of ps) {
+    const op = await call(p, 'player:chest', {});
+    assert.ok(op.ok && op.outcome, JSON.stringify(op));
+    if (op.needTarget) {
+      assert.ok(op.targets && op.targets.length, 'take/swap uchun nishonlar bor');
+      const fin = await call(p, 'player:chestTarget', { targetId: op.targets[0].id });
+      assert.ok(fin.ok && !fin.needTarget && fin.other, JSON.stringify(fin));
+    }
+  }
+  await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  [host, ...ps].forEach((s) => s.close());
+});
+
+test('Crypto Hack: qazish, hujum (parol) va faqat qazish', async () => {
+  process.env.CHEST_MS = '500';
+  const { host, ps } = await startGame({ mode: 'crypto' }, ['Hacker', 'Qurbon']);
+  const { pres } = await playQuestion(host, ps, [true, true]);
+  assert.ok(pres[0].score > 0, 'crypto: qazish ball beradi');
+  await call(host, 'host:next'); // result -> hack bosqichi
+  const hc = await next(host, 'phase', (d) => d.phase === 'chest');
+  assert.strictEqual(hc.kind, 'hack', 'crypto bosqichi hack turida');
+  // A konsolni ochadi
+  const con = await call(ps[0], 'player:chest', {});
+  assert.ok(con.ok && con.hack, JSON.stringify(con));
+  assert.ok(con.targets && con.targets.length, 'o\'g\'irlash uchun nishon bor (B qazigan)');
+  // A nishonni tanlaydi -> parol
+  const pick = await call(ps[0], 'player:chestTarget', { targetId: con.targets[0].id });
+  assert.ok(pick.ok && pick.needGuess && pick.options.length === 4, JSON.stringify(pick));
+  const guess = await call(ps[0], 'player:hackGuess', { guess: 0 });
+  assert.ok(guess.ok && ['take', 'hackFail'].includes(guess.outcome), JSON.stringify(guess));
+  // B faqat qazadi (skip)
+  const skip = await call(ps[1], 'player:chestTarget', { targetId: null });
+  assert.ok(skip.ok && skip.outcome === 'mine', JSON.stringify(skip));
+  await next(host, 'phase', (d) => d.phase === 'scoreboard');
+  [host, ...ps].forEach((s) => s.close());
+});
+
 // ---------- o'qituvchi akkauntlari ----------
 test("akkaunt: ro'yxatdan o'tish, kirish, xato parol, chiqish", async () => {
   const dup = await register('ustoz@example.com');
