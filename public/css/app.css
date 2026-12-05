@@ -1094,3 +1094,82 @@ body.theme-newyear { background: linear-gradient(170deg, #1a0b3a, #2b1055 48%, #
 @keyframes corner-bob { 50% { transform: translateY(-6px); } }
 @media (max-width: 720px) { #bgfx .deco.corner { width: 92px !important; height: 92px !important; opacity: .85; } }
 @media (max-width: 480px) { #bgfx .deco.corner-r { display: none; } }
+
+/* ======================= iOS Liquid Glass v2 ======================= */
+:root {
+  --radius: 22px;
+  --glass: rgba(255, 255, 255, .12);
+  --glass-strong: rgba(255, 255, 255, .20);
+  --glass-line: rgba(255, 255, 255, .30);
+  --glass-blur: saturate(185%) blur(20px);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(0, 0, 0, .06);
+  --glass-shadow: 0 14px 44px rgba(0, 0, 0, .30);
+}
+/* Vibrant default fon (faqat mavzusiz/default — boshqa mavzular saqlanadi) */
+body.player:not([class*="theme-"]), body.host:not([class*="theme-"]),
+body.theme-default.player, body.theme-default.host {
+  background:
+    radial-gradient(1100px 760px at 10% -12%, #1f6f86 0%, transparent 56%),
+    radial-gradient(900px 620px at 102% -6%, #3b2e86 0%, transparent 52%),
+    radial-gradient(1000px 900px at 50% 118%, #0c3f4a 0%, transparent 60%),
+    linear-gradient(160deg, #0b2733, #0a1b36) fixed;
+}
+/* Shisha kartalar — qorong'u yuzalar */
+body.player .card, body.host .card {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow), var(--glass-hi);
+  color: #fff;
+}
+/* Admin (yorug') shisha */
+body.admin {
+  background:
+    radial-gradient(900px 600px at 8% -10%, #e9f6f6, transparent 60%),
+    radial-gradient(900px 700px at 102% 0, #eef0ff, transparent 55%),
+    linear-gradient(160deg, #f2f8f8, #eaeefc) fixed;
+}
+body.admin .card {
+  background: rgba(255, 255, 255, .66);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 12px 34px rgba(20, 45, 65, .12), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+/* Topbar shisha */
+body.player .topbar, body.host .topbar, .topbar.host-top {
+  background: rgba(8, 22, 30, .35);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-line);
+}
+body.admin .topbar {
+  background: rgba(9, 38, 44, .60);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+/* Tugmalar — iOS pill + gloss */
+.btn { border-radius: 16px; }
+.btn-accent { border-radius: 16px; background: linear-gradient(180deg, #ffce52, #ffb703); box-shadow: 0 5px 0 #c98f00, 0 10px 22px rgba(255, 183, 3, .3), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.btn-ghost { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); box-shadow: var(--glass-hi); }
+body.player .btn-ghost, body.host .btn-ghost { background: var(--glass); color: #fff; }
+body.admin .btn-ghost { background: rgba(255, 255, 255, .5); }
+.icon-btn { border-radius: 12px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--glass-line); }
+/* Inputlar */
+.field input, .field select, .field textarea, .search, .title-input, .le-list input { border-radius: 14px; }
+body.player input, body.host input, body.player select, body.host select, body.player textarea, body.host textarea, body.player .search, body.host .search {
+  background: rgba(255, 255, 255, .12); border: 1px solid var(--glass-line); color: #fff;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+body.player input::placeholder, body.host input::placeholder, body.player textarea::placeholder { color: rgba(255, 255, 255, .62); }
+/* mode-card shisha (kuchaytirilgan) */
+.mode-card { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow), var(--glass-hi); border-radius: 20px; }
+.mode-card.on { border-color: var(--accent); background: linear-gradient(160deg, rgba(255, 183, 3, .26), rgba(255, 183, 3, .06)); box-shadow: 0 12px 30px rgba(255, 183, 3, .25), var(--glass-hi); }
+/* quiz-card — admin yorug' shisha */
+body.admin .quiz-card { background: rgba(255, 255, 255, .7); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid rgba(255, 255, 255, .85); box-shadow: 0 12px 30px rgba(20, 45, 65, .12), inset 0 1px 0 rgba(255, 255, 255, .9); }
+/* chest/target/pass shisha */
+.target-btn { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.modal-overlay { background: rgba(5, 18, 24, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* reduced transparency: blur kerakmas bo'lsa ham o'qilsin */
+@media (prefers-reduced-transparency: reduce) {
+  body.player .card, body.host .card, .mode-card { background: rgba(18, 36, 44, .92); }
+  body.admin .card, body.admin .quiz-card { background: #fff; }
+}
