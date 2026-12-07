@@ -1,7 +1,7 @@
 /* =====================================================================
    Quizaru — "Daftar" (standart mavzu): katakli maktab daftari,
    ko'k sharikli ruchka, o'qituvchining qizil ruchkasi, stikerlar va lenta.
-   Faqat body.theme-default ostida ishlaydi — boshqa mavzular o'zgarmaydi.
+   Faqat body.daftar ostida ishlaydi — boshqa mavzular o'zgarmaydi.
    ===================================================================== */
 @font-face { font-family: 'Caveat'; font-weight: 600; font-display: swap; src: url(/fonts/caveat-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Caveat'; font-weight: 700; font-display: swap; src: url(/fonts/caveat-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -10,7 +10,7 @@
 @font-face { font-family: 'Caveat'; font-weight: 600; font-display: swap; src: url(/fonts/caveat-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: 'Caveat'; font-weight: 700; font-display: swap; src: url(/fonts/caveat-cyrillic-700-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 
-body.theme-default {
+body.daftar {
   --paper: #f9fbff;
   --grid: #d3e1f3;
   --margin: #f2a19a;
@@ -34,54 +34,59 @@ body.theme-default {
   background-attachment: fixed !important;
 }
 /* daftarning qizil hoshiya chizig'i */
-body.theme-default::before {
+body.daftar::before {
   content: ''; position: fixed; top: 0; bottom: 0; left: clamp(18px, 5vw, 72px); width: 2px;
   background: var(--margin); box-shadow: 4px 0 0 rgba(242, 161, 154, .45); pointer-events: none; z-index: 0;
 }
-body.theme-default #bgfx { display: none; }
-body.theme-default .muted, body.theme-default.player .muted, body.theme-default.host .muted { color: rgba(34, 50, 94, .68); }
-body.theme-default a { color: inherit; }
+/* mavzu bezaklari: faqat stikerlar, xira va sokin; mavzularning eski fonlari o'chadi */
+body.daftar #bgfx:not(.custom) { background: none !important; animation: none !important; opacity: 1; }
+body.daftar #bgfx::before, body.daftar #bgfx::after, body.daftar #bgfx > b, body.daftar #bgfx > i { display: none !important; }
+body.daftar #bgfx .deco { opacity: .5; filter: none; }
+body.daftar #bgfx .deco.fall { animation-duration: 26s !important; }
+body.daftar .land-nav::before, body.daftar .land-nav::after, body.daftar .topbar::before, body.daftar .topbar::after { display: none !important; }
+body.daftar .muted, body.daftar.player .muted, body.daftar.host .muted { color: rgba(34, 50, 94, .68); }
+body.daftar a { color: inherit; }
 
 /* ---------- sarlavhalar: qo'lyozma ---------- */
-body.theme-default h1, body.theme-default h2, body.theme-default .hand {
+body.daftar h1, body.daftar h2, body.daftar .hand {
   font-family: var(--hand); font-weight: 700; letter-spacing: 0; color: var(--pen-blue); line-height: 1;
 }
-body.theme-default h1 { font-size: clamp(2.8rem, 6.5vw, 5.4rem); }
-body.theme-default h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
-body.theme-default h3 { color: var(--pen); }
+body.daftar h1 { font-size: clamp(2.8rem, 6.5vw, 5.4rem); }
+body.daftar h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
+body.daftar h3 { color: var(--pen); }
 
 /* ---------- tugmalar ---------- */
-body.theme-default .btn { border-radius: 12px; }
-body.theme-default .btn-accent, body.theme-default .btn-accent:hover {
+body.daftar .btn { border-radius: 12px; }
+body.daftar .btn-accent, body.daftar .btn-accent:hover {
   background: var(--pen-blue); color: #fff; box-shadow: 0 4px 0 #17307f; filter: none;
 }
-body.theme-default .btn-accent:hover { background: #2446b3; }
-body.theme-default .btn-light, body.theme-default .btn-ghost, body.theme-default.player .btn-ghost, body.theme-default.host .btn-ghost {
+body.daftar .btn-accent:hover { background: #2446b3; }
+body.daftar .btn-light, body.daftar .btn-ghost, body.daftar.player .btn-ghost, body.daftar.host .btn-ghost {
   background: #fff; color: var(--pen); border: 2px solid var(--pen); box-shadow: 0 3px 0 var(--pen);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-body.theme-default .btn-dark { background: var(--pen); color: #fff; box-shadow: 0 4px 0 #0f1834; }
-body.theme-default .btn:focus-visible, body.theme-default button:focus-visible, body.theme-default input:focus-visible,
-body.theme-default select:focus-visible, body.theme-default a:focus-visible { outline: 3px solid var(--red-pen); outline-offset: 3px; }
-body.theme-default .icon-btn { background: #fff; color: var(--pen); border: 2px solid var(--glass-line); }
-body.theme-default .lang-switch { background: #fff; color: var(--pen); border: 2px solid var(--glass-line); }
+body.daftar .btn-dark { background: var(--pen); color: #fff; box-shadow: 0 4px 0 #0f1834; }
+body.daftar .btn:focus-visible, body.daftar button:focus-visible, body.daftar input:focus-visible,
+body.daftar select:focus-visible, body.daftar a:focus-visible { outline: 3px solid var(--red-pen); outline-offset: 3px; }
+body.daftar .icon-btn { background: #fff; color: var(--pen); border: 2px solid var(--glass-line); }
+body.daftar .lang-switch { background: #fff; color: var(--pen); border: 2px solid var(--glass-line); }
 
 /* ---------- kirish maydonlari: daftar chizig'i ---------- */
-body.theme-default.player input, body.theme-default.host input, body.theme-default.player select, body.theme-default.host select,
-body.theme-default.player textarea, body.theme-default.host textarea, body.theme-default .big-input {
+body.daftar.player input, body.daftar.host input, body.daftar.player select, body.daftar.host select,
+body.daftar.player textarea, body.daftar.host textarea, body.daftar .big-input {
   background: #fff; color: var(--pen); border: 2px solid var(--pen); box-shadow: inset 0 -3px 0 rgba(42, 79, 196, .12);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-body.theme-default.player input::placeholder, body.theme-default.host input::placeholder, body.theme-default textarea::placeholder { color: rgba(34, 50, 94, .45); }
+body.daftar.player input::placeholder, body.daftar.host input::placeholder, body.daftar textarea::placeholder { color: rgba(34, 50, 94, .45); }
 
 /* ---------- qog'oz kartalar (stiker kabi ko'tarilgan) ---------- */
-body.theme-default .card, body.theme-default.player .card, body.theme-default.host .card {
+body.daftar .card, body.daftar.player .card, body.daftar.host .card {
   background: #fff; color: var(--pen); border: 2px solid rgba(34, 50, 94, .14); box-shadow: var(--lift);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 /* lenta bo'lagi — ".taped" klassli har qanday elementga */
-body.theme-default .taped { position: relative; }
-body.theme-default .taped::before {
+body.daftar .taped { position: relative; }
+body.daftar .taped::before {
   content: ''; position: absolute; top: -13px; left: 50%; width: 96px; height: 26px; margin-left: -48px;
   background: var(--tape); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
   -webkit-mask: linear-gradient(90deg, transparent 0 3px, #000 3px calc(100% - 3px), transparent 0) ;
@@ -89,187 +94,189 @@ body.theme-default .taped::before {
 }
 
 /* ---------- yuqori panel ---------- */
-body.theme-default .topbar, body.theme-default.player .topbar, body.theme-default.host .topbar, body.theme-default .topbar.host-top {
+body.daftar .topbar, body.daftar.player .topbar, body.daftar.host .topbar, body.daftar .topbar.host-top {
   background: rgba(249, 251, 255, .92); border-bottom: 2px solid var(--grid); color: var(--pen);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 
 /* ---------- logotip ---------- */
-body.theme-default .logo-word { font-family: var(--hand); font-weight: 700; font-size: 1.6em; color: var(--pen); }
-body.theme-default .logo-by { color: rgba(34, 50, 94, .6); }
+body.daftar .logo-word { font-family: var(--hand); font-weight: 700; font-size: 1.6em; color: var(--pen); }
+body.daftar .logo-by { color: rgba(34, 50, 94, .6); }
 
 /* ---------- stikerlar ---------- */
 .stk { display: inline-block; vertical-align: middle; overflow: visible; filter: drop-shadow(2px 3px 0 rgba(34, 50, 94, .2)); }
 .stk.i3d { object-fit: initial; }
-body.theme-default .avatar { box-shadow: 0 0 0 4px #fff, var(--lift); }
+body.daftar .avatar { box-shadow: 0 0 0 4px #fff, var(--lift); }
 
 /* ---------- javob kartochkalari: rangli stiker ---------- */
-body.theme-default .answer { border: 4px solid #fff; box-shadow: var(--lift); }
+body.daftar .answer { border: 4px solid #fff; box-shadow: var(--lift); }
 
 /* =====================================================================
    LOBBI — daftar varag'i
    ===================================================================== */
-body.theme-default .lobby { gap: clamp(18px, 3vw, 40px); align-items: start; }
-body.theme-default .join-panel {
+body.daftar .lobby { gap: clamp(18px, 3vw, 40px); align-items: start; }
+body.daftar .join-panel {
   background: #fff; color: var(--pen); border-radius: 6px; padding: 30px 26px 22px;
   transform: rotate(-1.2deg); box-shadow: var(--lift-hi); border: 0;
   /* kartochka chiziqlari */
   background-image: linear-gradient(transparent 0 37px, #dbe6f5 37px 38px);
   background-size: 100% 38px; background-position: 0 6px;
 }
-body.theme-default .join-steps p { font-family: var(--hand); font-size: 1.7rem; font-weight: 600; color: var(--pen); line-height: 1.05; }
-body.theme-default .join-url { font-family: 'Nunito', sans-serif; font-size: 1.3rem; color: var(--pen-blue); text-decoration: underline wavy rgba(217, 54, 43, .55); text-underline-offset: 6px; }
+body.daftar .join-steps p { font-family: var(--hand); font-size: 1.7rem; font-weight: 600; color: var(--pen); line-height: 1.05; }
+body.daftar .join-url { font-family: 'Nunito', sans-serif; font-size: 1.3rem; color: var(--pen-blue); text-decoration: underline wavy rgba(217, 54, 43, .55); text-underline-offset: 6px; }
 /* PIN — har bir raqam daftar katagiga yozilgan */
-body.theme-default .pin-big { display: flex; gap: 6px; justify-content: center; margin: 14px 0 10px; letter-spacing: 0; }
-body.theme-default .pin-cell {
+body.daftar .pin-big { display: flex; gap: 6px; justify-content: center; margin: 14px 0 10px; letter-spacing: 0; }
+body.daftar .pin-cell {
   display: grid; place-items: center; width: clamp(48px, 5.4vw, 76px); height: clamp(60px, 6.8vw, 94px);
   border: 2px solid #b9cde9; background: #f6f9ff; border-radius: 4px;
   font-family: var(--hand); font-weight: 700; font-size: clamp(3rem, 6vw, 5.4rem); color: var(--pen-blue);
   line-height: 1; padding-top: 4px;
 }
-body.theme-default .pin-cell:nth-child(odd) { transform: rotate(-2deg); }
-body.theme-default .pin-cell:nth-child(even) { transform: rotate(1.5deg); }
-body.theme-default .pin-gap { width: 10px; }
+body.daftar .pin-cell:nth-child(odd) { transform: rotate(-2deg); }
+body.daftar .pin-cell:nth-child(even) { transform: rotate(1.5deg); }
+body.daftar .pin-gap { width: 10px; }
 /* QR — lenta bilan yopishtirilgan rasm */
-body.theme-default .qr-polaroid { background: #fff; padding: 10px 10px 30px; box-shadow: var(--lift); transform: rotate(2deg); margin-top: 10px; position: relative; }
-body.theme-default .qr-polaroid .qr { display: block; width: min(210px, 56vw); }
-body.theme-default .qr-polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 4px; font-family: var(--hand); font-size: 1.35rem; color: var(--pen); text-align: center; }
+body.daftar .qr-polaroid { background: #fff; padding: 10px 10px 30px; box-shadow: var(--lift); transform: rotate(2deg); margin-top: 10px; position: relative; }
+body.daftar .qr-polaroid .qr { display: block; width: min(210px, 56vw); }
+body.daftar .qr-polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 4px; font-family: var(--hand); font-size: 1.35rem; color: var(--pen); text-align: center; }
 
 /* o'ng tomon: sinf ro'yxati */
-body.theme-default .lobby-bar { gap: 12px; }
-body.theme-default .count-badge {
+body.daftar .lobby-bar { gap: 12px; }
+body.daftar .count-badge {
   background: none; padding: 0 6px; font-family: var(--hand); font-size: 2.4rem; font-weight: 700; color: var(--red-pen);
   display: inline-flex; align-items: baseline; gap: 8px;
 }
-body.theme-default .count-badge b {
+body.daftar .count-badge b {
   display: inline-grid; place-items: center; min-width: 64px; height: 56px; padding: 0 10px;
   border: 3px solid var(--red-pen); border-radius: 50% 46% 52% 48% / 55% 50% 50% 45%; transform: rotate(-4deg);
 }
-body.theme-default .mode-pill { background: var(--tape); color: var(--pen); border-radius: 2px; transform: rotate(-1deg); font-weight: 800; }
-body.theme-default .lang-pill { background: #fff; color: var(--pen); border: 2px solid var(--glass-line); }
-body.theme-default .players { gap: 16px 14px; padding: 10px 4px 30px; }
+body.daftar .mode-pill { background: var(--tape); color: var(--pen); border-radius: 2px; transform: rotate(-1deg); font-weight: 800; }
+body.daftar .lang-pill { background: #fff; color: var(--pen); border: 2px solid var(--glass-line); }
+body.daftar .players { gap: 16px 14px; padding: 10px 4px 30px; }
 /* o'yinchi = stiker */
-body.theme-default .chip, body.theme-default .chip[style] {
+body.daftar .chip, body.daftar .chip[style] {
   background: #fff; color: var(--pen); border: 0; border-radius: 16px; padding: 7px 16px 7px 7px;
   font-size: 1.15rem; font-weight: 800; box-shadow: 0 0 0 4px #fff, var(--lift);
   transform: rotate(var(--tilt, -2deg)); animation: slap .42s cubic-bezier(.2, 1.6, .4, 1) both;
 }
-body.theme-default .chip[style] { color: #fff; box-shadow: 0 0 0 4px #fff, var(--lift); }
-body.theme-default .chip:nth-child(3n) { --tilt: 2.5deg; }
-body.theme-default .chip:nth-child(3n+1) { --tilt: -1.5deg; }
-body.theme-default .chip:nth-child(4n+2) { --tilt: 3.5deg; }
-body.theme-default .chip:nth-child(5n) { --tilt: -3.5deg; }
-body.theme-default .chip:hover { text-decoration: line-through 3px var(--red-pen); }
+body.daftar .chip[style] { color: #fff; box-shadow: 0 0 0 4px #fff, var(--lift); }
+body.daftar .chip:nth-child(3n) { --tilt: 2.5deg; }
+body.daftar .chip:nth-child(3n+1) { --tilt: -1.5deg; }
+body.daftar .chip:nth-child(4n+2) { --tilt: 3.5deg; }
+body.daftar .chip:nth-child(5n) { --tilt: -3.5deg; }
+body.daftar .chip:hover { text-decoration: line-through 3px var(--red-pen); }
 @keyframes slap {
   0% { transform: scale(1.7) rotate(calc(var(--tilt, 0deg) - 14deg)); opacity: 0; box-shadow: 0 0 0 4px #fff, 18px 24px 18px rgba(34, 50, 94, .25); }
   60% { transform: scale(.94) rotate(var(--tilt, 0deg)); opacity: 1; }
   100% { transform: scale(1) rotate(var(--tilt, 0deg)); box-shadow: 0 0 0 4px #fff, var(--lift); }
 }
-body.theme-default .lobby-empty { display: flex; align-items: center; gap: 18px; padding: 26px 6px; }
-body.theme-default .lobby-empty p { font-family: var(--hand); font-size: 2.1rem; color: rgba(34, 50, 94, .7); margin: 0; }
-body.theme-default .lobby-empty .zaru { animation: glide 4.5s ease-in-out infinite; }
+body.daftar .lobby-empty { display: flex; align-items: center; gap: 18px; padding: 26px 6px; }
+body.daftar .lobby-empty p { font-family: var(--hand); font-size: 2.1rem; color: rgba(34, 50, 94, .7); margin: 0; }
+body.daftar .lobby-empty .zaru { animation: glide 4.5s ease-in-out infinite; }
 @keyframes glide { 0%, 100% { transform: translate(0, 0) rotate(-2deg); } 50% { transform: translate(14px, -10px) rotate(3deg); } }
 
 /* ---------- harakatni kamaytirish ---------- */
 @media (prefers-reduced-motion: reduce) {
-  body.theme-default .chip { animation: none; }
-  body.theme-default .lobby-empty .zaru { animation: none; }
+  body.daftar .chip { animation: none; }
+  body.daftar .lobby-empty .zaru { animation: none; }
 }
 @media (max-width: 720px) {
-  body.theme-default::before { left: 10px; }
-  body.theme-default .join-panel { transform: none; }
+  body.daftar::before { left: 10px; }
+  body.daftar .join-panel { transform: none; }
 }
 
 /* =====================================================================
    Qorong'i fonga mo'ljallangan komponentlar — daftarda qog'oz bo'lib chiqadi
    ===================================================================== */
-body.theme-default :is(.mode-card, .mode-note, .pbar, .type-badge, .qtop, .scale-btn, .pts, .rank, .reveal, .qcounter,
+body.daftar :is(.mode-card, .mode-note, .pbar, .type-badge, .qtop, .scale-btn, .pts, .rank, .reveal, .qcounter,
   .host-hint, .slider-viz, .numline, .pl-block, .music-row button, .surv-banner, .card-active, .land-nav, .hero-card,
   .ms-card, .type-chip, .extra, .user-chip, .tr-chip, .guard-note, .auto-ctl, .auto-sel, .top-pin, .lb-row, .podium-name, .card-toast div) {
   background: #fff; color: var(--pen); border-color: rgba(34, 50, 94, .16);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-body.theme-default :is(.mode-card, .hero-card, .ms-card, .extra, .pl-block, .card-active) { border: 2px solid rgba(34, 50, 94, .14); box-shadow: var(--lift); }
-body.theme-default .mode-card.on { background: #fff8d6; border-color: var(--pen-blue); box-shadow: 0 0 0 3px var(--pen-blue), var(--lift); }
-body.theme-default .mode-card b { color: var(--pen); }
-body.theme-default .mode-card small { color: rgba(34, 50, 94, .75); opacity: 1; }
-body.theme-default .mode-tag, body.theme-default .mode-card.on .mode-tag { background: #eef3fc; color: var(--pen); }
-body.theme-default .mode-card.new::after { background: var(--red-pen); color: #fff; border-radius: 3px; transform: rotate(4deg); }
-body.theme-default .music-row button.on { background: var(--pen-blue); color: #fff; }
-body.theme-default .timebar, body.theme-default .tb-track, body.theme-default .ready-bar, body.theme-default .hpbar { background: #e3ebf8; }
-body.theme-default .ready-bar i, body.theme-default .timebar i { background: var(--pen-blue); }
-body.theme-default .pbar { border-top: 2px solid var(--grid); box-shadow: 0 -3px 0 rgba(34, 50, 94, .05); }
-body.theme-default .pbar b, body.theme-default .pts { background: var(--pen-blue); color: #fff; }
-body.theme-default .qtop { border-bottom: 2px solid var(--grid); }
-body.theme-default .qtitle, body.theme-default .qtext { color: var(--pen); }
-body.theme-default .timer-circle { color: var(--pen); }
-body.theme-default .watermark { color: var(--pen); }
-body.theme-default .modal-overlay { background: rgba(34, 50, 94, .35); }
+body.daftar :is(.mode-card, .hero-card, .ms-card, .extra, .pl-block, .card-active) { border: 2px solid rgba(34, 50, 94, .14); box-shadow: var(--lift); }
+body.daftar .mode-card.on { background: #fff8d6; border-color: var(--pen-blue); box-shadow: 0 0 0 3px var(--pen-blue), var(--lift); }
+body.daftar .mode-card b { color: var(--pen); }
+body.daftar .mode-card small { color: rgba(34, 50, 94, .75); opacity: 1; }
+body.daftar .mode-tag, body.daftar .mode-card.on .mode-tag { background: #eef3fc; color: var(--pen); }
+body.daftar .mode-card.new::after { background: var(--red-pen); color: #fff; border-radius: 3px; transform: rotate(4deg); }
+body.daftar .music-row button.on { background: var(--pen-blue); color: #fff; }
+body.daftar .timebar, body.daftar .tb-track, body.daftar .ready-bar, body.daftar .hpbar { background: #e3ebf8; }
+body.daftar .ready-bar i, body.daftar .timebar i { background: var(--pen-blue); }
+body.daftar .pbar { border-top: 2px solid var(--grid); box-shadow: 0 -3px 0 rgba(34, 50, 94, .05); }
+body.daftar .pbar b, body.daftar .pts { background: var(--pen-blue); color: #fff; }
+body.daftar .qtop { border-bottom: 2px solid var(--grid); }
+body.daftar .qtitle, body.daftar .qtext { color: var(--pen); }
+body.daftar .timer-circle { color: var(--pen); }
+body.daftar .watermark { color: var(--pen); }
+body.daftar .modal-overlay { background: rgba(34, 50, 94, .35); }
 
 /* ---------- bosh sahifa ---------- */
-body.theme-default .land-nav { background: rgba(249, 251, 255, .94); border-bottom: 2px solid var(--grid); }
-body.theme-default .land-links a { color: var(--pen); }
-body.theme-default .land-links a:hover { color: var(--red-pen); }
-body.theme-default .hero-badge { background: var(--tape); border: 0; color: var(--pen); border-radius: 2px; transform: rotate(-1.5deg); padding: 7px 14px 7px 9px; }
-body.theme-default .hero h1 { color: var(--pen-blue); margin-top: 22px; }
-body.theme-default .grad { background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--red-pen);
+body.daftar .land-nav { background: rgba(249, 251, 255, .94); border-bottom: 2px solid var(--grid); }
+body.daftar .land-links a { color: var(--pen); }
+body.daftar .land-links a:hover { color: var(--red-pen); }
+body.daftar .hero-badge { background: var(--tape); border: 0; color: var(--pen); border-radius: 2px; transform: rotate(-1.5deg); padding: 7px 14px 7px 9px; }
+body.daftar .hero h1 { color: var(--pen-blue); margin-top: 22px; }
+body.daftar .grad { background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--red-pen);
   text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: rgba(217, 54, 43, .35); text-underline-offset: 10px; }
-body.theme-default .hero-lead { color: var(--pen); opacity: .88; }
-body.theme-default .hero-card.join { transform: rotate(-1deg); }
-body.theme-default .hero-card.teach { transform: rotate(1deg); background: #fffdf2; }
-body.theme-default .hc-head p { color: rgba(34, 50, 94, .72); opacity: 1; }
-body.theme-default .hero-stats b { color: var(--red-pen); font-family: var(--hand); font-size: 2.6rem; }
-body.theme-default .hero-stats li { color: var(--pen); }
-body.theme-default .hero-visual::before { background: radial-gradient(circle, rgba(42, 79, 196, .12), transparent 65%); }
-body.theme-default .mock-phone { background: #fff; border-color: var(--pen); box-shadow: var(--lift-hi); }
-body.theme-default .mp-top, body.theme-default .mp-q { color: var(--pen); }
-body.theme-default .mp-timer { background: var(--pen-blue); color: #fff; }
-body.theme-default .mp-a { color: #fff; border: 3px solid #fff; box-shadow: 0 2px 0 rgba(34, 50, 94, .25); }
-body.theme-default .ms-card::after { display: none; }
-body.theme-default .ms-card:nth-child(odd) { transform: rotate(-.6deg); }
-body.theme-default .ms-card:nth-child(even) { transform: rotate(.6deg); }
-body.theme-default .ms-card:hover { transform: translateY(-3px) rotate(0); box-shadow: var(--lift-hi); }
-body.theme-default .ms-card p { opacity: .8; }
-body.theme-default .section-lead { color: var(--pen); }
-body.theme-default .type-chip { border: 2px solid rgba(34, 50, 94, .18); }
-body.theme-default .cta { background: #fff; color: var(--pen); box-shadow: var(--lift-hi); border: 2px solid rgba(34, 50, 94, .12); border-radius: 6px;
+body.daftar .hero-lead { color: var(--pen); opacity: .88; }
+body.daftar .hero-card.join { transform: rotate(-1deg); }
+body.daftar .hero-card.teach { transform: rotate(1deg); background: #fffdf2; }
+body.daftar .hc-head p { color: rgba(34, 50, 94, .72); opacity: 1; }
+body.daftar .hero-stats b { color: var(--red-pen); font-family: var(--hand); font-size: 2.6rem; }
+body.daftar .hero-stats li { color: var(--pen); }
+body.daftar .hero-visual::before { background: radial-gradient(circle, rgba(42, 79, 196, .12), transparent 65%); }
+body.daftar .mock-phone { background: #fff; border-color: var(--pen); box-shadow: var(--lift-hi); }
+body.daftar .mp-top, body.daftar .mp-q { color: var(--pen); }
+body.daftar .mp-timer { background: var(--pen-blue); color: #fff; }
+body.daftar .mp-a { color: #fff; border: 3px solid #fff; box-shadow: 0 2px 0 rgba(34, 50, 94, .25); }
+body.daftar .ms-card::after { display: none; }
+body.daftar .ms-card:nth-child(odd) { transform: rotate(-.6deg); }
+body.daftar .ms-card:nth-child(even) { transform: rotate(.6deg); }
+body.daftar .ms-card:hover { transform: translateY(-3px) rotate(0); box-shadow: var(--lift-hi); }
+body.daftar .ms-card p { opacity: .8; }
+body.daftar .section-lead { color: var(--pen); }
+body.daftar .type-chip { border: 2px solid rgba(34, 50, 94, .18); }
+body.daftar .cta { background: #fff; color: var(--pen); box-shadow: var(--lift-hi); border: 2px solid rgba(34, 50, 94, .12); border-radius: 6px;
   background-image: linear-gradient(transparent 0 39px, #dbe6f5 39px 40px); background-size: 100% 40px; transform: rotate(-.5deg); }
-body.theme-default .land-foot { border-top: 2px solid var(--grid); }
-body.theme-default .land-foot a { color: var(--pen); }
+body.daftar .land-foot { border-top: 2px solid var(--grid); }
+body.daftar .land-foot a { color: var(--pen); }
 
 /* ---------- PIN kataklari kartochkaga sig'sin ---------- */
-body.theme-default .lobby { grid-template-columns: minmax(320px, 470px) 1fr; }
-body.theme-default .pin-cell { width: clamp(40px, 3.7vw, 60px); height: clamp(54px, 5vw, 78px); font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
-body.theme-default .pin-gap { width: 6px; }
-body.theme-default .lobby-side { position: relative; min-height: 60vh; }
-body.theme-default .lobby-zaru { position: absolute; right: 2%; bottom: 0; pointer-events: none; animation: glide 5s ease-in-out infinite; }
-@media (max-width: 900px) { body.theme-default .lobby { grid-template-columns: 1fr; } body.theme-default .lobby-zaru { display: none; } }
+body.daftar .lobby { grid-template-columns: minmax(320px, 470px) 1fr; }
+body.daftar .pin-cell { width: clamp(40px, 3.7vw, 60px); height: clamp(54px, 5vw, 78px); font-size: clamp(2.6rem, 4.6vw, 4.4rem); }
+body.daftar .pin-gap { width: 6px; }
+body.daftar .lobby-side { position: relative; min-height: 60vh; }
+body.daftar .lobby-zaru { position: absolute; right: 2%; bottom: 0; pointer-events: none; animation: glide 5s ease-in-out infinite; }
+@media (max-width: 900px) { body.daftar .lobby { grid-template-columns: 1fr; } body.daftar .lobby-zaru { display: none; } }
 
 /* ---------- taymer: qog'oz doira, ko'k ruchka halqasi ---------- */
-body.theme-default .timer-circle {
+body.daftar .timer-circle {
   color: var(--pen); font-family: var(--hand); font-size: 3.2rem; font-weight: 700;
   background: radial-gradient(circle, #fff 0 60%, transparent 61%), conic-gradient(var(--pen-blue) calc(var(--p) * 360deg), #e3ebf8 0);
   box-shadow: var(--lift);
 }
-body.theme-default .timer-circle.hurry { --accent: var(--red-pen); background: radial-gradient(circle, #fff 0 60%, transparent 61%), conic-gradient(var(--red-pen) calc(var(--p) * 360deg), #fbe3e1 0); color: var(--red-pen); }
+body.daftar .timer-circle.hurry { --accent: var(--red-pen); background: radial-gradient(circle, #fff 0 60%, transparent 61%), conic-gradient(var(--red-pen) calc(var(--p) * 360deg), #fbe3e1 0); color: var(--red-pen); }
 /* ---------- telefon: ball va natija ---------- */
-body.theme-default .pscore { background: var(--pen-blue); color: #fff; font-weight: 900; }
-body.theme-default .pname { color: var(--pen); }
-body.theme-default .result.res-good, body.theme-default .result.res-bad { color: #fff; }
-body.theme-default .result.res-good :is(h1, h2, p), body.theme-default .result.res-bad :is(h1, h2, p) { color: #fff; }
-body.theme-default .result.res-good { background: #1f9d55; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 22px 22px; }
-body.theme-default .result.res-bad { background: #d9362b; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 22px 22px; }
-body.theme-default .result .rank { background: #fff; color: var(--pen); }
-body.theme-default .watermark { opacity: .045; }
+body.daftar .pscore { background: var(--pen-blue); color: #fff; font-weight: 900; }
+body.daftar .pname { color: var(--pen); }
+body.daftar .result.res-good, body.daftar .result.res-bad { color: #fff; }
+body.daftar .result.res-good :is(h1, h2, p), body.daftar .result.res-bad :is(h1, h2, p) { color: #fff; }
+body.daftar .result.res-good { background: #1f9d55; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 22px 22px; }
+body.daftar .result.res-bad { background: #d9362b; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 22px 22px; }
+body.daftar .result .rank { background: #fff; color: var(--pen); }
+body.daftar .watermark { opacity: .045; }
 
 /* ---------- reyting, yakun ---------- */
-body.theme-default .board .qhost-head h1 { color: var(--pen-blue); }
-body.theme-default .leader li { border: 3px solid #fff; box-shadow: var(--lift); }
-body.theme-default .leader li:first-child { background: var(--pen-blue); color: #fff; }
-body.theme-default .result :is(.res-good, .res-bad) .rank, body.theme-default .result.res-good .rank, body.theme-default .result.res-bad .rank { color: var(--pen); }
-body.theme-default .podium-screen, body.theme-default .finished { background: transparent; color: var(--pen); }
-body.theme-default .podium-screen :is(h1, h2) { color: var(--red-pen); font-size: 3.2rem; }
-body.theme-default .podium-screen p, body.theme-default .finished p { color: var(--pen); }
-body.theme-default .score-big { color: var(--pen-blue); font-family: var(--hand); }
-body.theme-default .lrank { background: #eef3fc; color: var(--pen); }
-body.theme-default .leader li:first-child .lrank { background: #fff; color: var(--pen-blue); }
+body.daftar .board .qhost-head h1 { color: var(--pen-blue); }
+body.daftar .leader li { border: 3px solid #fff; box-shadow: var(--lift); }
+body.daftar .leader li:first-child { background: var(--pen-blue); color: #fff; }
+body.daftar .result :is(.res-good, .res-bad) .rank, body.daftar .result.res-good .rank, body.daftar .result.res-bad .rank { color: var(--pen); }
+body.daftar .podium-screen, body.daftar .finished { background: transparent; color: var(--pen); }
+body.daftar .podium-screen :is(h1, h2) { color: var(--red-pen); font-size: 3.2rem; }
+body.daftar .podium-screen p, body.daftar .finished p { color: var(--pen); }
+body.daftar .score-big { color: var(--pen-blue); font-family: var(--hand); }
+body.daftar .lrank { background: #eef3fc; color: var(--pen); }
+body.daftar .leader li:first-child .lrank { background: #fff; color: var(--pen-blue); }
+#bgfx span.deco { display: block; }
+#bgfx span.deco svg { width: 100%; height: 100%; }

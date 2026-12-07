@@ -58,11 +58,15 @@
     name = THEMES.includes(name) ? name : 'default';
     THEMES.forEach((t) => document.body.classList.remove('theme-' + t));
     document.body.classList.add('theme-' + name);
+    // "Daftar" — Quizaru'ning asosiy qiyofasi: o'yin sahifalarida har qanday mavzu shu qog'oz asosida chiqadi,
+    // mavzu esa faqat o'z bezaklarini (stiker ko'rinishida) qo'shadi.
+    const daftar = document.body.classList.contains('player') || document.body.classList.contains('host');
+    document.body.classList.toggle('daftar', daftar);
     // Sahifa chegarasidan tashqari (tortganda) ko'rinadigan rang mavzuga mos bo'lsin
     const BASE = { default: '#f9fbff', newyear: '#0b1437', space: '#0b0d26', navruz: '#0b4f3c', winter: '#2f6fae', ornament: '#0f2d5c', sea: '#073b4c' };
-    document.documentElement.style.backgroundColor = BASE[name];
+    document.documentElement.style.backgroundColor = daftar ? '#f9fbff' : BASE[name];
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', BASE[name]);
+    if (meta) meta.setAttribute('content', daftar ? '#f9fbff' : BASE[name]);
     let layer = document.getElementById('bgfx');
     if (!layer) {
       layer = document.createElement('div');
@@ -74,7 +78,9 @@
     layer.style.backgroundImage = '';
     if (look && look.bgImage) {
       layer.classList.add('custom');
-      layer.style.backgroundImage = `linear-gradient(rgba(5,20,25,.55), rgba(5,20,25,.7)), url("${look.bgImage}")`;
+      layer.style.backgroundImage = daftar
+        ? `linear-gradient(rgba(249,251,255,.86), rgba(249,251,255,.9)), url("${look.bgImage}")`
+        : `linear-gradient(rgba(5,20,25,.55), rgba(5,20,25,.7)), url("${look.bgImage}")`;
       return;
     }
     layer.classList.remove('custom');
@@ -91,10 +97,20 @@
     }[name] || [];
     if (!reduce) {
       DECO.forEach(([slug, move, count, min, max]) => {
+        // Daftarda bezaklar — faqat o'zimizning stikerlar, kamroq va sokinroq
+        const stk = daftar && window.STICKERS && window.STICKERS.has(slug);
+        if (daftar && !stk) return;
+        if (daftar) count = Math.min(count, move === 'fall' ? 4 : 2);
         for (let i = 0; i < count; i++) {
-          const img = document.createElement('img');
-          img.src = '/img/3d/' + slug + '.webp';
-          img.alt = '';
+          let img;
+          if (stk) {
+            img = document.createElement('span');
+            img.innerHTML = window.STICKERS.svg(slug, 64);
+          } else {
+            img = document.createElement('img');
+            img.src = '/img/3d/' + slug + '.webp';
+            img.alt = '';
+          }
           img.className = 'deco ' + move;
           const size = Math.round(min + Math.random() * (max - min));
           img.style.width = img.style.height = size + 'px';
