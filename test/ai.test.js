@@ -168,3 +168,29 @@ test("bir nechta kalit: 1-kalit kunlik limitga yetsa 2-kalitga o'tadi va uni coo
     }
   }
 });
+
+test("AI: faqat tanlangan savol turlari qaytadi (model boshqa tur yuborsa ham)", async () => {
+  const prev = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'mock';
+  let n = 0;
+  let prompt = '';
+  ai._setMock((kind, user) => {
+    prompt = user;
+    const want = Number(user.match(/Number of questions: (\d+)/)[1]);
+    const qs = [];
+    for (let k = 0; k < want; k++) {
+      qs.push({ type: 'quiz', text: 'Test ' + (++n), options: ['a', 'b', 'c'], correct: [0], time: 20 });
+      qs.push({ type: 'truefalse', text: 'Fikr ' + n, correct: true, time: 20 });
+    }
+    return JSON.stringify({ title: 'T', questions: qs });
+  });
+  try {
+    const r = await ai.generateQuiz({ topic: 'x', count: 8, types: ['quiz'] });
+    assert.strictEqual(r.questions.length, 8);
+    assert.ok(r.questions.every((q) => q.type === 'quiz'));
+    assert.match(prompt, /ONLY "quiz"/);
+  } finally {
+    ai._setMock(null);
+    if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
+  }
+});
