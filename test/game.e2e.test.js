@@ -843,3 +843,28 @@ test("qayta kirish: savol o'rtasida uzilsa ball saqlanadi; 'qaytadan boshlash' e
   host.close();
   p2.close();
 });
+
+test('AI: katta test fon vazifasi orqali tuziladi (async + so\'rab turish)', async () => {
+  const ai = require('../lib/ai');
+  let n = 0;
+  ai._setMock(() => {
+    const qs = Array.from({ length: 10 }, (_, i) => ({ type: 'quiz', text: `Savol ${++n} ${i}?`, options: ['A', 'B', 'C', 'D'], correct: [0] }));
+    return JSON.stringify({ title: 'Gistologiya', questions: qs });
+  });
+  try {
+    const hd = { 'content-type': 'application/json', cookie: COOKIE };
+    const start = await fetch(base + '/api/ai/generate', { method: 'POST', headers: hd, body: JSON.stringify({ async: true, topic: 'Gistologiya', count: 30, lang: 'uz' }) });
+    assert.strictEqual(start.status, 202);
+    const { job } = await start.json();
+    let st;
+    for (let i = 0; i < 50; i++) {
+      st = await fetch(base + '/api/ai/jobs/' + job, { headers: hd }).then((r) => r.json());
+      if (st.state !== 'running') break;
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    assert.strictEqual(st.state, 'done');
+    assert.strictEqual(st.result.questions.length, 30);
+    // natija bir marta beriladi, keyin vazifa o'chadi
+    assert.strictEqual((await fetch(base + '/api/ai/jobs/' + job, { headers: hd })).status, 404);
+  } finally { ai._setMock(null); }
+});

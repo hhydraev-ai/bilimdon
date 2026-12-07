@@ -134,7 +134,28 @@
       box.classList.add('busy');
       status.textContent = t('ai.working');
       try {
-        const r = await api('POST', '/api/ai/generate', { topic: topic.value, level: level.value, count: Number(count.value), difficulty: diff.value, lang: lang.value, notes: notes.value, source: source.value, types: [...picked] });
+        const want = Number(count.value);
+        const { job } = await api('POST', '/api/ai/generate', { async: true, topic: topic.value, level: level.value, count: want, difficulty: diff.value, lang: lang.value, notes: notes.value, source: source.value, types: [...picked] });
+        // Fon vazifasini so'rab turamiz: katta test bir necha daqiqa olishi mumkin
+        const started = Date.now();
+        let r = null;
+        let netFails = 0;
+        while (!r) {
+          await new Promise((ok) => setTimeout(ok, 2500));
+          if (!document.body.contains(box)) return; // oyna yopildi
+          let st;
+          try { st = await api('GET', '/api/ai/jobs/' + job); netFails = 0; } catch (err) {
+            if (err.message === 'aiJobGone' || err.message === 'login' || ++netFails > 6) throw err;
+            continue; // vaqtinchalik aloqa uzilishi — qayta so'raymiz
+          }
+          if (st.state === 'done') r = st.result;
+          else if (st.state === 'error') throw new Error(st.error);
+          else {
+            const sec = Math.round((Date.now() - started) / 1000);
+            status.textContent = t('ai.progress', { n: st.got, m: st.want, s: sec });
+          }
+          if (Date.now() - started > 10 * 60e3) throw new Error('aiFailed');
+        }
         const blank = quiz.questions.length === 1 && !quiz.questions[0].text.trim();
         if (mode.value === 'replace' || blank) quiz.questions = r.questions;
         else quiz.questions.push(...r.questions);
@@ -147,7 +168,8 @@
         if (r.partial) toast(t('ai.partial', { n: r.partial.got, m: r.partial.want }), 'warn', 9000);
         else toast(t('ai.added', { n: r.questions.length }), 'good');
       } catch (e) {
-        status.textContent = t('err.' + e.message);
+        const k = 'err.' + e.message;
+        status.textContent = t(k) === k ? t(/fetch|network|load/i.test(e.message) ? 'err.network' : 'err.aiFailed') : t(k);
         go.disabled = false;
         box.classList.remove('busy');
       }

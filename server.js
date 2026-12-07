@@ -197,16 +197,43 @@ function aiAllowed(uid) {
   return true;
 }
 app.get('/api/ai/status', requireUser, (req, res) => res.json(ai.status()));
+// AI test tuzish uzoq davom etishi mumkin (30+ savol — bir necha daqiqa). Bitta uzun HTTP so'rov
+// proksi/brauzerda uzilib qoladi ("Failed to fetch"), shuning uchun fon vazifasi + so'rab turish.
+const aiJobs = new Map(); // id -> { uid, state, got, want, result, error, at }
+setInterval(() => { const old = Date.now() - 20 * 60e3; for (const [k, j] of aiJobs) if (j.at < old) aiJobs.delete(k); }, 60e3).unref();
+const aiErrCode = (e) => e.code || (e.status === 429 ? 'aiBusy' : 'aiFailed');
 app.post('/api/ai/generate', requireUser, async (req, res) => {
   if (!ai.status().enabled) return res.status(400).json({ error: 'aiOff' });
+  const body = req.body || {};
+  if (!body.topic && !body.source) return res.status(400).json({ error: 'aiNoTopic' });
+  if (body.async) {
+    const running = [...aiJobs.values()].some((j) => j.uid === req.user.id && j.state === 'running');
+    if (running) return res.status(429).json({ error: 'aiBusy' });
+  }
   if (!aiAllowed(req.user.id)) return res.status(429).json({ error: 'aiLimit' });
+  if (body.async) {
+    const id = crypto.randomBytes(9).toString('hex');
+    const job = { uid: req.user.id, state: 'running', got: 0, want: Math.min(50, Math.max(1, Number(body.count) || 10)), at: Date.now() };
+    aiJobs.set(id, job);
+    ai.generateQuiz(body, (n) => { job.got = n; job.at = Date.now(); })
+      .then((r) => { job.state = 'done'; job.result = r; job.at = Date.now(); })
+      .catch((e) => { console.error('AI xatosi:', e.message); job.state = 'error'; job.error = aiErrCode(e); job.at = Date.now(); });
+    return res.status(202).json({ job: id });
+  }
   try {
-    res.json(await ai.generateQuiz(req.body || {}));
+    res.json(await ai.generateQuiz(body));
   } catch (e) {
     console.error('AI xatosi:', e.message);
-    const code = e.code || (e.status === 429 ? 'aiBusy' : 'aiFailed');
+    const code = aiErrCode(e);
     res.status(code === 'aiNoTopic' ? 400 : 502).json({ error: code });
   }
+});
+app.get('/api/ai/jobs/:id', requireUser, (req, res) => {
+  const j = aiJobs.get(String(req.params.id));
+  if (!j || j.uid !== req.user.id) return res.status(404).json({ error: 'aiJobGone' });
+  if (j.state === 'done') { aiJobs.delete(String(req.params.id)); return res.json({ state: 'done', result: j.result }); }
+  if (j.state === 'error') { aiJobs.delete(String(req.params.id)); return res.json({ state: 'error', error: j.error }); }
+  res.json({ state: 'running', got: j.got, want: j.want });
 });
 app.post('/api/quizzes/:id/translate', requireUser, safe(async (req, res) => {
   const q = own(req, res);
