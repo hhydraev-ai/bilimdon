@@ -30,7 +30,7 @@
   const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
 
   // Javob variantlari: rang + ikon (o'zimizning to'plam)
-  const COLORS = ['#f76707', '#0ca678', '#d6336c', '#4263eb', '#e8a400', '#1098ad'];
+  const COLORS = ['#e8590c', '#099268', '#d6336c', '#4263eb', '#a87100', '#0c8599'];
   const ICON_PATHS = {
     star: 'M12 2.2l2.9 6.6 7.1.7-5.4 4.8 1.6 7.1L12 17.7l-6.2 3.7 1.6-7.1L2 9.5l7.1-.7z',
     heart: 'M12 21.2l-1.4-1.3C5.4 15.2 2 12.1 2 8.3 2 5.2 4.4 2.8 7.5 2.8c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1 3.1 0 5.5 2.4 5.5 5.5 0 3.8-3.4 6.9-8.6 11.6z',

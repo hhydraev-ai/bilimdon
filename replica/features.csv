@@ -1,26 +1,8 @@
 feature,area,priority,original,clone,notes
-Classic: speed+accuracy points with leaderboard,mode,must,yes,yes,QuizWiz "Klassik"
-Team play (split into teams),mode,must,yes,yes,QuizWiz "Jamoaviy"
-Self-paced play,mode,must,yes,yes,QuizWiz "Mustaqil"
-Host lobby with 6-digit PIN and player join,core,must,yes,yes,mavjud
-Gold Quest: correct answer then pick 1 of 3 chests,mode,should,yes,no,eng yuqori qiymatli yangi rejim
-Gold Quest: chest outcomes gold / x2-x3 / take 10-25% / swap / lose / nothing,mode,should,yes,no,steal+swap asosiy jozibasi
-Gold Quest: pick a target player for take/swap,mode,should,yes,no,nishon tanlovchi panel (S04b)
-Gold Quest: end on time limit or gold goal,mode,should,yes,no,yakun sharti tanlovi
-Crypto Hack: mine on correct answer + steal via password mini-game,mode,should,yes,no,steal infratuzilmasini qayta ishlatadi
-Racing: advance in a race on correct answers,mode,could,yes,yes,QuizWiz "Karvon poygasi" (o'z san'ati)
-Battle Royale / last-standing with lives,mode,could,yes,yes,QuizWiz "Omon qolish"
-Monster/Boss fight with XP or boss HP,mode,could,yes,yes,QuizWiz "Ajdaho jangi"; kengaytirish mumkin
-Cafe: serve customers restock via answers buy upgrades,mode,could,yes,no,solo-do'st iqtisod rejimi
-Factory: unlock/upgrade generators producing money (idle),mode,could,yes,no,solo/jamoa iqtisod
-Fishing Frenzy: reel the biggest fish fast,mode,could,yes,no,kolleksiya rejimi
-Blook Rush: take others' pieces / defend yours,mode,could,yes,no,olish/himoya
-Tower Defense: build towers to stop waves,mode,could,yes,skip,real-time xarita; og'ir (L)
-Deceptive Dinos: find fossils + spot cheaters,mode,could,yes,skip,sotsial fosh; murakkab
-Seasonal reskins (Candy Quest / Santa's Workshop),mode,could,yes,no,Gold Quest ustiga mavsumiy ko'rinish
-Blook characters and their artwork,assets,skip,yes,skip,Blooket IP — QuizWiz Fluent Emoji (MIT) ishlatadi
-Token economy / blook shop / cosmetics market,meta,skip,yes,skip,viktorina mexanikasiga aloqasiz
-Plus-only modes (Laser Tag Mini Mine Star Grazer Busy Bees),mode,skip,yes,skip,pulli; ustuvor emas
-Blooket public question-set library & user network,content,skip,yes,skip,ularning tarmog'i/ma'lumoti
-Exact internal RNG weights / scoring tables,mechanics,skip,yes,skip,ichki; biz o'z balansimizni tuzamiz
-Blooket sounds and music,assets,skip,yes,skip,IP
+"Abadiy tekin" va'dasi bosh sahifada,landing,must,no,no,fixes.md #1 — pullik devor 19 / yopiq turlar 10 sharh
+Savolga "Nima uchun?" tushuntirish maydoni,editor+play,should,no,no,fixes.md #2 — 3 sharh 2 manba
+Sokin rejim: taymersiz reytingsiz harakatsiz,host,should,no,no,fixes.md #3 — tezlik stressi 9 sharh
+Muharrirda avtomatik saqlash,editor,could,no,no,fixes.md #4 — thin
+Birinchi kirishda 3 qadamli yo'riqnoma,onboarding,could,no,no,fixes.md #5 — thin
+Savol chegarasi 250 ta,backend,could,no,no,fixes.md #6 — thin
+Taxalluslar filtri (uz/ru/en),backend,could,no,no,fixes.md #7 — thin

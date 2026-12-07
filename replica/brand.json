@@ -1,0 +1,7 @@
+{
+  "name": "TBD (tavsiya: Savolchi)",
+  "current_name": "QuizWiz",
+  "avoid": ["Kahoot", "Kahoot!", "Kahoot ASA", "Quizlet", "Blooket", "Gimkit"],
+  "domains": ["kahoot.com", "kahoot.it"],
+  "colors": ["#46178f", "#e21b3c", "#1368ce", "#d89e00", "#26890c", "#ffa602"]
+}
