@@ -743,7 +743,7 @@
     const rows = d.all.map((p) => [p.rank, p.name, p.team !== null && p.team !== undefined ? t('team.' + p.team) : '', p.score, p.correct, p.away || 0,
       ...p.answers.map((r, i) => (!r ? '' : d.summary[i].scored ? `${r.ok ? '✔' : '✖'} ${r.pts}` : show(r.a)))]);
     const csv = '﻿' + [head, ...rows].map((r) => r.map(esc).join(';')).join('\r\n');
-    download(`quizwiz-${(d.title || 'natija').replace(/[^\p{L}\p{N}]+/gu, '-')}.csv`, csv, 'text/csv');
+    download(`quizaru-${(d.title || 'natija').replace(/[^\p{L}\p{N}]+/gu, '-')}.csv`, csv, 'text/csv');
   }
 
   // Klaviatura: Probel / Enter / → — keyingi

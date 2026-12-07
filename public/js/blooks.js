@@ -1,4 +1,4 @@
-/* QuizWiz Buddies — o'ziga xos personajlar (SVG, yumshoq 3D + shisha gloss).
+/* Quizaru Buddies — o'ziga xos personajlar (SVG, yumshoq 3D + shisha gloss).
    window.BLOOKS: COUNT, names[], svg(i, size) -> SVG matni. */
 (function () {
   'use strict';

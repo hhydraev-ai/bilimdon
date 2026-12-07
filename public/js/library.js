@@ -128,7 +128,7 @@
   async function exportQuiz(q) {
     const full = await api('GET', '/api/quizzes/' + q.id);
     delete full.problems;
-    download(`${q.title.replace(/[^\p{L}\p{N}]+/gu, '-')}.quizwiz.json`, JSON.stringify(full, null, 2), 'application/json');
+    download(`${q.title.replace(/[^\p{L}\p{N}]+/gu, '-')}.quizaru.json`, JSON.stringify(full, null, 2), 'application/json');
   }
 
   async function remove(q) {

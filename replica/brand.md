@@ -1,4 +1,4 @@
-# QuizWiz brendi
+# Quizaru brendi (avval QuizWiz)
 
 Asosiy pozitsiya (`fixes.md` fayliga qarang): **"Abadiy tekin, cheklovsiz"**. Ikkinchi qatori: **"Shoshilmasdan, tushunib o'rganish"**.
 
@@ -50,9 +50,32 @@ Tekshiruv sanasi: **2026-12-07**. Bu dastlabki skrining, yuridik xulosa emas.
 
 Pul sarflashdan oldin (domen, logotip, ro'yxatdan o'tkazish) Intellektual mulk agentligida (ima.uz) va WIPO Global Brand Database'da qidiruv o'tkazing. Iloji bo'lsa, tovar belgilari bo'yicha yurist bilan maslahatlashing.
 
+
+### Yakuniy tanlov: **Quizaru** (2026-12-07)
+
+Foydalanuvchi inglizcha, takrorlanmas nom so'radi. Tekshirilgan inglizcha nomzodlar va natijalar:
+- **Quizlark, Quizlume**: Quizlet'ga juda o'xshab ketadi ("Quizl-" bilan boshlanadi), chiqarib tashlandi.
+- **Lumiquiz**: Lumi Education viktorina vositasiga yaqin, chiqarib tashlandi.
+- **Pinlit**: PinIt va PinList ilovalariga o'xshaydi, .com band.
+- **Glimmerquiz, Pinglow, Brightpin** va boshqalar: .com band.
+
+**Quizaru** ("kvi-ZA-ru"):
+
+| Tekshiruv | Natija (2026-12-07) |
+|---|---|
+| quizaru.com (Verisign RDAP) | **Bo'sh** (404) |
+| Internetda aniq nom bo'yicha qidiruv | Hech qanday mahsulot topilmadi |
+| App Store | Qayta tekshirish kerak (Apple qidiruvi javob bermadi) |
+| Google Play, Telegram, Instagram, GitHub nomlari | tekshirish kerak |
+| Tovar belgisi (IMA, WIPO, USPTO, 9 va 41/42-sinflar) | tekshirish kerak |
+
+Bitta ehtiyot nuqtasi bor: rus tilida "Квизару" talaffuzi rus repperi Kizaru taxallusiga biroz o'xshash eshitiladi. Yozuvda bu o'xshashlik yo'q, lekin rus tilli o'quvchilar hazil qilishi mumkin.
+
+quizaru.com domenini tezroq ro'yxatdan o'tkazib qo'yish tavsiya qilinadi: hozir u bo'sh, lekin bu holat istalgan vaqtda o'zgarishi mumkin.
+
 ## 2. Palitra
 
-Kahoot'ning asosiy rangi to'q binafsha (#46178f). Javob kartochkalarida esa qizil, ko'k, sariq va yashil ishlatiladi. QuizWiz/Savolchi boshqa rang oilasida:
+Kahoot'ning asosiy rangi to'q binafsha (#46178f). Javob kartochkalarida esa qizil, ko'k, sariq va yashil ishlatiladi. Quizaru boshqa rang oilasida:
 
 | Vazifa | Rang | Izoh |
 |---|---|---|
@@ -69,7 +92,7 @@ Kahoot'ning asosiy rangi to'q binafsha (#46178f). Javob kartochkalarida esa qizi
 
 - **G'oya:** yonayotgan chiroq ichida "✓" belgisi, ya'ni "tushunish yorishdi". Hozirgi favicon shu g'oyada, uni saqlash va kuchaytirish tavsiya qilinadi.
 - **Turi:** belgi va nom yozuvi birga (symbol + wordmark). Kichik o'lchamlarda faqat belgining o'zi ishlatiladi.
-- **Shrift:** Nunito Black (OFL litsenziyasi, loyihada allaqachon bor). Nom kichik harflar bilan: "savolchi".
+- **Shrift:** Nunito Black (OFL litsenziyasi, loyihada allaqachon bor). Nom kichik harflar bilan: "quizaru".
 - **Talablar:**
   - 16px faviconda ham aniq o'qilishi kerak;
   - 1024×1024 ilova ikonkasi shaffof fonsiz bo'lishi kerak (iOS talabi).

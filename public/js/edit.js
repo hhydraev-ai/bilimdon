@@ -213,7 +213,7 @@
         h('li', {}, t('csv.step2')),
         h('li', {}, t('csv.step3'))),
       h('div', { class: 'csv-actions' },
-        h('button', { class: 'btn btn-dark', onclick: () => UI.download('quizwiz-shablon.csv', QWCSV.template(headers), 'text/csv;charset=utf-8') },
+        h('button', { class: 'btn btn-dark', onclick: () => UI.download('quizaru-shablon.csv', QWCSV.template(headers), 'text/csv;charset=utf-8') },
           '⬇ ', t('csv.download')),
         h('div', { class: 'field inline' }, t('ai.where'), mode)),
       status,

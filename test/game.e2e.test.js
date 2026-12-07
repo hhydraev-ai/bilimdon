@@ -59,7 +59,7 @@ const next = (s, ev, pred = () => true) => new Promise((resolve, reject) => {
 
 async function sampleQuizId() {
   const list = await fetch(base + '/api/quizzes', { headers: { cookie: COOKIE } }).then((r) => r.json());
-  const sample = list.find((q) => q.title === 'QuizWiz: namunaviy viktorina');
+  const sample = list.find((q) => q.title === 'Quizaru: namunaviy viktorina');
   assert.ok(sample);
   assert.strictEqual(sample.problems, 0);
   return sample.id;

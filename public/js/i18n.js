@@ -615,12 +615,12 @@
   // Sahifa sarlavhasi va tavsifi tanlangan tilga mos bo'lsin (<body data-page="...">)
   const DOC = {
     home: {
-      uz: ["QuizWiz — jonli viktorina o'yini", "QuizWiz — sinf va tadbirlar uchun jonli viktorina o'yini. O'quvchilar telefondan PIN bilan qo'shiladi, barcha rejimlar tekin."],
-      ru: ['QuizWiz — живая викторина', 'QuizWiz — живая викторина для уроков и мероприятий. Ученики подключаются с телефона по PIN-коду, все режимы бесплатны.'],
-      en: ['QuizWiz — live quiz game', 'QuizWiz — a live quiz game for classes and events. Players join from their phones with a PIN, and every mode is free.'],
+      uz: ["Quizaru — jonli viktorina o'yini", "Quizaru — sinf va tadbirlar uchun jonli viktorina o'yini. O'quvchilar telefondan PIN bilan qo'shiladi, barcha rejimlar tekin."],
+      ru: ['Quizaru — живая викторина', 'Quizaru — живая викторина для уроков и мероприятий. Ученики подключаются с телефона по PIN-коду, все режимы бесплатны.'],
+      en: ['Quizaru — live quiz game', 'Quizaru — a live quiz game for classes and events. Players join from their phones with a PIN, and every mode is free.'],
     },
-    join: { uz: ["QuizWiz — o'yinga qo'shilish"], ru: ['QuizWiz — войти в игру'], en: ['QuizWiz — join a game'] },
-    login: { uz: ["QuizWiz — o'qituvchi kirishi"], ru: ['QuizWiz — вход для учителя'], en: ['QuizWiz — teacher sign-in'] },
+    join: { uz: ["Quizaru — o'yinga qo'shilish"], ru: ['Quizaru — войти в игру'], en: ['Quizaru — join a game'] },
+    login: { uz: ["Quizaru — o'qituvchi kirishi"], ru: ['Quizaru — вход для учителя'], en: ['Quizaru — teacher sign-in'] },
   };
   function applyDoc() {
     const page = document.body && document.body.dataset.page;

@@ -1,4 +1,4 @@
-# Bilimdon — jonli viktorina o'yini
+# Quizaru — jonli viktorina o'yini (avvalgi nomi: Bilimdon)
 
 Boshlovchi katta ekranda savollarni ko'rsatadi, o'yinchilar esa **telefonidan PIN kod bilan** ulanib javob beradi.
 Barcha savol turlari va o'yin rejimlari **tekin va cheklovsiz**. Ilova o'zbek, rus va ingliz tillarida.

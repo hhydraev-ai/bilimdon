@@ -1,4 +1,4 @@
-/* QuizWiz rejim emblemasi — original SVG ikonalar (yumshoq 3D + gloss).
+/* Quizaru rejim emblemasi — original SVG ikonalar (yumshoq 3D + gloss).
    window.MODEART.icon(mode, size) -> SVG matni. Yo'q bo'lsa art.js webp'ga qaytadi. */
 (function () {
   'use strict';
