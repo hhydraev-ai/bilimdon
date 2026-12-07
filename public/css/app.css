@@ -1173,3 +1173,53 @@ body.admin .quiz-card { background: rgba(255, 255, 255, .7); -webkit-backdrop-fi
   body.player .card, body.host .card, .mode-card { background: rgba(18, 36, 44, .92); }
   body.admin .card, body.admin .quiz-card { background: #fff; }
 }
+
+/* ======================= Tuzatishlar (2026-12) ======================= */
+/* 1) Kontent har doim bezak qatlami (#bgfx, z-index 0) ustida tursin —
+      qor parchalari, yulduzlar matn va tugmalarni yopmasin */
+#app { position: relative; z-index: 1; }
+
+/* 2) overflow-x: hidden .landing'ni scroll-konteynerga aylantirib, sticky menyuni buzardi.
+      clip esa gorizontal toshishni kesadi, lekin sticky'ni buzmaydi */
+.landing { overflow-x: clip; }
+
+/* 3) Gulchambar: ekranga qotirilgan (#bgfx) emas, sarlavha (header) bilan birga harakatlansin.
+      Sarlavhasi yo'q sahifalarda (masalan, boshlovchi ekrani) avvalgidek qoladi */
+body.theme-newyear:has(.land-nav, .topbar) #bgfx::before,
+body.theme-newyear:has(.land-nav, .topbar) #bgfx::after { display: none; }
+body.theme-newyear .topbar { position: relative; z-index: 5; }
+body.theme-newyear .land-nav::before,
+body.theme-newyear .topbar::before { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 10px); height: 30px; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 14px 14px, #ffd43b 5px, transparent 6px),
+    radial-gradient(circle at 42px 18px, #ff6b6b 5px, transparent 6px),
+    radial-gradient(circle at 70px 14px, #4dabf7 5px, transparent 6px),
+    radial-gradient(circle at 98px 18px, #69db7c 5px, transparent 6px);
+  background-size: 112px 30px; background-repeat: repeat-x;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, .55)); animation: twinkle 1.4s steps(2, jump-none) infinite; }
+body.theme-newyear .land-nav::after,
+body.theme-newyear .topbar::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 10px); height: 22px; pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 2px, transparent 2px 10px);
+  -webkit-mask-image: radial-gradient(circle at 50% 0, #000 60%, transparent 62%);
+  mask-image: radial-gradient(circle at 50% 0, #000 60%, transparent 62%);
+  background-size: 56px 22px; opacity: .5; }
+@media (prefers-reduced-motion: reduce) {
+  body.theme-newyear .land-nav::before, body.theme-newyear .topbar::before { animation: none; }
+}
+
+/* 4) Uchib yuruvchi bezaklar biroz xiraroq — diqqatni matndan tortib olmasin */
+#bgfx .deco.fall, #bgfx .deco.float, #bgfx .deco.twinkle { opacity: .7; }
+
+/* 5) Archa va qorbobo footer'dagi logotip va havolalarni yopmasin */
+body.theme-newyear .land-foot { padding-left: 190px; padding-right: 160px; }
+@media (max-width: 720px) { body.theme-newyear .land-foot { padding-left: 116px; padding-right: 110px; } }
+@media (max-width: 480px) { body.theme-newyear .land-foot { padding-left: 110px; padding-right: 14px; } }
+
+/* 6) "Musiqa" belgisi qorong'i fonda ko'rinmasdi */
+.extra img[src*="musical-notes"] { filter: brightness(2.4) saturate(1.2) drop-shadow(0 0 6px rgba(255, 255, 255, .25)); }
+
+/* 7) Telefonda ekran kichik — bezaklar sonini kamaytiramiz, matn tinch o'qilsin */
+@media (max-width: 720px) {
+  #bgfx .deco.float { display: none; }
+  #bgfx .deco.fall:nth-of-type(n+9), #bgfx .deco.twinkle:nth-of-type(n+14) { display: none; }
+}
