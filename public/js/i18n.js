@@ -431,7 +431,7 @@
   Object.assign(D.uz, {
     hello: 'Salom, {name}!', logout: 'Chiqish', privacy: 'Maxfiylik siyosati', terms: 'Foydalanish shartlari',
     'land.joinBtn': "Qo'shilish", 'land.toLibrary': 'Viktorinalarimga', 'land.navModes': "O'yin rejimlari", 'land.navHow': 'Qanday ishlaydi',
-    'land.badge': "Abadiy tekin · o'yinchilar soni cheklanmagan", 'land.title1': 'Darsni jonli', 'land.title2': "o'yinga aylantiring",
+    'land.badge': "O'yinchilar soni cheklanmagan · 11 ta savol turi", 'land.title1': 'Darsni jonli', 'land.title2': "o'yinga aylantiring",
     'land.lead': "Viktorina tuzing va ekranga chiqaring — o'quvchilar telefondan PIN bilan qo'shiladi. Butun sinf o'ynaydi, 11 ta savol turining hammasi ochiq, karta so'ralmaydi.",
     'land.forPlayers': "O'yinchilar uchun", 'land.forPlayersText': "Boshlovchi ekranidagi PIN kodni kiriting va o'yinga qo'shiling.",
     'land.forTeachers': "O'qituvchilar uchun", 'land.forTeachersText': "Akkauntingizga kiring, viktorina tuzing va o'yinni boshlang.",
@@ -444,14 +444,14 @@
     'auth.login': 'Kirish', 'auth.register': "Ro'yxatdan o'tish", 'auth.createAccount': 'Akkaunt ochish', 'auth.name': 'Ismingiz',
     'auth.email': 'Elektron pochta', 'auth.password': 'Parol', 'auth.password2': 'Parolni takrorlang', 'auth.passHint': "Parol kamida 8 ta belgidan iborat bo'lsin.",
     'auth.sideTitle': "O'qituvchilar uchun shaxsiy kabinet", 'auth.regTitle': 'Yangi akkaunt', 'auth.loginTitle': 'Xush kelibsiz!',
-    'auth.p1': "Viktorinalaringiz faqat sizga ko'rinadi", 'auth.p2': "8 ta o'yin rejimi va 6 ta mavzu", 'auth.p3': "Har qanday qurilmadan kirish", 'auth.p4': "Tarif ham, karta ham yo'q — hammasi abadiy tekin",
+    'auth.p1': "Viktorinalaringiz faqat sizga ko'rinadi", 'auth.p2': "8 ta o'yin rejimi va 6 ta mavzu", 'auth.p3': "Har qanday qurilmadan kirish", 'auth.p4': "Tarif ham, karta ham yo'q",
     'err.passMismatch': 'Parollar bir xil emas', 'err.badEmail': "Elektron pochta noto'g'ri", 'err.weakPassword': "Parol kamida 8 ta belgi bo'lishi kerak",
     'err.emailTaken': "Bu pochta bilan akkaunt allaqachon bor — kirib ko'ring", 'err.badLogin': "Pochta yoki parol mos kelmadi. Yana bir bor tekshirib ko'ring", 'err.login': 'Avval akkauntingizga kiring',
   });
   Object.assign(D.ru, {
     hello: 'Здравствуйте, {name}!', logout: 'Выйти', privacy: 'Конфиденциальность', terms: 'Условия использования',
     'land.joinBtn': 'Войти в игру', 'land.toLibrary': 'К моим викторинам', 'land.navModes': 'Режимы игры', 'land.navHow': 'Как это работает',
-    'land.badge': 'Бесплатно навсегда · без лимита игроков', 'land.title1': 'Превратите урок', 'land.title2': 'в живую игру',
+    'land.badge': 'Без лимита игроков · 11 типов вопросов', 'land.title1': 'Превратите урок', 'land.title2': 'в живую игру',
     'land.lead': 'Создайте викторину и выведите на экран — ученики подключаются с телефона по PIN-коду. Играет весь класс, все 11 типов вопросов открыты, карта не нужна.',
     'land.forPlayers': 'Для игроков', 'land.forPlayersText': 'Введите PIN-код с экрана ведущего и присоединяйтесь к игре.',
     'land.forTeachers': 'Для учителей', 'land.forTeachersText': 'Войдите в аккаунт, создайте викторину и начните игру.',
@@ -464,14 +464,14 @@
     'auth.login': 'Войти', 'auth.register': 'Регистрация', 'auth.createAccount': 'Создать аккаунт', 'auth.name': 'Ваше имя',
     'auth.email': 'Электронная почта', 'auth.password': 'Пароль', 'auth.password2': 'Повторите пароль', 'auth.passHint': 'Пароль — не меньше 8 символов.',
     'auth.sideTitle': 'Личный кабинет учителя', 'auth.regTitle': 'Новый аккаунт', 'auth.loginTitle': 'С возвращением!',
-    'auth.p1': 'Ваши викторины видны только вам', 'auth.p2': '8 режимов игры и 6 тем', 'auth.p3': 'Вход с любого устройства', 'auth.p4': 'Ни тарифов, ни карты — всё бесплатно навсегда',
+    'auth.p1': 'Ваши викторины видны только вам', 'auth.p2': '8 режимов игры и 6 тем', 'auth.p3': 'Вход с любого устройства', 'auth.p4': 'Ни тарифов, ни карты',
     'err.passMismatch': 'Пароли не совпадают', 'err.badEmail': 'Неверная электронная почта', 'err.weakPassword': 'Пароль должен быть не меньше 8 символов',
     'err.emailTaken': 'Аккаунт с этой почтой уже есть — попробуйте войти', 'err.badLogin': 'Почта или пароль не подошли. Проверьте ещё раз', 'err.login': 'Сначала войдите в аккаунт',
   });
   Object.assign(D.en, {
     hello: 'Hi, {name}!', logout: 'Log out', privacy: 'Privacy Policy', terms: 'Terms of Service',
     'land.joinBtn': 'Join', 'land.toLibrary': 'My quizzes', 'land.navModes': 'Game modes', 'land.navHow': 'How it works',
-    'land.badge': 'Free forever · no player limit', 'land.title1': 'Turn your lesson', 'land.title2': 'into a live game',
+    'land.badge': 'No player limit · 11 question types', 'land.title1': 'Turn your lesson', 'land.title2': 'into a live game',
     'land.lead': 'Build a quiz and put it on screen — students join from their phones with a PIN. The whole class plays, all 11 question types are open, no card needed.',
     'land.forPlayers': 'For players', 'land.forPlayersText': "Enter the PIN from the host's screen to join the game.",
     'land.forTeachers': 'For teachers', 'land.forTeachersText': 'Log in, build a quiz and start the game.',
@@ -484,7 +484,7 @@
     'auth.login': 'Log in', 'auth.register': 'Sign up', 'auth.createAccount': 'Create account', 'auth.name': 'Your name',
     'auth.email': 'Email', 'auth.password': 'Password', 'auth.password2': 'Repeat password', 'auth.passHint': 'Use at least 8 characters.',
     'auth.sideTitle': 'Your teacher dashboard', 'auth.regTitle': 'New account', 'auth.loginTitle': 'Welcome back!',
-    'auth.p1': 'Your quizzes are visible only to you', 'auth.p2': '8 game modes and 6 themes', 'auth.p3': 'Log in from any device', 'auth.p4': 'No plans, no card — free forever',
+    'auth.p1': 'Your quizzes are visible only to you', 'auth.p2': '8 game modes and 6 themes', 'auth.p3': 'Log in from any device', 'auth.p4': 'No plans, no card',
     'err.passMismatch': "Passwords don't match", 'err.badEmail': 'That email looks wrong', 'err.weakPassword': 'Password must be at least 8 characters',
     'err.emailTaken': 'An account with this email already exists — try logging in', 'err.badLogin': "That email and password don't match. Please check and try again", 'err.login': 'Please log in first',
   });

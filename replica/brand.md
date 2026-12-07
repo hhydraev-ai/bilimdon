@@ -1,6 +1,6 @@
 # Quizaru brendi (avval QuizWiz)
 
-Asosiy pozitsiya (`fixes.md` fayliga qarang): **"Abadiy tekin, cheklovsiz"**. Ikkinchi qatori: **"Shoshilmasdan, tushunib o'rganish"**.
+Asosiy pozitsiya (`fixes.md` fayliga qarang): **"Tekin, cheklovsiz"**. 2026-12-07: foydalanuvchi so'roviga ko'ra "abadiy" (forever) va'dasi saytdan olib tashlandi. Ikkinchi qatori: **"Shoshilmasdan, tushunib o'rganish"**.
 
 ---
 
@@ -126,10 +126,10 @@ Kahoot'ning asosiy rangi to'q binafsha (#46178f). Javob kartochkalarida esa qizi
 
 | Kalit | Avval | Endi |
 |---|---|---|
-| land.badge | Barcha imkoniyatlar — butunlay tekin | Abadiy tekin · o'yinchilar soni cheklanmagan |
+| land.badge | Barcha imkoniyatlar — butunlay tekin | O'yinchilar soni cheklanmagan · 11 ta savol turi |
 | land.lead | …bellashib javob beradi. 8 ta o'yin rejimi, 11 ta savol turi, 3 tilda. | …Butun sinf o'ynaydi, 11 ta savol turining hammasi ochiq, karta so'ralmaydi. |
 | land.ctaTitle | Keyingi darsingizni unutilmas qiling | Keyingi darsni o'yinga aylantiring — bugun, tekinga |
-| auth.p4 | Hammasi tekin, cheklovsiz | Tarif ham, karta ham yo'q — hammasi abadiy tekin |
+| auth.p4 | Hammasi tekin, cheklovsiz | Tarif ham, karta ham yo'q |
 | err.badLogin | Pochta yoki parol noto'g'ri | Pochta yoki parol mos kelmadi. Yana bir bor tekshirib ko'ring |
 
 Nom tanlangach, sarlavha, logotip yozuvi, ulashish rasmi va README ham yangi nomga almashtiriladi.
