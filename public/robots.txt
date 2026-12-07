@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /host
+Disallow: /edit
+Disallow: /library
+Disallow: /dashboard
+Disallow: /report
+Disallow: /discover
+
+Sitemap: https://bilimdon-yi3s.onrender.com/sitemap.xml
