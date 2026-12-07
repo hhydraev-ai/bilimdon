@@ -332,7 +332,7 @@
         style: p.team !== null && p.team !== undefined ? { background: COLORS[p.team % 6] } : null,
         onclick: () => { if (confirm(t('kickConfirm', { name: p.name }))) emit('host:kick', { playerId: p.id }); },
       }, av(p.avatar, 34), p.name, p.lang ? h('small', { class: 'chip-lang' }, p.lang.toUpperCase()) : null, p.away ? h('span', { class: 'cheat-badge', title: t('guard.awayCount') }, p.away) : null))
-      : h('p', { class: 'muted waiting' }, t('waitingPlayers')));
+      : h('div', { class: 'lobby-empty' }, h('span', { html: window.STICKERS ? STICKERS.zaru(150, 'hi') : '' }), h('p', { class: 'muted waiting' }, t('waitingPlayers'))));
     const teams = game.opts.mode === 'team'
       ? h('div', { class: 'team-legend' }, Array.from({ length: game.opts.teams }, (_, i) => h('span', { class: 'team-chip', style: { background: COLORS[i % 6] } }, t('team.' + i), ' · ', players.filter((p) => p.team === i).length)))
       : null;
@@ -341,19 +341,20 @@
         h('div', { class: 'join-steps' },
           h('p', {}, t('joinStep1')), h('p', { class: 'join-url' }, url),
           h('p', {}, t('joinStep2'))),
-        h('div', { class: 'pin-big', 'aria-label': t('pin') }, game.pin.slice(0, 3), ' ', game.pin.slice(3)),
-        h('img', { class: 'qr', src: game.qr, alt: t('qrAlt') }),
-        h('p', { class: 'muted small' }, t('orScan'))),
+        h('div', { class: 'pin-big', 'aria-label': t('pin') + ' ' + game.pin },
+          [...game.pin].map((d, i) => [i === 3 ? h('span', { class: 'pin-gap', 'aria-hidden': 'true' }) : null, h('span', { class: 'pin-cell', 'aria-hidden': 'true' }, d)])),
+        h('figure', { class: 'qr-polaroid taped' }, h('img', { class: 'qr', src: game.qr, alt: t('qrAlt') }), h('figcaption', {}, t('orScan')))),
       h('section', { class: 'lobby-side' },
         h('div', { class: 'lobby-bar' },
-          h('span', { class: 'count-badge' }, '👤 ', h('b', { class: 'player-count' }, players.length)),
+          h('span', { class: 'count-badge', 'aria-label': t('playersCount', { n: players.length }) }, h('b', { class: 'player-count' }, players.length), t('playersWord')),
           h('span', { class: 'mode-pill' }, t('modeName.' + game.opts.mode)),
           langPill(),
           h('span', { class: 'spacer' }),
           h('button', { class: 'btn btn-ghost small', onclick: () => emit('host:lock', { locked: !locked }) }, locked ? '🔒 ' + t('unlock') : '🔓 ' + t('lock')),
           h('button', { class: 'btn btn-accent', disabled: !players.length, onclick: () => emit('host:start').then(() => sound.go()) }, t('start'))),
         teams,
-        list)), [h('button', { class: 'btn btn-ghost small', onclick: closeGame }, t('cancel'))]);
+        list,
+        players.length ? h('div', { class: 'lobby-zaru', 'aria-hidden': 'true', html: window.STICKERS ? STICKERS.zaru(170, 'happy') : '' }) : null)), [h('button', { class: 'btn btn-ghost small', onclick: closeGame }, t('cancel'))]);
   }
 
   function langPill() {

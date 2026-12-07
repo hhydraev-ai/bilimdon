@@ -81,13 +81,55 @@
       o.stop(t0 + dur + 0.02);
     } catch (e) { /* ovoz bo'lmasa ham ishlaydi */ }
   }
+  // Yog'och bolg'acha zarbasi (ksilofon/marimba) — modal sintez
+  function mallet(freq, delay = 0, vol = 0.16, dur = 0.7) {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime + delay;
+      [[1, 1, dur], [3.93, 0.28, dur * 0.35], [9.2, 0.08, dur * 0.15]].forEach(([r, a, d]) => {
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq * r, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol * a, t0 + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+        o.connect(g).connect(actx.destination);
+        o.start(t0);
+        o.stop(t0 + d + 0.05);
+      });
+    } catch (e) { /* ovoz bo'lmasa ham ishlaydi */ }
+  }
+  // Qog'oz stiker yopishishi: qisqa "shap" + yumshoq zarb
+  function slap(vol = 0.22) {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime;
+      const len = Math.floor(actx.sampleRate * 0.09);
+      const buf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const src = actx.createBufferSource();
+      src.buffer = buf;
+      const f = actx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 1800;
+      const g = actx.createGain();
+      g.gain.value = vol;
+      src.connect(f).connect(g).connect(actx.destination);
+      src.start(t0);
+      tone(140, 0.08, 'sine', vol * 0.6);
+    } catch (e) { /* */ }
+  }
   const sound = {
-    tick: () => tone(880, 0.05, 'square', 0.05),
-    go: () => { tone(523, 0.12, 'triangle'); tone(784, 0.18, 'triangle', 0.15, 0.12); },
-    good: () => { tone(660, 0.1, 'triangle'); tone(990, 0.2, 'triangle', 0.15, 0.1); },
-    bad: () => { tone(300, 0.15, 'sawtooth', 0.08); tone(220, 0.25, 'sawtooth', 0.08, 0.13); },
-    join: () => tone(1046, 0.08, 'sine', 0.08),
-    end: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 'triangle', 0.14, i * 0.14)),
+    tick: () => mallet(1568, 0, 0.05, 0.12),
+    go: () => { mallet(523); mallet(659, 0.1); mallet(784, 0.2); mallet(1046, 0.3, 0.18, 0.9); },
+    good: () => { mallet(784, 0, 0.18); mallet(1175, 0.1, 0.18, 0.9); },
+    bad: () => { mallet(330, 0, 0.16, 0.5); mallet(247, 0.14, 0.16, 0.8); },
+    join: () => { slap(); mallet(1318, 0.05, 0.06, 0.25); },
+    end: () => [523, 659, 784, 1046, 1318].forEach((f, i) => mallet(f, i * 0.11, 0.16, 1.1)),
     get muted() { return muted; },
     set muted(v) { muted = !!v; localStorage.setItem('bd.muted', muted ? '1' : '0'); },
     unlock() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { /* */ } },

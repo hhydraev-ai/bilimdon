@@ -1,12 +1,11 @@
-/* Fon musiqasi: Tanner Helland'ning asl kompozitsiyalari (CC BY 4.0,
-   https://github.com/tannerhelland/free-music — /audio/LICENSE-tanner-helland-CC-BY-4.0.md).
+/* Fon musiqasi: Quizaru'ning o'z kuylari (tools/compose_music.py bilan sintez qilinadi).
    Holatlar: lobby (oddiy tezlik), question (biroz tezroq), stop. Podiumda tantanali kuy. */
 (function () {
   'use strict';
   const TRACKS = {
-    calm: { src: '/audio/calm.mp3', title: 'Daybreak' },
-    energy: { src: '/audio/energy.mp3', title: 'Syntheticity' },
-    oriental: { src: '/audio/oriental.mp3', title: 'King of the Desert' },
+    calm: { src: '/audio/calm.mp3', title: 'Tanaffus' },
+    energy: { src: '/audio/energy.mp3', title: "Qo'ng'iroq" },
+    oriental: { src: '/audio/oriental.mp3', title: 'Sharqona' },
   };
   let volume = Number(localStorage.getItem('bd.vol') ?? 0.6);
   let track = 'calm';

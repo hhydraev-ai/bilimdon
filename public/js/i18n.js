@@ -298,6 +298,7 @@
 
   // ---------- 2-bosqich: rejimlar, kartalar, sandiq, mavzular ----------
   Object.assign(D.uz, {
+    playersWord: "o'quvchi", playersCount: "{n} ta o'quvchi", 
     livesN: '{n} ta jon', pickAvatar: 'Personajingizni tanlang', pickColor: 'Rang', colorN: '{n}-rang',
     cardsIntro: "Bonus kartalaringiz bor! Savol paytida ishlating.", spectator: 'Siz tomoshabinsiz', spectatorText: "Jonlaringiz tugadi, lekin o'yinni kuzatishingiz mumkin.",
     allWrongSaved: "Hamma xato qildi — hech kim jon yo'qotmadi!", lostLife: 'Bitta jon yo\'qotdingiz!', eliminated: "Siz o'yindan chiqdingiz", survived: 'Siz oxirigacha omon qoldingiz!',
@@ -319,7 +320,7 @@
     'cardOn.double': 'faol: to\'g\'ri javob uchun ikki baravar ball', 'cardOn.fifty': 'faol: ikkita xato variant olib tashlandi', 'cardOn.bolt': "faol: javobingiz eng tez deb hisoblanadi", 'cardOn.shield': "faol: xato qilsangiz ham seriya va jon saqlanadi",
     'cardWas.double': 'Ikki baravar karta ishlatildi', 'cardWas.fifty': '50/50 karta ishlatildi', 'cardWas.bolt': 'Chaqmoq karta ishlatildi', 'cardWas.shield': 'Qalqon karta ishlatildi',
     'cardHelp.double': "To'g'ri javob uchun ikki baravar ball", 'cardHelp.fifty': 'Ikkita xato variantni olib tashlaydi', 'cardHelp.bolt': 'Javobingiz eng tez deb hisoblanadi', 'cardHelp.shield': "Xato qilsangiz ham seriya va jon saqlanadi",
-    'theme.default': 'Klassik', 'theme.space': 'Kosmos', 'theme.navruz': "Navro'z", 'theme.newyear': 'Yangi yil', 'theme.winter': 'Qish', 'theme.ornament': 'Sharq naqshi', 'theme.sea': 'Dengiz',
+    'theme.default': 'Daftar', 'theme.space': 'Kosmos', 'theme.navruz': "Navro'z", 'theme.newyear': 'Yangi yil', 'theme.winter': 'Qish', 'theme.ornament': 'Sharq naqshi', 'theme.sea': 'Dengiz',
     'music.calm': 'Sokin', 'music.energy': 'Shiddatli', 'music.oriental': 'Sharqona', 'music.off': "O'chiq",
     'animal.0': 'Tulki', 'animal.1': 'Boyqush', 'animal.2': 'Mushuk', 'animal.3': 'Ayiq', 'animal.4': 'Panda', 'animal.5': 'Quyon', 'animal.6': 'Sher', 'animal.7': 'Qurbaqa', 'animal.8': 'Pingvin', 'animal.9': 'Tuya', 'animal.10': 'Kuchukcha', 'animal.11': 'Tipratikan', 'animal.12': 'Yo\'lbars', 'animal.13': 'Koala', 'animal.14': 'Maymun', 'animal.15': 'Yakshox', credits: 'Grafika va shriftlar litsenziyalari',
     'nextLabel.scoreboard': 'Reyting', 'nextLabel.race': 'Karvonlar', 'nextLabel.survival': 'Jonlar', 'nextLabel.boss': 'Ajdarho', 'nextLabel.map': 'Xarita',
@@ -341,6 +342,7 @@
   });
 
   Object.assign(D.ru, {
+    playersWord: 'игроков', playersCount: '{n} игроков', 
     livesN: 'жизней: {n}', pickAvatar: 'Выберите персонажа', pickColor: 'Цвет', colorN: 'Цвет {n}',
     cardsIntro: 'У вас есть бонусные карты! Используйте их во время вопроса.', spectator: 'Вы зритель', spectatorText: 'Жизни закончились, но вы можете смотреть игру.',
     allWrongSaved: 'Все ошиблись — никто не потерял жизнь!', lostLife: 'Вы потеряли жизнь!', eliminated: 'Вы выбыли из игры', survived: 'Вы выжили до конца!',
@@ -362,7 +364,7 @@
     'cardOn.double': 'активна: двойные очки за верный ответ', 'cardOn.fifty': 'активна: убраны два неверных варианта', 'cardOn.bolt': 'активна: ваш ответ засчитан как самый быстрый', 'cardOn.shield': 'активна: при ошибке серия и жизнь сохранятся',
     'cardWas.double': 'Использована карта «Двойные»', 'cardWas.fifty': 'Использована карта 50/50', 'cardWas.bolt': 'Использована карта «Молния»', 'cardWas.shield': 'Использована карта «Щит»',
     'cardHelp.double': 'Двойные очки за верный ответ', 'cardHelp.fifty': 'Убирает два неверных варианта', 'cardHelp.bolt': 'Ответ засчитывается как самый быстрый', 'cardHelp.shield': 'При ошибке серия и жизнь сохраняются',
-    'theme.default': 'Классика', 'theme.space': 'Космос', 'theme.navruz': 'Навруз', 'theme.newyear': 'Новый год', 'theme.winter': 'Зима', 'theme.ornament': 'Восточный узор', 'theme.sea': 'Море',
+    'theme.default': 'Тетрадь', 'theme.space': 'Космос', 'theme.navruz': 'Навруз', 'theme.newyear': 'Новый год', 'theme.winter': 'Зима', 'theme.ornament': 'Восточный узор', 'theme.sea': 'Море',
     'music.calm': 'Спокойная', 'music.energy': 'Энергичная', 'music.oriental': 'Восточная', 'music.off': 'Выкл.',
     'animal.0': 'Лиса', 'animal.1': 'Сова', 'animal.2': 'Кот', 'animal.3': 'Медведь', 'animal.4': 'Панда', 'animal.5': 'Заяц', 'animal.6': 'Лев', 'animal.7': 'Лягушка', 'animal.8': 'Пингвин', 'animal.9': 'Верблюд', 'animal.10': 'Щенок', 'animal.11': 'Ёжик', 'animal.12': 'Тигр', 'animal.13': 'Коала', 'animal.14': 'Обезьяна', 'animal.15': 'Единорог', credits: 'Лицензии графики и шрифтов',
     'nextLabel.scoreboard': 'Рейтинг', 'nextLabel.race': 'Караваны', 'nextLabel.survival': 'Жизни', 'nextLabel.boss': 'Дракон', 'nextLabel.map': 'Карта',
@@ -384,6 +386,7 @@
   });
 
   Object.assign(D.en, {
+    playersWord: 'players', playersCount: '{n} players', 
     livesN: '{n} lives', pickAvatar: 'Pick your character', pickColor: 'Color', colorN: 'Color {n}',
     cardsIntro: 'You have bonus cards! Use them during a question.', spectator: "You're watching", spectatorText: 'You are out of lives, but you can keep watching.',
     allWrongSaved: 'Everyone got it wrong — nobody lost a life!', lostLife: 'You lost a life!', eliminated: "You're out", survived: 'You survived to the end!',
@@ -405,7 +408,7 @@
     'cardOn.double': 'active: double points for a correct answer', 'cardOn.fifty': 'active: two wrong options removed', 'cardOn.bolt': 'active: your answer counts as the fastest', 'cardOn.shield': 'active: a mistake keeps your streak and life',
     'cardWas.double': 'Double card used', 'cardWas.fifty': '50/50 card used', 'cardWas.bolt': 'Lightning card used', 'cardWas.shield': 'Shield card used',
     'cardHelp.double': 'Double points for a correct answer', 'cardHelp.fifty': 'Removes two wrong options', 'cardHelp.bolt': 'Your answer counts as the fastest', 'cardHelp.shield': 'A mistake keeps your streak and life',
-    'theme.default': 'Classic', 'theme.space': 'Space', 'theme.navruz': 'Navruz', 'theme.newyear': 'New Year', 'theme.winter': 'Winter', 'theme.ornament': 'Eastern pattern', 'theme.sea': 'Sea',
+    'theme.default': 'Notebook', 'theme.space': 'Space', 'theme.navruz': 'Navruz', 'theme.newyear': 'New Year', 'theme.winter': 'Winter', 'theme.ornament': 'Eastern pattern', 'theme.sea': 'Sea',
     'music.calm': 'Calm', 'music.energy': 'Energetic', 'music.oriental': 'Oriental', 'music.off': 'Off',
     'animal.0': 'Fox', 'animal.1': 'Owl', 'animal.2': 'Cat', 'animal.3': 'Bear', 'animal.4': 'Panda', 'animal.5': 'Rabbit', 'animal.6': 'Lion', 'animal.7': 'Frog', 'animal.8': 'Penguin', 'animal.9': 'Camel', 'animal.10': 'Puppy', 'animal.11': 'Hedgehog', 'animal.12': 'Tiger', 'animal.13': 'Koala', 'animal.14': 'Monkey', 'animal.15': 'Unicorn', credits: 'Graphics and font licenses',
     'nextLabel.scoreboard': 'Scoreboard', 'nextLabel.race': 'Caravans', 'nextLabel.survival': 'Lives', 'nextLabel.boss': 'Dragon', 'nextLabel.map': 'Map',

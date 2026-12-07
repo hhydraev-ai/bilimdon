@@ -10,6 +10,9 @@
 
   // Bitta 3D tasvir
   function icon(slug, size = 32, cls = '') {
+    // Avval o'zimizning stikerlar (stickers.js); yo'q bo'lsa — eski tasvir
+    const own = typeof window !== 'undefined' && window.STICKERS && window.STICKERS.svg(slug, size, 'i3d ' + cls);
+    if (own) return own;
     return `<img class="i3d ${cls}" src="${BASE}${slug}.webp" width="${size}" height="${size}" alt="" draggable="false" loading="lazy">`;
   }
 
@@ -29,10 +32,10 @@
     return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
   }
 
-  const dragon = () => `<div class="dragon-art"><img src="${BASE}dragon.webp" alt="" draggable="false"><span class="dragon-shadow"></span></div>`;
-  const camel = () => `<img class="camel-img" src="${BASE}two-hump-camel.webp" alt="" draggable="false">`;
+  const dragon = () => `<div class="dragon-art">${icon('dragon', 160)}<span class="dragon-shadow"></span></div>`;
+  const camel = () => icon('two-hump-camel', 48, 'camel-img');
   const dome = () => icon('mosque', 30);
-  const chest = (open = false) => `<div class="gift-art${open ? ' open' : ''}"><img src="${BASE}wrapped-gift.webp" alt="" draggable="false">${open ? `<img class="gift-burst" src="${BASE}sparkles.webp" alt="">` : ''}</div>`;
+  const chest = (open = false) => `<div class="gift-art${open ? ' open' : ''}">${icon('wrapped-gift', 120)}${open ? icon('sparkles', 90, 'gift-burst') : ''}</div>`;
 
   const CARD_IMG = { double: 'gem-stone', fifty: 'scissors', bolt: 'high-voltage', shield: 'shield' };
   const cardIcon = (card, size = 34) => icon(CARD_IMG[card] || 'sparkles', size, 'card-i');

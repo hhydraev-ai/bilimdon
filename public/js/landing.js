@@ -11,7 +11,7 @@
   const oldPin = (params.get('pin') || '').replace(/\D/g, '');
   if (oldPin.length === 6) { location.replace('/join?pin=' + oldPin); return; }
 
-  FX.applyTheme('newyear');
+  FX.applyTheme('default');
   let user = null;
   fetch('/api/auth/me').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.user) { user = j.user; draw(); } }).catch(() => {});
   I18N.onChange(draw);

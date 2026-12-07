@@ -128,9 +128,11 @@ public/            Sahifalar: / (o'yinchi), /library, /edit, /host
 ## Ochiq manbalar
 
 - **3D tasvirlar:** [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) — MIT litsenziyasi (`public/img/3d/LICENSE-fluentui-emoji.txt`).
+- **Stikerlar va maskot (Zaru):** Quizaru’ning o‘z SVG chizmalari (`public/js/stickers.js`).
+- **Qo‘lyozma shrift:** [Caveat](https://github.com/googlefonts/caveat) — SIL OFL 1.1 (`public/fonts/LICENSE-caveat-OFL.txt`).
 - **Shrift:** [Nunito](https://github.com/googlefonts/nunito) — SIL Open Font License 1.1 (`public/fonts/LICENSE-nunito-OFL.txt`).
 - **Xarita:** [Natural Earth](https://www.naturalearthdata.com/) chegaralari (jamoat mulki), [world-atlas](https://github.com/topojson/world-atlas) orqali; qayta yaratish: `tools/build-map.js`.
-- **Musiqa:** [Tanner Helland](https://github.com/tannerhelland/free-music) — “Daybreak”, “Syntheticity”, “King of the Desert”, “Tiberian National Anthem”, CC BY 4.0 (`public/audio/`). Baraban effekti brauzerda yaratiladi.
+- **Musiqa:** “Tanaffus”, “Qo‘ng‘iroq”, “Sharqona”, “Besh!” — Quizaru’ning o‘z kuylari, `tools/compose_music.py` bilan sintez qilinadi (`public/audio/`). Baraban effekti brauzerda yaratiladi.
 
 Barcha litsenziyalar saytdagi `/credits.html` sahifasida ham ko'rsatilgan.
 
