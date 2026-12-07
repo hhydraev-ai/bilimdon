@@ -612,6 +612,26 @@
   document.documentElement.lang = lang;
   const listeners = [];
 
+  // Sahifa sarlavhasi va tavsifi tanlangan tilga mos bo'lsin (<body data-page="...">)
+  const DOC = {
+    home: {
+      uz: ["QuizWiz — jonli viktorina o'yini", "QuizWiz — sinf va tadbirlar uchun jonli viktorina o'yini. O'quvchilar telefondan PIN bilan qo'shiladi, barcha rejimlar tekin."],
+      ru: ['QuizWiz — живая викторина', 'QuizWiz — живая викторина для уроков и мероприятий. Ученики подключаются с телефона по PIN-коду, все режимы бесплатны.'],
+      en: ['QuizWiz — live quiz game', 'QuizWiz — a live quiz game for classes and events. Players join from their phones with a PIN, and every mode is free.'],
+    },
+    join: { uz: ["QuizWiz — o'yinga qo'shilish"], ru: ['QuizWiz — войти в игру'], en: ['QuizWiz — join a game'] },
+    login: { uz: ["QuizWiz — o'qituvchi kirishi"], ru: ['QuizWiz — вход для учителя'], en: ['QuizWiz — teacher sign-in'] },
+  };
+  function applyDoc() {
+    const page = document.body && document.body.dataset.page;
+    const d = page && DOC[page] && DOC[page][lang];
+    if (!d) return;
+    document.title = d[0];
+    const m = document.querySelector('meta[name="description"]');
+    if (m && d[1]) m.setAttribute('content', d[1]);
+  }
+  if (document.body) applyDoc(); else document.addEventListener('DOMContentLoaded', applyDoc);
+
   function t(key, vars) {
     let s = D[lang][key] ?? D.uz[key] ?? key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
@@ -623,6 +643,7 @@
     lang = l;
     localStorage.setItem('bd.lang', l);
     document.documentElement.lang = l;
+    applyDoc();
     listeners.forEach((fn) => fn(l));
   }
 
