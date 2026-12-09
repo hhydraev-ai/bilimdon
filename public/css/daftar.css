@@ -354,3 +354,11 @@ body.daftar .grade-badge { font-family: var(--hand); font-size: 2.2rem; transfor
 body.daftar .grade-dist .gd b { font-family: var(--hand); font-size: 3rem; }
 body.daftar .en-btn.ans { background: var(--pen-blue); border-color: var(--pen-blue); }
 body.daftar .en-btn.cur { outline-color: var(--red-pen); }
+body.daftar .exam-sticky { background: var(--paper); }
+body.daftar .exam-timeline i { background: var(--pen-blue); }
+body.daftar .exam-sticky.hurry .exam-timeline i { background: var(--red-pen); }
+body.daftar .ring-label, body.daftar .ring-sub { font-family: var(--hand); font-size: 1.6rem; opacity: .8; }
+body.daftar .exam-ring { color: var(--pen-blue); }
+body.daftar .exam-ring.warn { color: #e8590c; }
+body.daftar .exam-ring.hurry { color: var(--red-pen); }
+body.daftar .exam-sticky .exam-timer:not(.hurry) { background: var(--pen-blue); }

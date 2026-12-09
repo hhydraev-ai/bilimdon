@@ -749,11 +749,8 @@
       return;
     }
 
-    const timerEl = h('span', { class: 'timer-pill exam-timer' });
-    const top = h('header', { class: 'qtop exam-top' },
-      h('span', { class: 'qnum' }, `${examCur + 1}/${qs.length}`),
-      h('span', { class: 'qtype' }, t('exam.answeredOf', { n: answeredN(), total: qs.length })),
-      timerEl);
+    const timerEl = h('span', { class: 'timer-pill exam-timer', role: 'timer' });
+    const timeFill = h('i');
     const nav = h('nav', { class: 'exam-nav', 'aria-label': t('exam.navLabel') }, qs.map((q, i) => h('button', {
       class: 'en-btn' + (i === examCur ? ' cur' : '') + (answers[q.index] !== undefined ? ' ans' : '') + (locked.has(q.index) ? ' lock' : ''),
       'aria-current': i === examCur ? 'step' : null,
@@ -803,11 +800,24 @@
         if (!confirm(msg)) return;
         socket.emit('player:examSubmit', {}, (r) => { if (!r || r.error) toast(t('err.' + ((r && r.error) || 'network')), 'bad'); });
       } }, t('exam.submit')));
-    frame('question exam-screen q-' + q.type, [nav, body, foot], { top });
+    // Yuqori panel (vaqt, savol raqami, savollar ro'yxati) varaq pastga tushirilganda ham ko'rinib turadi
+    const top = h('div', { class: 'exam-sticky' },
+      h('header', { class: 'qtop exam-top' },
+        h('span', { class: 'qnum' }, `${examCur + 1}/${qs.length}`),
+        h('span', { class: 'qtype' }, t('exam.answeredOf', { n: answeredN(), total: qs.length })),
+        timerEl),
+      h('div', { class: 'exam-timeline' }, timeFill),
+      nav);
+    frame('question exam-screen q-' + q.type, [body, foot], { top });
+    // Joriy savol tugmasi ko'rinadigan joyga suriladi
+    const curBtn = nav.querySelector('.en-btn.cur');
+    if (curBtn) nav.scrollLeft = Math.max(0, curBtn.offsetLeft - nav.clientWidth / 2 + curBtn.offsetWidth / 2);
     guardCtx = locked.has(q.index) ? null : { index: q.index };
     stopTimer = countdown(d.endsAt, total, (sec, frac, changed) => {
       timerEl.textContent = mmss(sec);
+      timeFill.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
       timerEl.classList.toggle('hurry', sec <= 60);
+      top.classList.toggle('hurry', sec <= 60);
       if (changed && sec <= 10 && sec > 0) sound.tick();
     }, () => { guardCtx = null; timerEl.textContent = '0:00'; });
   }

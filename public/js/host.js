@@ -238,9 +238,27 @@
     const done = d.rows.filter((r) => r.done).length;
     const totalAns = d.rows.reduce((a, r) => a + r.answered, 0);
     const totalQ = d.rows.reduce((a, r) => a + r.total, 0) || 1;
-    const timer = h('div', { class: 'exam-clock', role: 'timer', 'aria-live': 'off' }, '');
-    const bar = h('div', { class: 'exam-timebar' }, h('i'));
     const full = (d.endsAt - d.startedAt) / 1000;
+    // Halqa-soat: qolgan vaqt halqasi, o'rtada katta raqamlar, pastida tugash vaqti
+    const R = 150; const C = 2 * Math.PI * R;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 340 340');
+    svg.setAttribute('class', 'ring-svg');
+    svg.setAttribute('aria-hidden', 'true');
+    const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); svg.appendChild(el); return el; };
+    mk('circle', { cx: 170, cy: 170, r: R, class: 'ring-track' });
+    for (let i = 0; i < 60; i++) { // daqiqa chiziqchalari
+      const a = (i / 60) * 2 * Math.PI; const long = i % 5 === 0;
+      const r1 = R - (long ? 22 : 14); const r2 = R - 8;
+      mk('line', { x1: 170 + r1 * Math.sin(a), y1: 170 - r1 * Math.cos(a), x2: 170 + r2 * Math.sin(a), y2: 170 - r2 * Math.cos(a), class: 'ring-tick' + (long ? ' long' : '') });
+    }
+    const arc = mk('circle', { cx: 170, cy: 170, r: R, class: 'ring-arc', 'stroke-dasharray': C, 'stroke-dashoffset': 0, transform: 'rotate(-90 170 170)' });
+    const dot = mk('circle', { cx: 170, cy: 170 - R, r: 11, class: 'ring-dot' });
+    const timer = h('div', { class: 'exam-clock', role: 'timer', 'aria-live': 'off' }, '');
+    const endAt = new Date(Date.now() + clock.left(d.endsAt));
+    const endLbl = h('div', { class: 'ring-sub' }, t('exam.endsAt', { time: endAt.toLocaleTimeString(I18N.lang === 'en' ? 'en-GB' : 'ru-RU', { hour: '2-digit', minute: '2-digit' }) }));
+    const ring = h('div', { class: 'exam-ring' }, svg, h('div', { class: 'ring-center' }, h('div', { class: 'ring-label' }, t('exam.left')), timer, endLbl));
     const tiles = d.rows.map((r) => h('div', { class: 'exam-stu' + (r.done ? ' done' : '') + (r.connected ? '' : ' off') },
       av(r.avatar, 40),
       h('div', { class: 'es-main' },
@@ -253,7 +271,7 @@
         h('div', { class: 'exam-actions' },
           h('button', { class: 'btn btn-light', onclick: () => emit('host:extend', { minutes: 5 }) }, t('exam.plus5')),
           h('button', { class: 'btn btn-accent', onclick: () => { if (confirm(t('exam.endConfirm'))) emit('host:end'); } }, t('exam.finish')))),
-      h('div', { class: 'exam-center' }, timer, bar,
+      h('div', { class: 'exam-center' }, ring,
         h('p', { class: 'exam-stats' },
           h('span', {}, h('b', {}, done), ' / ', d.rows.length, ' ', t('exam.submittedN')),
           h('span', {}, h('b', {}, Math.round((totalAns / totalQ) * 100) + '%'), ' ', t('exam.answeredPct')),
@@ -261,8 +279,13 @@
       d.rows.length ? h('div', { class: 'exam-grid' }, tiles) : h('p', { class: 'muted center' }, t('exam.nobody'))), []);
     let warned = false;
     examStop = countdown(d.endsAt, full, (sec, frac, changed) => {
+      const f = Math.max(0, Math.min(1, frac));
       timer.textContent = mmss(sec);
-      bar.firstChild.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
+      arc.setAttribute('stroke-dashoffset', String(C * (1 - f)));
+      const a = f * 2 * Math.PI;
+      dot.setAttribute('cx', 170 + R * Math.sin(a)); dot.setAttribute('cy', 170 - R * Math.cos(a));
+      ring.classList.toggle('warn', f <= 0.25 && sec > 60);
+      ring.classList.toggle('hurry', sec <= 60);
       timer.classList.toggle('hurry', sec <= 60);
       if (changed && sec === 60 && !warned) { warned = true; toast(t('exam.oneMinute')); }
       if (changed && sec <= 10 && sec > 0) sound.tick();
