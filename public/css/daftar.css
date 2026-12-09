@@ -336,3 +336,10 @@ body.daftar .dash-action { border-radius: 6px; border: 2px solid rgba(34, 50, 94
 body.daftar .dash-action:hover { box-shadow: var(--lift-hi); }
 body.daftar .dash-action.accent { background: var(--pen-blue); color: #fff; border-color: var(--pen-blue); box-shadow: 0 4px 0 #17307f; }
 body.daftar .dash-action.ai { background: var(--red-pen); color: #fff; border-color: var(--red-pen); box-shadow: 0 4px 0 #9b2019; }
+
+/* Hisobot: eski binafsha rang qoldiqlari o'rniga daftar siyohi */
+body.daftar .chip-btn.on { background: var(--pen-blue); color: #fff; }
+body.daftar .rep-q-n { background: var(--pen-blue); }
+body.daftar .rep-pass-sel { border-color: rgba(34, 50, 94, .2); color: var(--pen); }
+body.daftar .matrix th.mx-name { background: #fff; color: var(--pen); }
+body.daftar .st-detail > td { background: #f4f7fd; }

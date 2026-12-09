@@ -96,7 +96,12 @@
       render(() => frame('setup', h('div', { class: 'card' }, h('h2', {}, t('err.notFound')), h('a', { class: 'btn btn-dark', href: '/library' }, t('backLibrary')))));
       return;
     }
-    const opts = { mode: 'classic', teams: 2, showOnDevices: false, shuffle: false, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8 };
+    // Standart sozlamalar: variantlarni aralashtirish, seriya bonusi, kech qo'shilish va matnni telefonda ko'rsatish yoqilgan.
+    // O'qituvchi o'zgartirsa, keyingi o'yinlarda uning tanlovi eslab qolinadi.
+    const KEEP = HOST_KEEP;
+    const opts = { mode: 'classic', teams: 2, showOnDevices: true, shuffle: true, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8 };
+    try { const saved = JSON.parse(localStorage.getItem('qz.hostOpts') || '{}'); KEEP.forEach((k) => { if (k in saved && typeof saved[k] === typeof opts[k]) opts[k] = saved[k]; }); } catch (e) { /* xotira yo'q */ }
+
     FX.applyTheme(opts.theme, { bgImage: quiz.bgImage });
     render(() => {
       const teamsRow = h('label', { class: 'opt-row teams-row' }, t('teamCount'),
@@ -297,10 +302,13 @@
     });
   }
 
+  const HOST_KEEP = ['showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music'];
+  function rememberOpts(opts) { try { localStorage.setItem('qz.hostOpts', JSON.stringify(Object.fromEntries(HOST_KEEP.map((k) => [k, opts[k]])))); } catch (e) { /* xotira yo'q */ } }
   function create(quiz, opts, btn) {
     sound.unlock();
     btn.disabled = true;
     connect();
+    rememberOpts(opts);
     socket.emit('host:create', { quizId: quiz.id, options: opts }, (r) => {
       btn.disabled = false;
       if (r && r.error === 'login') { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
