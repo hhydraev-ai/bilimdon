@@ -45,7 +45,7 @@
         h('span', { class: 'pname' }, me.name),
         me.mode === 'survival' && me.lives !== null ? hearts(me.lives) : null,
         me.team !== null && me.team !== undefined ? teamChip(me.team) : null,
-        h('span', { class: 'pscore' }, fmt(me.score || 0))));
+        me.mode === 'exam' ? null : h('span', { class: 'pscore' }, fmt(me.score || 0))));
     }
   }
   const teamChip = (team) => h('span', { class: 'team-chip', style: { background: COLORS[team % 6] } }, t('team.' + team));
@@ -227,7 +227,8 @@
       case 'chest': return render(() => renderChest(d));
       case 'wait': return render(() => renderWait());
       case 'finished': return render(() => renderFinished(d));
-      case 'podium': return render(() => renderPodium(d));
+      case 'exam': return render(() => renderExam(d));
+      case 'podium': return render(() => (d.exam ? renderExamResult(d) : renderPodium(d)));
       default: return undefined;
     }
   }
@@ -362,19 +363,26 @@
   }
 
   // ---------- javob berish UI (har bir tur uchun) ----------
-  function answerUI(d, q, submit) {
+  // init — imtihonda oldin saqlangan javob (qayta ochilganda ko'rsatiladi)
+  let SUBMIT_LABEL = null;
+  const submitText = () => SUBMIT_LABEL || t('submit');
+  function answerUI(d, q, submit, init) {
+    const has = init !== undefined && init !== null;
     switch (q.type) {
-      case 'quiz': return choiceGrid(q, submit, q.multi);
+      case 'quiz': return choiceGrid(q, submit, q.multi, has ? init : null);
       case 'poll': return choiceGrid(q, (ids) => submit(ids[0]), false);
-      case 'truefalse': return h('div', { class: 'answers two' },
-        tile(1, t('true'), () => submit(true)),
-        tile(2, t('false'), () => submit(false)));
-      case 'type': return textForm(q.maxLen, t('typeHere'), submit);
+      case 'truefalse': {
+        const a = tile(1, t('true'), () => submit(true));
+        const b = tile(2, t('false'), () => submit(false));
+        if (has) (init ? a : b).classList.add('picked');
+        return h('div', { class: 'answers two' }, a, b);
+      }
+      case 'type': return textForm(q.maxLen, t('typeHere'), submit, false, has ? init : '');
       case 'wordcloud': return textForm(q.maxLen, t('oneWord'), submit);
       case 'open': return textForm(q.maxLen, t('writeAnswer'), submit, true);
-      case 'puzzle': return puzzleUI(q, submit);
-      case 'slider': return sliderUI(q, submit);
-      case 'pin': return pinUI(q, submit);
+      case 'puzzle': return puzzleUI(q, submit, has ? init : null);
+      case 'slider': return sliderUI(q, submit, has ? init : null);
+      case 'pin': return pinUI(q, submit, has ? init : null);
       case 'scale': return scaleUI(q, submit);
       case 'slide': return h('div', { class: 'center-msg' },
         h('p', { class: 'muted' }, t('lookAtScreen')),
@@ -387,9 +395,9 @@
     return h('button', { class: 'answer', 'data-id': id, style: { background: COLORS[pos % 6] }, onclick }, shapeFor(pos), text ? h('span', { class: 'atext' }, text) : null);
   }
 
-  function choiceGrid(q, submit, multi) {
-    const chosen = new Set();
-    const send = h('button', { class: 'btn btn-dark btn-block send', disabled: true, onclick: () => submit([...chosen]) }, t('submit'));
+  function choiceGrid(q, submit, multi, init) {
+    const chosen = new Set(Array.isArray(init) ? init : []);
+    const send = h('button', { class: 'btn btn-dark btn-block send', disabled: !chosen.size, onclick: () => submit([...chosen]) }, submitText());
     const grid = h('div', { class: 'answers n' + q.options.length + (q.options.every((o) => !o.text) ? ' shapes-only' : '') },
       q.options.map((o, pos) => {
         const b = tile(pos, o.text, () => {
@@ -399,17 +407,19 @@
           b.setAttribute('aria-pressed', chosen.has(o.id));
           send.disabled = !chosen.size;
         }, o.id);
+        if (chosen.has(o.id)) { b.classList.add('picked'); b.setAttribute('aria-pressed', 'true'); }
         return b;
       }));
     return multi ? h('div', { class: 'choice-wrap' }, h('p', { class: 'hint' }, t('pickMany')), grid, send) : grid;
   }
 
-  function textForm(maxLen, placeholder, submit, area) {
+  function textForm(maxLen, placeholder, submit, area, init = '') {
     const input = area
       ? h('textarea', { class: 'text-answer', maxlength: maxLen, rows: 4, placeholder })
       : h('input', { class: 'text-answer', maxlength: maxLen, placeholder, autocomplete: 'off', autocapitalize: 'off' });
-    const counter = h('span', { class: 'counter' }, `0/${maxLen}`);
-    const btn = h('button', { class: 'btn btn-dark btn-block', type: 'submit', disabled: true }, t('submit'));
+    input.value = init || '';
+    const counter = h('span', { class: 'counter' }, `${input.value.length}/${maxLen}`);
+    const btn = h('button', { class: 'btn btn-dark btn-block', type: 'submit', disabled: !input.value.trim() }, submitText());
     input.addEventListener('input', () => {
       counter.textContent = `${input.value.length}/${maxLen}`;
       btn.disabled = !input.value.trim();
@@ -418,8 +428,9 @@
     return h('form', { class: 'text-form', onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) submit(input.value.trim()); } }, input, counter, btn);
   }
 
-  function puzzleUI(q, submit) {
-    const order = q.items.map((it) => it.id);
+  function puzzleUI(q, submit, init) {
+    const ids = q.items.map((it) => it.id);
+    const order = Array.isArray(init) && init.length === ids.length && init.every((x) => ids.includes(x)) ? init.slice() : ids;
     const byId = new Map(q.items.map((it) => [it.id, it.text]));
     const list = h('ol', { class: 'puzzle' });
     const draw = () => {
@@ -441,26 +452,27 @@
     };
     draw();
     return h('div', { class: 'puzzle-wrap' }, h('p', { class: 'hint' }, t('orderHint')), list,
-      h('button', { class: 'btn btn-dark btn-block', onclick: () => submit(order.slice()) }, t('submit')));
+      h('button', { class: 'btn btn-dark btn-block', onclick: () => submit(order.slice()) }, submitText()));
   }
 
-  function sliderUI(q, submit) {
-    const mid = q.min + Math.round((q.max - q.min) / 2 / q.step) * q.step;
+  function sliderUI(q, submit, init) {
+    const mid = typeof init === 'number' ? init : q.min + Math.round((q.max - q.min) / 2 / q.step) * q.step;
     const val = h('output', { class: 'slider-val' }, fmtNum(mid));
     const range = h('input', { type: 'range', class: 'range', min: q.min, max: q.max, step: q.step, value: mid, 'aria-label': t('type.slider') });
     range.addEventListener('input', () => { val.textContent = fmtNum(Number(range.value)); });
     return h('div', { class: 'slider-wrap' }, val, range,
       h('div', { class: 'range-ends' }, h('span', {}, fmtNum(q.min)), h('span', {}, fmtNum(q.max))),
-      h('button', { class: 'btn btn-dark btn-block', onclick: () => submit(Number(range.value)) }, t('submit')));
+      h('button', { class: 'btn btn-dark btn-block', onclick: () => submit(Number(range.value)) }, submitText()));
   }
   const fmtNum = (n) => (Math.round(n * 1000) / 1000).toLocaleString('ru-RU').replace(/ /g, ' ');
 
-  function pinUI(q, submit) {
-    let point = null;
-    const marker = h('span', { class: 'pin-marker hidden' }, svgIcon('drop', 'pin-icon'));
+  function pinUI(q, submit, init) {
+    let point = init && typeof init.x === 'number' ? init : null;
+    const marker = h('span', { class: 'pin-marker' + (point ? '' : ' hidden') }, svgIcon('drop', 'pin-icon'));
+    if (point) { marker.style.left = point.x * 100 + '%'; marker.style.top = point.y * 100 + '%'; }
     const img = h('img', { src: q.image, alt: '', draggable: false });
     const box = h('div', { class: 'pin-box' }, img, marker);
-    const btn = h('button', { class: 'btn btn-dark btn-block', disabled: true, onclick: () => point && submit(point) }, t('submit'));
+    const btn = h('button', { class: 'btn btn-dark btn-block', disabled: !point, onclick: () => point && submit(point) }, submitText());
     box.addEventListener('click', (e) => {
       const r = img.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
@@ -710,6 +722,119 @@
     }
     stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
   }
+
+  // ---------- imtihon ----------
+  const mmss = (sec) => { sec = Math.max(0, sec); const m = Math.floor(sec / 60); return m + ':' + String(sec % 60).padStart(2, '0'); };
+  let examCur = 0;
+  let examKey = '';
+  function renderExam(d) {
+    const qs = d.questions;
+    const answers = Object.assign({}, d.answers);
+    const locked = new Set(d.locked || []);
+    const key = qs.map((q) => q.index).join(',');
+    if (key !== examKey) { examKey = key; examCur = 0; }
+    examCur = Math.min(examCur, qs.length - 1);
+    const total = (d.endsAt - d.startedAt) / 1000;
+    const answeredN = () => qs.filter((q) => answers[q.index] !== undefined).length;
+
+    if (d.done) {
+      guardCtx = null;
+      const timerEl = h('span', { class: 'exam-wait-clock' });
+      frame('exam-done', h('div', { class: 'center-msg' },
+        big('check-mark-button'),
+        h('h1', {}, t('exam.submittedTitle')),
+        h('p', {}, t('exam.answeredOf', { n: answeredN(), total: qs.length })),
+        h('p', { class: 'muted' }, t('exam.waitResult')), timerEl));
+      stopTimer = countdown(d.endsAt, total, (sec) => { timerEl.textContent = mmss(sec); });
+      return;
+    }
+
+    const timerEl = h('span', { class: 'timer-pill exam-timer' });
+    const top = h('header', { class: 'qtop exam-top' },
+      h('span', { class: 'qnum' }, `${examCur + 1}/${qs.length}`),
+      h('span', { class: 'qtype' }, t('exam.answeredOf', { n: answeredN(), total: qs.length })),
+      timerEl);
+    const nav = h('nav', { class: 'exam-nav', 'aria-label': t('exam.navLabel') }, qs.map((q, i) => h('button', {
+      class: 'en-btn' + (i === examCur ? ' cur' : '') + (answers[q.index] !== undefined ? ' ans' : '') + (locked.has(q.index) ? ' lock' : ''),
+      'aria-current': i === examCur ? 'step' : null,
+      'aria-label': t('exam.goTo', { n: i + 1 }),
+      onclick: () => { examCur = i; render(() => renderExam({ ...d, answers })); },
+    }, i + 1)));
+    const q = qs[examCur];
+    const go = (i) => { examCur = Math.max(0, Math.min(qs.length - 1, i)); render(() => renderExam({ ...d, answers })); };
+    let sending = false;
+    const save = (answer) => {
+      if (sending) return;
+      sending = true;
+      app.classList.add('sending');
+      socket.emit('player:examAnswer', { index: q.index, answer }, (r) => {
+        sending = false;
+        app.classList.remove('sending');
+        if (r && r.ok) {
+          answers[q.index] = answer;
+          FX.vibrate(20);
+          // Bir tanlovli savollarda keyingi savolga o'zi o'tadi
+          const auto = (q.type === 'quiz' && !q.multi) || q.type === 'truefalse';
+          if (auto && examCur < qs.length - 1) setTimeout(() => go(examCur + 1), 250);
+          else render(() => renderExam({ ...d, answers }));
+          return;
+        }
+        toast(t('err.' + ((r && r.error) || 'network')), 'bad');
+        if (r && (r.error === 'closed' || r.error === 'locked')) socket.emit('player:rejoin', { pin: me.pin, token: me.token }, () => {});
+      });
+    };
+    const body = h('div', { class: 'qbody exam-q' });
+    if (q.text) body.append(h('h2', { class: 'qtext' }, q.text));
+    if (q.image && q.type !== 'pin') body.append(h('img', { class: 'qimg', src: q.image, alt: '' }));
+    if (locked.has(q.index)) {
+      body.append(h('div', { class: 'center-msg' }, big('shield', 72), h('p', {}, t('exam.lockedQ'))));
+    } else {
+      SUBMIT_LABEL = t('exam.save');
+      body.append(answerUI({ ...d, self: false }, q, save, answers[q.index]));
+      SUBMIT_LABEL = null;
+      if (answers[q.index] !== undefined) body.append(h('p', { class: 'exam-saved' }, '✓ ', t('exam.saved')));
+    }
+    const left = qs.length - answeredN();
+    const foot = h('div', { class: 'exam-foot' },
+      h('button', { class: 'btn btn-ghost', disabled: examCur === 0, onclick: () => go(examCur - 1) }, '← ', t('exam.prev')),
+      examCur < qs.length - 1 ? h('button', { class: 'btn btn-light', onclick: () => go(examCur + 1) }, t('exam.next'), ' →') : null,
+      h('button', { class: 'btn btn-accent', onclick: () => {
+        const msg = left ? t('exam.submitConfirmLeft', { n: left }) : t('exam.submitConfirm');
+        if (!confirm(msg)) return;
+        socket.emit('player:examSubmit', {}, (r) => { if (!r || r.error) toast(t('err.' + ((r && r.error) || 'network')), 'bad'); });
+      } }, t('exam.submit')));
+    frame('question exam-screen q-' + q.type, [nav, body, foot], { top });
+    guardCtx = locked.has(q.index) ? null : { index: q.index };
+    stopTimer = countdown(d.endsAt, total, (sec, frac, changed) => {
+      timerEl.textContent = mmss(sec);
+      timerEl.classList.toggle('hurry', sec <= 60);
+      if (changed && sec <= 10 && sec > 0) sound.tick();
+    }, () => { guardCtx = null; timerEl.textContent = '0:00'; });
+  }
+
+  function renderExamResult(d) {
+    const e = d.exam;
+    guardCtx = null;
+    examKey = '';
+    const g = e.grades || {};
+    const review = e.review ? h('details', { class: 'exam-review' }, h('summary', {}, t('exam.reviewTitle')),
+      h('ol', {}, e.review.map((r) => h('li', { class: r.ok ? 'ok' : 'no' },
+        h('p', { class: 'rv-q' }, r.ok ? '✓ ' : '✗ ', r.text || ''),
+        !r.ok ? h('p', { class: 'small' }, h('b', {}, t('exam.yourAnswer') + ': '), r.answered ? tfText(r.given) : t('rep.noAnswer')) : null,
+        !r.ok ? h('p', { class: 'small' }, h('b', {}, t('rep.rightAnswer') + ': '), tfText(r.right) || t('rep.pinArea')) : null)))) : null;
+    frame('podium-screen exam-result g-' + e.grade, h('div', { class: 'center-msg' },
+      me.avatar ? av(me.avatar, 90, 'me-avatar') : null,
+      h('p', { class: 'muted' }, t('exam.yourResult')),
+      h('div', { class: 'exam-pct' }, e.pct + '%'),
+      h('div', { class: 'grade-badge g-' + e.grade }, t('grade.' + e.grade)),
+      h('p', {}, t('correctOf', { n: e.correct, total: e.total })),
+      h('p', { class: 'muted small' }, t('exam.scaleLine', { p: g.pass, g: g.good, e: g.excellent })),
+      review,
+      h('button', { class: 'btn btn-light', onclick: () => { forget(); renderJoin(); } }, t('playAgain'))));
+    if (e.grade === 'excellent') FX.confetti(4000, 1);
+    else if (e.grade !== 'fail') sound.end();
+  }
+  const tfText = (v) => (v === 'true' ? t('true') : v === 'false' ? t('false') : v);
 
   function renderFinished(d) {
     frame('finished', h('div', { class: 'center-msg' },

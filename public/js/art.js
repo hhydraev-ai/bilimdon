@@ -40,7 +40,7 @@
   const CARD_IMG = { double: 'gem-stone', fifty: 'scissors', bolt: 'high-voltage', shield: 'shield' };
   const cardIcon = (card, size = 34) => icon(CARD_IMG[card] || 'sparkles', size, 'card-i');
 
-  const MODE_IMG = { classic: 'high-voltage', gold: 'coin', crypto: 'gem-stone', accuracy: 'bullseye', team: 'handshake', self: 'compass', race: 'two-hump-camel', survival: 'red-heart', boss: 'dragon', map: 'world-map' };
+  const MODE_IMG = { classic: 'high-voltage', gold: 'coin', crypto: 'gem-stone', accuracy: 'bullseye', team: 'handshake', self: 'compass', exam: 'pencil', race: 'two-hump-camel', survival: 'red-heart', boss: 'dragon', map: 'world-map' };
   const modeIcon = (m, size = 44) => {
     // Avval o'zimizning stiker (daftar uslubi), keyin eski emblem
     if (typeof window !== 'undefined' && window.STICKERS && MODE_IMG[m] && window.STICKERS.has(MODE_IMG[m])) return icon(MODE_IMG[m], size);

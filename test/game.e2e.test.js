@@ -868,3 +868,67 @@ test('AI: katta test fon vazifasi orqali tuziladi (async + so\'rab turish)', asy
     assert.strictEqual((await fetch(base + '/api/ai/jobs/' + job, { headers: hd })).status, 404);
   } finally { ai._setMock(null); }
 });
+
+test('Imtihon: har kimga alohida to\'plam, javobni o\'zgartirish, vaqt tugaganda baho', async () => {
+  const quizId = await sampleQuizId();
+  const host = client();
+  const created = await call(host, 'host:create', { quizId, options: { mode: 'exam', examMinutes: 1, examCount: 4, examGrades: { pass: 56, good: 70, excellent: 90 } } });
+  assert.ok(created.ok, JSON.stringify(created));
+  assert.strictEqual(created.opts.shuffle, true);
+  const names = ['Aziz', 'Barno', 'Comil'];
+  const ps = names.map(() => client());
+  for (let i = 0; i < ps.length; i++) assert.ok((await call(ps[i], 'player:join', { pin: created.pin, name: names[i] })).ok);
+  assert.ok((await call(host, 'host:start')).ok);
+  const hp = await next(host, 'phase', (d) => d.phase === 'exam');
+  assert.strictEqual(hp.size, 4);
+  assert.ok(hp.endsAt - hp.serverNow > 50e3 && hp.endsAt - hp.serverNow <= 60e3);
+  const exams = [];
+  for (const p of ps) exams.push(await next(p, 'phase', (d) => d.phase === 'exam'));
+  exams.forEach((e) => { assert.strictEqual(e.questions.length, 4); assert.ok(e.questions.every((q) => q.type !== 'poll' && q.type !== 'slide' && q.text)); });
+  // Natija hali ko'rinmaydi: savolda to'g'ri javob yo'q
+  assert.ok(exams[0].questions.every((q) => q.correct === undefined && q.accepted === undefined));
+
+  // Aziz: hammasini to'g'ri; avval xato, keyin to'g'rilaydi
+  const q0 = exams[0].questions[0];
+  if (q0.type === 'truefalse') assert.ok((await call(ps[0], 'player:examAnswer', { index: q0.index, answer: false })).ok);
+  for (const q of exams[0].questions) assert.ok((await call(ps[0], 'player:examAnswer', { index: q.index, answer: rightAnswer(q) })).ok, q.type);
+  // Barno: 2 tasini to'g'ri, qolgani javobsiz
+  for (const q of exams[1].questions.slice(0, 2)) await call(ps[1], 'player:examAnswer', { index: q.index, answer: rightAnswer(q) });
+  // Begona savol indeksi rad etiladi
+  const foreign = [...Array(12).keys()].find((i) => !exams[2].questions.some((q) => q.index === i));
+  assert.strictEqual((await call(ps[2], 'player:examAnswer', { index: foreign, answer: true })).error, 'invalid');
+  // Qayta ulanish: javoblar saqlangan
+  const again = await call(ps[0], 'player:rejoin', { pin: created.pin, token: 'x' });
+  assert.ok(again.error);
+  const prog = await next(host, 'phase', (d) => d.phase === 'exam' && d.rows.some((r) => r.name === 'Aziz' && r.answered === 4));
+  assert.ok(prog.rows.every((r) => r.score === undefined));
+
+  assert.ok((await call(ps[0], 'player:examSubmit')).ok);
+  assert.strictEqual((await call(ps[0], 'player:examAnswer', { index: q0.index, answer: true })).error, 'already');
+  // +5 daqiqa
+  const ext = await call(host, 'host:extend', { minutes: 5 });
+  assert.ok(ext.ok && ext.endsAt - hp.endsAt === 5 * 60e3);
+  // Boshlovchi yakunlaydi
+  assert.ok((await call(host, 'host:end')).ok);
+  const pod = await next(host, 'phase', (d) => d.phase === 'podium');
+  assert.strictEqual(pod.mode, 'exam');
+  assert.deepStrictEqual(pod.exam.grades, { pass: 56, good: 70, excellent: 90 });
+  const byName = Object.fromEntries(pod.all.map((p) => [p.name, p]));
+  assert.strictEqual(byName.Aziz.pct, 100);
+  assert.strictEqual(byName.Aziz.grade, 'excellent');
+  assert.strictEqual(byName.Barno.pct, 50);
+  assert.strictEqual(byName.Barno.grade, 'fail');
+  assert.strictEqual(byName.Comil.grade, 'fail');
+  assert.strictEqual(byName.Aziz.rank, 1);
+  assert.strictEqual(byName.Aziz.set.length, 4);
+  const mine = await next(ps[0], 'phase', (d) => d.phase === 'podium');
+  assert.deepStrictEqual([mine.exam.pct, mine.exam.grade, mine.exam.correct, mine.exam.total], [100, 'excellent', 4, 4]);
+  const barno = await next(ps[1], 'phase', (d) => d.phase === 'podium');
+  assert.deepStrictEqual([barno.exam.pct, barno.exam.grade], [50, 'fail']);
+});
+
+test('Imtihon baholari: chegaralar', () => {
+  const { examGrade } = require('../lib/modes');
+  const g = { pass: 56, good: 70, excellent: 90 };
+  assert.deepStrictEqual([55.9, 56, 69.9, 70, 89.9, 90, 100].map((x) => examGrade(x, g)), ['fail', 'satisfactory', 'satisfactory', 'good', 'good', 'excellent', 'excellent']);
+});

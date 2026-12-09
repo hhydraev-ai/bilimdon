@@ -4,8 +4,8 @@
   const { h, $, clear, COLORS, shapeFor, typeIcon, sound, clock, countdown, toast, fmt, logo, download, api } = UI;
   const av = (a, size, cls) => h('span', { class: 'av-wrap', html: ART.avatar(a, size, cls) });
   const ic = (slug, size = 36) => h('span', { class: 'ic', html: ART.icon(slug, size) });
-  const MODES = ['classic', 'gold', 'crypto', 'accuracy', 'team', 'self', 'race', 'survival', 'boss', 'map'];
-  const NEW_MODES = ['gold', 'crypto', 'race', 'survival', 'boss', 'map'];
+  const MODES = ['classic', 'exam', 'gold', 'crypto', 'accuracy', 'team', 'self', 'race', 'survival', 'boss', 'map'];
+  const NEW_MODES = ['exam', 'gold', 'crypto', 'race', 'survival', 'boss', 'map'];
   // Rejim kartalari uchun teglar: o'yinchilar, taxminiy vaqt, mahorat turi
   const MODE_META = {
     classic: { players: '1–50', skill: 'speedAcc' },
@@ -14,6 +14,7 @@
     accuracy: { players: '1–50', skill: 'accuracy' },
     team: { players: '4–50', skill: 'teamwork' },
     self: { players: '1–100', skill: 'solo' },
+    exam: { players: '1–200', skill: 'exam' },
     race: { players: '2–40', skill: 'speedAcc' },
     survival: { players: '2–40', skill: 'accuracy' },
     boss: { players: '3–50', skill: 'teamwork' },
@@ -44,7 +45,7 @@
   let autoTick = null;
   function autoCtl() {
     if (autoTick) { clearInterval(autoTick); autoTick = null; }
-    if (!game || !game.opts || game.opts.mode === 'self' || !phase || phase.phase === 'podium' || phase.self) return null;
+    if (!game || !game.opts || game.opts.mode === 'self' || game.opts.mode === 'exam' || !phase || phase.phase === 'podium' || phase.self) return null;
     const on = !!game.opts.autoplay;
     const left = h('span', { class: 'auto-left' });
     const tick = () => {
@@ -99,7 +100,8 @@
     // Standart sozlamalar: variantlarni aralashtirish, seriya bonusi, kech qo'shilish va matnni telefonda ko'rsatish yoqilgan.
     // O'qituvchi o'zgartirsa, keyingi o'yinlarda uning tanlovi eslab qolinadi.
     const KEEP = HOST_KEEP;
-    const opts = { mode: 'classic', teams: 2, showOnDevices: true, shuffle: true, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8 };
+    const opts = { mode: 'classic', teams: 2, showOnDevices: true, shuffle: true, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8,
+      examMinutes: 10, examCount: 0, examGrades: { pass: 56, good: 70, excellent: 90 }, examReview: false };
     try { const saved = JSON.parse(localStorage.getItem('qz.hostOpts') || '{}'); KEEP.forEach((k) => { if (k in saved && typeof saved[k] === typeof opts[k]) opts[k] = saved[k]; }); } catch (e) { /* xotira yo'q */ }
 
     FX.applyTheme(opts.theme, { bgImage: quiz.bgImage });
@@ -108,9 +110,13 @@
         h('select', { onchange: (e) => { opts.teams = Number(e.target.value); } },
           [2, 3, 4, 5, 6].map((n) => h('option', { value: n, selected: n === opts.teams }, n))));
       const liveOnly = h('div', {});
+      const examBox = examSettings(quiz, opts);
+      const gameOnly = [];
       const refresh = () => {
         teamsRow.classList.toggle('hidden', !['team', 'map'].includes(opts.mode));
-        liveOnly.classList.toggle('hidden', opts.mode === 'self');
+        liveOnly.classList.toggle('hidden', opts.mode === 'self' || opts.mode === 'exam');
+        examBox.classList.toggle('hidden', opts.mode !== 'exam');
+        gameOnly.forEach((el) => el.classList.toggle('hidden', opts.mode === 'exam'));
       };
       const cards = h('div', { class: 'mode-grid' }, MODES.map((m) => h('button', {
         class: 'mode-card' + (opts.mode === m ? ' on' : '') + (NEW_MODES.includes(m) ? ' new' : ''), 'data-new': t('newBadge'), 'aria-pressed': opts.mode === m,
@@ -166,11 +172,12 @@
         problemsBox,
         h('h3', {}, t('chooseMode')),
         cards,
+        examBox,
         h('div', { class: 'card opts' },
           h('h3', {}, t('options')),
           teamsRow,
-          toggle('shuffle', t('opt.shuffle')),
-          toggle('streak', t('opt.streak')),
+          (() => { const el = toggle('shuffle', t('opt.shuffle')); gameOnly.push(el); return el; })(),
+          (() => { const el = toggle('streak', t('opt.streak')); gameOnly.push(el); return el; })(),
           toggle('lateJoin', t('opt.lateJoin')),
           liveOnly),
         guardBox(opts),
@@ -181,6 +188,111 @@
         h('div', { class: 'setup-actions' }, h('a', { class: 'btn btn-ghost', href: '/library' }, t('backLibrary')), startBtn)));
       refresh();
     });
+  }
+
+  // ---------- imtihon sozlamalari ----------
+  const SCORED_TYPES = ['quiz', 'truefalse', 'type', 'puzzle', 'slider', 'pin'];
+  function examSettings(quiz, opts) {
+    const avail = quiz.questions.filter((q) => SCORED_TYPES.includes(q.type)).length;
+    const g = opts.examGrades;
+    const scale = h('div', { class: 'grade-scale' });
+    const err = h('p', { class: 'warn hidden' }, t('exam.gradesBad'));
+    const drawScale = () => {
+      const ok = g.pass < g.good && g.good < g.excellent && g.excellent <= 100 && g.pass > 0;
+      err.classList.toggle('hidden', ok);
+      const seg = (cls, from, to, label) => h('div', { class: 'gs ' + cls, style: { flex: Math.max(4, to - from) } }, h('b', {}, label), h('small', {}, `${from}–${to}%`));
+      scale.replaceChildren(
+        seg('g-fail', 0, Math.max(0, g.pass - 0.1).toFixed(1).replace('.0', ''), t('grade.fail')),
+        seg('g-sat', g.pass, (g.good - 0.1).toFixed(1).replace(/\.0$/, ''), t('grade.satisfactory')),
+        seg('g-good', g.good, (g.excellent - 0.1).toFixed(1).replace(/\.0$/, ''), t('grade.good')),
+        seg('g-exc', g.excellent, 100, t('grade.excellent')));
+    };
+    const numIn = (key, label) => h('label', { class: 'num-field' }, h('span', {}, label),
+      h('span', { class: 'num-wrap' }, h('input', { type: 'number', min: 1, max: 100, step: 1, value: g[key], onchange: (e) => { g[key] = Math.min(100, Math.max(1, Number(e.target.value) || 0)); e.target.value = g[key]; drawScale(); } }), '%'));
+    const mins = [5, 10, 15, 20, 25, 30, 40, 45, 60, 80, 90, 120];
+    if (!mins.includes(opts.examMinutes)) mins.push(opts.examMinutes), mins.sort((a, b) => a - b);
+    const counts = [0, 5, 10, 15, 20, 25, 30, 40, 50].filter((n) => n < avail);
+    if (opts.examCount && !counts.includes(opts.examCount)) opts.examCount = 0;
+    drawScale();
+    return h('div', { class: 'card opts exam-opts' },
+      h('h3', { class: 'ih' }, ic('hourglass-done', 30), t('exam.settings')),
+      h('p', { class: 'muted small' }, t('exam.lead')),
+      h('div', { class: 'exam-row' },
+        h('label', { class: 'num-field' }, h('span', {}, t('exam.duration')),
+          h('select', { onchange: (e) => { opts.examMinutes = Number(e.target.value); } }, mins.map((m) => h('option', { value: m, selected: m === opts.examMinutes }, t('exam.minN', { n: m }))))),
+        h('label', { class: 'num-field' }, h('span', {}, t('exam.count')),
+          h('select', { onchange: (e) => { opts.examCount = Number(e.target.value); } }, counts.map((n) => h('option', { value: n, selected: n === opts.examCount }, n ? t('exam.countRandom', { n, total: avail }) : t('exam.countAll', { n: avail })))))),
+      avail < quiz.questions.length ? h('p', { class: 'muted small' }, t('exam.skipNote', { n: quiz.questions.length - avail })) : null,
+      h('h4', {}, t('exam.gradesTitle')),
+      h('div', { class: 'exam-row' }, numIn('pass', t('exam.fromSat')), numIn('good', t('exam.fromGood')), numIn('excellent', t('exam.fromExc'))),
+      scale, err,
+      h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.examReview, onchange: (e) => { opts.examReview = e.target.checked; } }), t('exam.review')));
+  }
+
+  const mmss = (sec) => { sec = Math.max(0, sec); const m = Math.floor(sec / 60); const s2 = sec % 60; return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : String(m)) + ':' + String(s2).padStart(2, '0'); };
+
+  // ---------- imtihon jarayoni (katta ekran) ----------
+  let examStop = null;
+  function renderExam(d) {
+    if (examStop) { examStop(); examStop = null; }
+    const done = d.rows.filter((r) => r.done).length;
+    const totalAns = d.rows.reduce((a, r) => a + r.answered, 0);
+    const totalQ = d.rows.reduce((a, r) => a + r.total, 0) || 1;
+    const timer = h('div', { class: 'exam-clock', role: 'timer', 'aria-live': 'off' }, '');
+    const bar = h('div', { class: 'exam-timebar' }, h('i'));
+    const full = (d.endsAt - d.startedAt) / 1000;
+    const tiles = d.rows.map((r) => h('div', { class: 'exam-stu' + (r.done ? ' done' : '') + (r.connected ? '' : ' off') },
+      av(r.avatar, 40),
+      h('div', { class: 'es-main' },
+        h('div', { class: 'es-name' }, r.name, r.away ? h('span', { class: 'cheat-badge', title: t('guard.awayCount') }, r.away) : null),
+        h('div', { class: 'mini-track' }, h('i', { style: { width: (r.answered / (r.total || 1)) * 100 + '%' } }))),
+      h('span', { class: 'es-count' }, r.done ? h('span', { class: 'es-done', title: t('exam.submitted') }, '✓') : `${r.answered}/${r.total}`)));
+    frame('exam-host', h('div', { class: 'exam-board' },
+      h('div', { class: 'exam-head' },
+        h('div', {}, h('span', { class: 'mode-pill' }, t('modeName.exam')), h('h1', {}, d.title || game.title || '')),
+        h('div', { class: 'exam-actions' },
+          h('button', { class: 'btn btn-light', onclick: () => emit('host:extend', { minutes: 5 }) }, t('exam.plus5')),
+          h('button', { class: 'btn btn-accent', onclick: () => { if (confirm(t('exam.endConfirm'))) emit('host:end'); } }, t('exam.finish')))),
+      h('div', { class: 'exam-center' }, timer, bar,
+        h('p', { class: 'exam-stats' },
+          h('span', {}, h('b', {}, done), ' / ', d.rows.length, ' ', t('exam.submittedN')),
+          h('span', {}, h('b', {}, Math.round((totalAns / totalQ) * 100) + '%'), ' ', t('exam.answeredPct')),
+          h('span', {}, t('pin'), ': ', h('b', {}, game.pin)))),
+      d.rows.length ? h('div', { class: 'exam-grid' }, tiles) : h('p', { class: 'muted center' }, t('exam.nobody'))), []);
+    let warned = false;
+    examStop = countdown(d.endsAt, full, (sec, frac, changed) => {
+      timer.textContent = mmss(sec);
+      bar.firstChild.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
+      timer.classList.toggle('hurry', sec <= 60);
+      if (changed && sec === 60 && !warned) { warned = true; toast(t('exam.oneMinute')); }
+      if (changed && sec <= 10 && sec > 0) sound.tick();
+    }, () => { timer.textContent = '0:00'; });
+  }
+
+  // ---------- imtihon natijalari ----------
+  const GRADES = ['excellent', 'good', 'satisfactory', 'fail'];
+  const below = (n) => String(Math.round((n - 0.1) * 10) / 10);
+  function examResults(d) {
+    const rows = d.all.slice().sort((a, b) => (a.rank || 0) - (b.rank || 0));
+    const counts = Object.fromEntries(GRADES.map((g) => [g, rows.filter((p) => p.grade === g).length]));
+    const avg = rows.length ? Math.round((rows.reduce((a, p) => a + (p.pct || 0), 0) / rows.length) * 10) / 10 : 0;
+    const passed = rows.filter((p) => p.grade !== 'fail').length;
+    const gr = d.exam && d.exam.grades;
+    return h('div', { class: 'exam-results card' },
+      h('div', { class: 'grade-dist' }, GRADES.map((g) => h('div', { class: 'gd g-' + g },
+        h('b', {}, counts[g]), h('span', {}, t('grade.' + g)),
+        gr ? h('small', {}, g === 'fail' ? `< ${gr.pass}%` : g === 'satisfactory' ? `${gr.pass}–${below(gr.good)}%` : g === 'good' ? `${gr.good}–${below(gr.excellent)}%` : `${gr.excellent}–100%`) : null))),
+      h('p', { class: 'exam-summary' }, t('exam.avg', { n: avg }), ' · ', t('exam.passedN', { n: passed, total: rows.length })),
+      h('div', { class: 'table-wrap' }, h('table', { class: 'progress-table exam-table' },
+        h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, t('name')), h('th', {}, t('exam.result')), h('th', {}, t('exam.gradeCol')), h('th', {}, t('correctShort')), h('th', {}, t('exam.timeCol')), h('th', {}, t('guard.awayCol')))),
+        h('tbody', {}, rows.map((p) => h('tr', {},
+          h('td', {}, p.rank),
+          h('td', {}, av(p.avatar, 28), ' ', p.name),
+          h('td', {}, h('b', {}, (p.pct ?? 0) + '%')),
+          h('td', {}, h('span', { class: 'grade-pill g-' + p.grade }, t('grade.' + p.grade))),
+          h('td', {}, `${p.correct} / ${(p.set || []).length}`),
+          h('td', {}, p.examTime != null ? mmss(Math.round(p.examTime / 1000)) : '—'),
+          h('td', {}, p.away ? h('span', { class: 'cheat-badge' }, p.away) : '0')))))));
   }
 
   // Halol o'yin sozlamalari
@@ -214,7 +326,7 @@
     const m = game.opts.music;
     if (!d || m === 'off') return;
     if (['ready', 'question'].includes(d.phase)) Music.play(m, 'question');
-    else if (d.phase === 'podium') Music.stop();
+    else if (d.phase === 'podium' || d.phase === 'exam') Music.stop(); // imtihonda jimlik
     else Music.play(m, 'lobby');
   }
 
@@ -264,6 +376,7 @@
         case 'result': return render(() => renderResult(d));
         case 'scoreboard': return render(() => renderScoreboard(d));
         case 'running': return render(() => renderRunning(d));
+        case 'exam': return render(() => renderExam(d));
         case 'podium': return render(() => renderPodium(d));
         default: return undefined;
       }
@@ -302,7 +415,7 @@
     });
   }
 
-  const HOST_KEEP = ['showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music'];
+  const HOST_KEEP = ['showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music', 'examMinutes', 'examCount', 'examGrades', 'examReview'];
   function rememberOpts(opts) { try { localStorage.setItem('qz.hostOpts', JSON.stringify(Object.fromEntries(HOST_KEEP.map((k) => [k, opts[k]])))); } catch (e) { /* xotira yo'q */ } }
   function create(quiz, opts, btn) {
     sound.unlock();
@@ -712,6 +825,20 @@
   // ---------- podium ----------
   function renderPodium(d) {
     sessionStorage.removeItem(SAVE_KEY);
+    if (examStop) { examStop(); examStop = null; }
+    if (d.mode === 'exam') {
+      frame('podium-host exam-end', h('div', { class: 'podium-wrap' },
+        h('span', { class: 'mode-pill' }, t('modeName.exam')),
+        h('h1', {}, d.title),
+        h('p', { class: 'muted' }, t('exam.over')),
+        examResults(d),
+        h('div', { class: 'podium-actions' },
+          h('a', { class: 'btn btn-accent', href: '/host?quiz=' + encodeURIComponent(quizId) }, t('playAgain')),
+          h('a', { class: 'btn btn-ghost', href: '/library' }, t('backLibrary'))),
+        fullReportCard(d)), []);
+      sound.end();
+      return;
+    }
     const place = (p, n) => p ? h('div', { class: 'place p' + n },
       av(p.avatar, 84),
       h('span', { class: 'pl-name' }, p.name),

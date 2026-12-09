@@ -343,3 +343,14 @@ body.daftar .rep-q-n { background: var(--pen-blue); }
 body.daftar .rep-pass-sel { border-color: rgba(34, 50, 94, .2); color: var(--pen); }
 body.daftar .matrix th.mx-name { background: #fff; color: var(--pen); }
 body.daftar .st-detail > td { background: #f4f7fd; }
+
+/* Imtihon — daftar uslubi */
+body.daftar .exam-clock { font-family: var(--hand); color: var(--pen-blue); }
+body.daftar .exam-clock.hurry { color: var(--red-pen); }
+body.daftar .exam-timebar i { background: var(--pen-blue); }
+body.daftar .exam-stu { border: 2px solid rgba(34, 50, 94, .12); }
+body.daftar .exam-pct { font-family: var(--hand); color: var(--pen-blue); }
+body.daftar .grade-badge { font-family: var(--hand); font-size: 2.2rem; transform: rotate(-3deg); border: 3px solid currentColor; }
+body.daftar .grade-dist .gd b { font-family: var(--hand); font-size: 3rem; }
+body.daftar .en-btn.ans { background: var(--pen-blue); border-color: var(--pen-blue); }
+body.daftar .en-btn.cur { outline-color: var(--red-pen); }

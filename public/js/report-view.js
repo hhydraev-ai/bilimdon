@@ -41,9 +41,12 @@
   const qLabel = (s, i) => (s.text || t('type.' + s.type));
 
   // ---------- har bir o'quvchi bo'yicha ko'rsatkichlar ----------
+  // Imtihonda o'quvchiga faqat o'z to'plamidagi savollar berilgan
+  const assigned = (p, i) => !Array.isArray(p.set) || p.set.includes(i);
   function studentStats(p, sum) {
     let ans = 0; let cor = 0; let wrong = 0; let none = 0; let tms = 0; let tn = 0; let streak = 0; let best = 0; let fastest = null;
     sum.forEach((s, i) => {
+      if (!assigned(p, i)) return;
       const r = (p.answers || [])[i];
       if (answered(r) && typeof r.ms === 'number') { tms += r.ms; tn++; if (fastest === null || r.ms < fastest) fastest = r.ms; }
       if (!s.scored) return;
@@ -51,7 +54,7 @@
       ans++;
       if (r.ok) { cor++; streak++; best = Math.max(best, streak); } else { wrong++; streak = 0; }
     });
-    const totalScored = sum.filter((s) => s.scored).length;
+    const totalScored = sum.filter((s, i) => s.scored && assigned(p, i)).length;
     return { ans, cor, wrong, none, acc: pct(cor, totalScored), accOfAnswered: pct(cor, ans), avg: tn ? tms / tn : null, best, fastest, totalScored };
   }
 
@@ -60,7 +63,7 @@
     const all = d.all || [];
     const scoredQs = sum.map((s, i) => ({ s, i })).filter((x) => x.s.scored);
     const st = new Map(all.map((p) => [p, studentStats(p, sum)]));
-    let pass = 60; // o'tish chegarasi, %
+    let pass = d.exam && d.exam.grades ? d.exam.grades.pass : 60; // o'tish chegarasi, % (imtihonda — "Qoniqarli" chegarasi)
 
     // ---------- umumiy ----------
     const totalCorrect = all.reduce((a, p) => a + st.get(p).cor, 0);
@@ -81,7 +84,7 @@
       passTile.replaceChildren(tile('trophy', t('rep.passed', { p: pass }), n + ' / ' + all.length, n >= all.length / 2 ? 'good' : 'bad'));
     };
     const passSel = h('select', { class: 'rep-pass-sel', 'aria-label': t('rep.passLabel'), onchange: (e) => { pass = Number(e.target.value); drawPass(); fillStudents(); fillMatrix(); } },
-      [50, 60, 70, 80, 90].map((v) => h('option', { value: v, selected: v === pass }, v + '%')));
+      [...new Set([50, 60, 70, 80, 90, pass])].sort((a, b) => a - b).map((v) => h('option', { value: v, selected: v === pass }, v + '%')));
     drawPass();
 
     // ---------- xulosalar ----------
@@ -105,7 +108,7 @@
     let sortKey = 'rank'; let sortDir = 1;
     const studentsBody = h('tbody');
     const detail = (p) => {
-      const rows = sum.map((s, i) => {
+      const rows = sum.map((s, i) => ({ s, i })).filter(({ i }) => assigned(p, i)).map(({ s, i }) => {
         const r = (p.answers || [])[i];
         const state = !s.scored ? 'info' : !answered(r) ? 'none' : r.ok ? 'ok' : 'no';
         return h('tr', { class: 'st-' + state },
@@ -135,6 +138,8 @@
       ['away', t('guard.awayCol'), (p) => p.away || 0],
       ['score', t('points'), (p) => p.score || 0],
     ];
+    const isExam = d.mode === 'exam';
+    if (isExam) cols.splice(cols.findIndex((c) => c[0] === 'acc'), 0, ['grade', t('exam.gradeCol'), (p) => ['fail', 'satisfactory', 'good', 'excellent'].indexOf(p.grade)]);
     function fillStudents() {
       const col = cols.find((c) => c[0] === sortKey) || cols[0];
       const list = all.slice().sort((a, b) => {
@@ -152,6 +157,7 @@
           h('td', {}, p.rank),
           h('td', { class: 'name-cell', onclick: toggle }, p.name),
           d.teams ? h('td', {}, t('team.' + p.team)) : null,
+          isExam ? h('td', {}, h('span', { class: 'grade-pill g-' + (p.grade || 'fail') }, t('grade.' + (p.grade || 'fail')))) : null,
           h('td', {}, s.acc === null ? '—' : h('b', { class: passed ? 'good' : 'bad' }, s.acc + '%')),
           h('td', {}, s.cor + (s.totalScored ? ' / ' + s.totalScored : '')),
           h('td', {}, s.wrong),
@@ -181,7 +187,7 @@
       const rows = list.map((p) => h('tr', {}, h('th', { class: 'mx-name', scope: 'row' }, p.name),
         ...sum.map((s, i) => {
           const r = (p.answers || [])[i];
-          const state = !s.scored ? 'info' : !answered(r) ? 'none' : r.ok ? 'ok' : 'no';
+          const state = !s.scored || !assigned(p, i) ? 'info' : !answered(r) ? 'none' : r.ok ? 'ok' : 'no';
           return h('td', { class: 'mx-' + state, title: `№${i + 1}: ${answerText(s, r) || '—'}` }, state === 'ok' ? '✓' : state === 'no' ? '✗' : state === 'none' ? '—' : '·');
         }),
         h('td', { class: 'mx-pct ' + ((st.get(p).acc ?? -1) >= pass ? 'good' : 'bad') }, st.get(p).acc === null ? '—' : st.get(p).acc + '%')));
@@ -215,8 +221,8 @@
         rows.push(h('p', { class: 'muted small' }, t('rep.avgAns') + ': ' + Math.round(s.avg * 100) / 100));
       }
       const i = n - 1;
-      const missed = s.scored ? all.filter((p) => answered((p.answers || [])[i]) && !p.answers[i].ok).map((p) => p.name) : [];
-      const silent = s.scored ? all.filter((p) => !answered((p.answers || [])[i])).map((p) => p.name) : [];
+      const missed = s.scored ? all.filter((p) => assigned(p, i) && answered((p.answers || [])[i]) && !p.answers[i].ok).map((p) => p.name) : [];
+      const silent = s.scored ? all.filter((p) => assigned(p, i) && !answered((p.answers || [])[i])).map((p) => p.name) : [];
       const pill = s.scored && s.correctPct !== null
         ? h('span', { class: 'rep-pill ' + (s.correctPct >= 50 ? 'good' : 'bad') }, s.correctPct + '% ' + t('correctWord'))
         : h('span', { class: 'rep-pill muted' }, t('nAnswered', { n: s.answered }));
@@ -264,14 +270,15 @@
       ] };
       const list = all.slice().sort((a, b) => (a.rank || 0) - (b.rank || 0));
       const studentsSheet = { name: t('perStudent'), widths: [6, 26, 12, 12, 10, 12, 12, 14, 10, 10, 12], rows: [
-        ['#', t('name'), t('rep.accuracy') + ' %', t('correctShort'), t('rep.incorrect'), t('rep.noAnswerShort'), t('rep.avgTime') + ' (s)', t('rep.streak'), t('guard.awayCol'), t('points'), t('rep.xStatus')],
-        ...list.map((p) => { const s = st.get(p); const ok = (s.acc ?? -1) >= pass; return [p.rank, p.name, s.acc ?? '', s.cor, s.wrong, s.none, s.avg === null ? '' : Number((s.avg / 1000).toFixed(1)), s.best, p.away || 0, p.score || 0, { v: ok ? t('rep.xPass') : t('rep.xFail'), s: ok ? 2 : 3 }]; }),
+        ['#', t('name'), ...(isExam ? [t('exam.gradeCol')] : []), t('rep.accuracy') + ' %', t('correctShort'), t('rep.incorrect'), t('rep.noAnswerShort'), t('rep.avgTime') + ' (s)', t('rep.streak'), t('guard.awayCol'), t('points'), t('rep.xStatus')],
+        ...list.map((p) => { const s = st.get(p); const ok = (s.acc ?? -1) >= pass; return [p.rank, p.name, ...(isExam ? [{ v: t('grade.' + (p.grade || 'fail')), s: p.grade === 'fail' ? 3 : 2 }] : []), s.acc ?? '', s.cor, s.wrong, s.none, s.avg === null ? '' : Number((s.avg / 1000).toFixed(1)), s.best, p.away || 0, p.score || 0, { v: ok ? t('rep.xPass') : t('rep.xFail'), s: ok ? 2 : 3 }]; }),
       ] };
       const answersSheet = { name: t('rep.xAnswers'), widths: [26, ...sum.map(() => 22), 10], rows: [
         [t('name'), ...sum.map((s, i) => `${i + 1}. ${qLabel(s, i)}`.slice(0, 120)), '%'],
         [{ v: t('rep.rightAnswer'), s: 1 }, ...sum.map((s) => ({ v: correctText(s) || '—', s: 1 })), ''],
         ...list.map((p) => [p.name, ...sum.map((s, i) => {
           const r = (p.answers || [])[i];
+          if (!assigned(p, i)) return { v: '·', s: 0 };
           const state = !s.scored ? null : !answered(r) ? 'none' : r.ok ? 'ok' : 'no';
           const mark = state === 'ok' ? '✓ ' : state === 'no' ? '✗ ' : '';
           return { v: mark + (answerText(s, r) || '—'), s: state ? S[state] : 0 };

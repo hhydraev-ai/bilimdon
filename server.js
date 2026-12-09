@@ -351,6 +351,7 @@ io.on('connection', (socket) => {
   hostAction('host:lock', (g, d) => g.setLocked(d.locked));
   hostAction('host:autoplay', (g, d) => g.setAutoplay(d.on, d.delay));
   hostAction('host:end', (g) => g.end());
+  hostAction('host:extend', (g, d) => g.extendExam(d.minutes));
   hostAction('host:close', (g) => {
     g.destroy();
     games.delete(g.pin);
@@ -383,7 +384,7 @@ io.on('connection', (socket) => {
     socket.join(g.room);
     socket.data = { role: 'player', pin: g.pin, playerId: p.id };
     r({ ok: true, ...g.joinInfo(p) });
-    socket.emit('phase', p.last || { phase: g.phase === 'lobby' ? 'lobby' : 'wait', score: p.score });
+    socket.emit('phase', g.resumePayload(p));
   });
 
   socket.on('player:answer', (data, ack) => {
@@ -426,6 +427,20 @@ io.on('connection', (socket) => {
     const g = playerGame();
     if (!g) return r({ error: 'noGame' });
     r(g.reportAway(socket.data.playerId, Number(data?.index), data?.kind));
+  });
+
+  socket.on('player:examAnswer', (data, ack) => {
+    const r = reply(ack);
+    const g = playerGame();
+    if (!g) return r({ error: 'noGame' });
+    r(g.examAnswer(socket.data.playerId, Number(data?.index), data?.answer === undefined ? null : data.answer));
+  });
+
+  socket.on('player:examSubmit', (data, ack) => {
+    const r = reply(ack);
+    const g = playerGame();
+    if (!g) return r({ error: 'noGame' });
+    r(g.examSubmit(socket.data.playerId));
   });
 
   socket.on('player:next', (data, ack) => {
