@@ -233,11 +233,29 @@
 
   // ---------- imtihon jarayoni (katta ekran) ----------
   let examStop = null;
-  function renderExam(d) {
-    if (examStop) { examStop(); examStop = null; }
+  let examUI = null; // { endsAt, lang, root, update }
+  function examTiles(d) {
+    return d.rows.map((r) => h('div', { class: 'exam-stu' + (r.done ? ' done' : '') + (r.connected ? '' : ' off') },
+      av(r.avatar, 40),
+      h('div', { class: 'es-main' },
+        h('div', { class: 'es-name' }, r.name, r.away ? h('span', { class: 'cheat-badge', title: t('guard.awayCount') }, r.away) : null),
+        h('div', { class: 'mini-track' }, h('i', { style: { width: (r.answered / (r.total || 1)) * 100 + '%' } }))),
+      h('span', { class: 'es-count' }, r.done ? h('span', { class: 'es-done', title: t('exam.submitted') }, '✓') : `${r.answered}/${r.total}`)));
+  }
+  function examStats(d) {
     const done = d.rows.filter((r) => r.done).length;
     const totalAns = d.rows.reduce((a, r) => a + r.answered, 0);
     const totalQ = d.rows.reduce((a, r) => a + r.total, 0) || 1;
+    return [
+      h('span', {}, h('b', {}, done), ' / ', d.rows.length, ' ', t('exam.submittedN')),
+      h('span', {}, h('b', {}, Math.round((totalAns / totalQ) * 100) + '%'), ' ', t('exam.answeredPct')),
+      h('span', {}, t('pin'), ': ', h('b', {}, game.pin))];
+  }
+  function renderExam(d) {
+    // O'quvchi javob berganda faqat ro'yxat va raqamlar yangilanadi — taymer halqasi qayta chizilmaydi
+    // (aks holda halqa boshidan qayta animatsiya qilinib "sakrab" qolardi)
+    if (examUI && examUI.endsAt === d.endsAt && examUI.lang === I18N.lang && app.contains(examUI.root)) { examUI.update(d); return; }
+    if (examStop) { examStop(); examStop = null; }
     const full = (d.endsAt - d.startedAt) / 1000;
     // Halqa-soat: qolgan vaqt halqasi, o'rtada katta raqamlar, pastida tugash vaqti
     const R = 150; const C = 2 * Math.PI * R;
@@ -253,30 +271,28 @@
       const r1 = R - (long ? 22 : 14); const r2 = R - 8;
       mk('line', { x1: 170 + r1 * Math.sin(a), y1: 170 - r1 * Math.cos(a), x2: 170 + r2 * Math.sin(a), y2: 170 - r2 * Math.cos(a), class: 'ring-tick' + (long ? ' long' : '') });
     }
-    const arc = mk('circle', { cx: 170, cy: 170, r: R, class: 'ring-arc', 'stroke-dasharray': C, 'stroke-dashoffset': 0, transform: 'rotate(-90 170 170)' });
-    const dot = mk('circle', { cx: 170, cy: 170 - R, r: 11, class: 'ring-dot' });
+    // Boshlang'ich holat darhol to'g'ri joyda chiziladi (animatsiyasiz)
+    const f0 = Math.max(0, Math.min(1, clock.left(d.endsAt) / 1000 / full));
+    const arc = mk('circle', { cx: 170, cy: 170, r: R, class: 'ring-arc', 'stroke-dasharray': C, 'stroke-dashoffset': C * (1 - f0), transform: 'rotate(-90 170 170)' });
+    const dot = mk('circle', { cx: 170 + R * Math.sin(f0 * 2 * Math.PI), cy: 170 - R * Math.cos(f0 * 2 * Math.PI), r: 11, class: 'ring-dot' });
     const timer = h('div', { class: 'exam-clock', role: 'timer', 'aria-live': 'off' }, '');
     const endAt = new Date(Date.now() + clock.left(d.endsAt));
     const endLbl = h('div', { class: 'ring-sub' }, t('exam.endsAt', { time: endAt.toLocaleTimeString(I18N.lang === 'en' ? 'en-GB' : 'ru-RU', { hour: '2-digit', minute: '2-digit' }) }));
     const ring = h('div', { class: 'exam-ring' }, svg, h('div', { class: 'ring-center' }, h('div', { class: 'ring-label' }, t('exam.left')), timer, endLbl));
-    const tiles = d.rows.map((r) => h('div', { class: 'exam-stu' + (r.done ? ' done' : '') + (r.connected ? '' : ' off') },
-      av(r.avatar, 40),
-      h('div', { class: 'es-main' },
-        h('div', { class: 'es-name' }, r.name, r.away ? h('span', { class: 'cheat-badge', title: t('guard.awayCount') }, r.away) : null),
-        h('div', { class: 'mini-track' }, h('i', { style: { width: (r.answered / (r.total || 1)) * 100 + '%' } }))),
-      h('span', { class: 'es-count' }, r.done ? h('span', { class: 'es-done', title: t('exam.submitted') }, '✓') : `${r.answered}/${r.total}`)));
-    frame('exam-host', h('div', { class: 'exam-board' },
+    const stats = h('p', { class: 'exam-stats' }, examStats(d));
+    const people = h('div', {});
+    const fillPeople = (dd) => people.replaceChildren(dd.rows.length ? h('div', { class: 'exam-grid' }, examTiles(dd)) : h('p', { class: 'muted center' }, t('exam.nobody')));
+    fillPeople(d);
+    const root = h('div', { class: 'exam-board' },
       h('div', { class: 'exam-head' },
         h('div', {}, h('span', { class: 'mode-pill' }, t('modeName.exam')), h('h1', {}, d.title || game.title || '')),
         h('div', { class: 'exam-actions' },
           h('button', { class: 'btn btn-light', onclick: () => emit('host:extend', { minutes: 5 }) }, t('exam.plus5')),
           h('button', { class: 'btn btn-accent', onclick: () => { if (confirm(t('exam.endConfirm'))) emit('host:end'); } }, t('exam.finish')))),
-      h('div', { class: 'exam-center' }, ring,
-        h('p', { class: 'exam-stats' },
-          h('span', {}, h('b', {}, done), ' / ', d.rows.length, ' ', t('exam.submittedN')),
-          h('span', {}, h('b', {}, Math.round((totalAns / totalQ) * 100) + '%'), ' ', t('exam.answeredPct')),
-          h('span', {}, t('pin'), ': ', h('b', {}, game.pin)))),
-      d.rows.length ? h('div', { class: 'exam-grid' }, tiles) : h('p', { class: 'muted center' }, t('exam.nobody'))), []);
+      h('div', { class: 'exam-center' }, ring, stats),
+      people);
+    frame('exam-host', root, []);
+    examUI = { endsAt: d.endsAt, lang: I18N.lang, root, update: (dd) => { stats.replaceChildren(...examStats(dd)); fillPeople(dd); } };
     let warned = false;
     examStop = countdown(d.endsAt, full, (sec, frac, changed) => {
       const f = Math.max(0, Math.min(1, frac));
@@ -849,6 +865,7 @@
   function renderPodium(d) {
     sessionStorage.removeItem(SAVE_KEY);
     if (examStop) { examStop(); examStop = null; }
+    examUI = null;
     if (d.mode === 'exam') {
       frame('podium-host exam-end', h('div', { class: 'podium-wrap' },
         h('span', { class: 'mode-pill' }, t('modeName.exam')),

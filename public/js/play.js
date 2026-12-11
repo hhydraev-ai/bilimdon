@@ -750,7 +750,8 @@
     }
 
     const timerEl = h('span', { class: 'timer-pill exam-timer', role: 'timer' });
-    const timeFill = h('i');
+    // Boshlang'ich kenglik darhol to'g'ri qo'yiladi — qayta chizilganda chiziq "sakramaydi"
+    const timeFill = h('i', { style: { width: Math.max(0, Math.min(1, clock.left(d.endsAt) / 1000 / total)) * 100 + '%' } });
     const nav = h('nav', { class: 'exam-nav', 'aria-label': t('exam.navLabel') }, qs.map((q, i) => h('button', {
       class: 'en-btn' + (i === examCur ? ' cur' : '') + (answers[q.index] !== undefined ? ' ans' : '') + (locked.has(q.index) ? ' lock' : ''),
       'aria-current': i === examCur ? 'step' : null,
