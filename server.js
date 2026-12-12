@@ -415,12 +415,18 @@ io.on('connection', (socket) => {
     r(g.chestTarget(socket.data.playerId, data && data.targetId));
   });
 
-  socket.on('player:hackGuess', (data, ack) => {
+  // Kripto Hack: o'yinchi amallari
+  const cryptoAction = (event, fn) => socket.on(event, (data, ack) => {
     const r = reply(ack);
     const g = playerGame();
     if (!g) return r({ error: 'noGame' });
-    r(g.hackGuess(socket.data.playerId, data && data.guess));
+    r(fn(g, data || {}));
   });
+  cryptoAction('crypto:password', (g, d) => g.cryptoPassword(socket.data.playerId, d.i));
+  cryptoAction('crypto:answer', (g, d) => g.cryptoAnswer(socket.data.playerId, d.answer));
+  cryptoAction('crypto:next', (g) => g.cryptoNext(socket.data.playerId));
+  cryptoAction('crypto:pick', (g, d) => g.cryptoPick(socket.data.playerId, d.box));
+  cryptoAction('crypto:guess', (g, d) => g.cryptoGuess(socket.data.playerId, d.i));
 
   socket.on('player:away', (data, ack) => {
     const r = reply(ack);

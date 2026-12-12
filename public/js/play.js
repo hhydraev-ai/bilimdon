@@ -197,6 +197,7 @@
     });
     socket.on('disconnect', () => { app.dataset.offline = t('offlineMsg'); app.classList.add('offline'); });
     socket.on('phase', handle);
+    socket.on('cryptoHacked', (d) => { if (typeof d.score === 'number') { me.score = d.score; save(); const ps = app.querySelector('.cx-credits b'); if (ps) ps.textContent = fmt(d.score); } hackedQueue.push(d); showHacked(); });
     socket.on('kicked', () => { forget(); message('waving-hand', t('kickedTitle'), t('kickedText')); });
     socket.on('ended', () => { forget(); message('waving-hand', t('endedTitle'), t('endedText')); });
   }
@@ -228,6 +229,7 @@
       case 'wait': return render(() => renderWait());
       case 'finished': return render(() => renderFinished(d));
       case 'exam': return render(() => renderExam(d));
+      case 'crypto': return render(() => renderCrypto(d));
       case 'podium': return render(() => (d.exam ? renderExamResult(d) : renderPodium(d)));
       default: return undefined;
     }
@@ -588,11 +590,6 @@
 
   // ---------- sirli sandiq ----------
   function chestText(r) {
-    if (me.mode === 'crypto') {
-      if (r.outcome === 'take') return t('crypto.stole', { n: fmt(r.amount), name: r.other || '' });
-      if (r.outcome === 'mine') return t('crypto.mined');
-      if (r.outcome === 'hackFail') return t('crypto.failed', { name: r.other || '' });
-    }
     switch (r.outcome) {
       case 'coins': return t('chest.coins', { n: fmt(r.amount) });
       case 'mult': return t('chest.mult', { mult: r.mult, n: fmt(r.amount) });
@@ -641,72 +638,13 @@
         list, timer));
       stopTimer = countdown(info.endsAt || d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
     };
-    // Crypto Hack: parol mini-o'yini
-    const pickPassword = (info) => {
-      const grid = h('div', { class: 'hack-pass' },
-        (info.options || []).map((code, i) => h('button', {
-          class: 'pass-btn', onclick: () => {
-            [...grid.querySelectorAll('button')].forEach((x) => { x.disabled = true; });
-            socket.emit('player:hackGuess', { guess: i }, (r) => {
-              if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
-              if (typeof r.score === 'number') { me.score = r.score; save(); }
-              showResult(r);
-            });
-          },
-        }, code)));
-      frame('chest-screen', h('div', { class: 'center-msg' },
-        h('h2', {}, t('crypto.pickPass', { name: info.target || '' })),
-        h('p', { class: 'muted' }, t('crypto.pickPassHint')),
-        grid, timer));
-      stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
-    };
-    // Crypto Hack: nishon tanlash yoki faqat qazish
-    const hackConsole = (info) => {
-      const list = h('div', { class: 'chest-targets' },
-        (info.targets || []).map((tg) => h('button', {
-          class: 'target-btn', onclick: () => {
-            [...document.querySelectorAll('.chest-targets button, .hack-skip')].forEach((x) => { x.disabled = true; });
-            socket.emit('player:chestTarget', { targetId: tg.id }, (r) => {
-              if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
-              if (typeof r.score === 'number') { me.score = r.score; save(); }
-              if (r.needGuess) pickPassword(r); else showResult(r);
-            });
-          },
-        }, h('span', { class: 'target-ava', html: ART.avatar(tg.avatar, 44) }),
-          h('span', { class: 'target-name' }, tg.name),
-          h('span', { class: 'target-score' }, fmt(tg.score)))));
-      const skip = h('button', {
-        class: 'btn btn-ghost hack-skip', onclick: () => {
-          [...document.querySelectorAll('.chest-targets button, .hack-skip')].forEach((x) => { x.disabled = true; });
-          socket.emit('player:chestTarget', { targetId: null }, (r) => {
-            if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
-            if (typeof r.score === 'number') { me.score = r.score; save(); }
-            showResult(r);
-          });
-        },
-      }, t('crypto.skip'));
-      frame('chest-screen', h('div', { class: 'center-msg' },
-        h('h1', {}, h('span', { html: ART.icon('gem-stone', 40) }), ' ', t('crypto.title')),
-        info.targets && info.targets.length ? h('p', {}, t('crypto.pickTarget')) : h('p', { class: 'muted' }, t('crypto.noTargets')),
-        list, skip, timer));
-      stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
-    };
     const handle = (r, animatedBtn) => {
       if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); if (animatedBtn) { animatedBtn.classList.remove('opening'); animatedBtn.disabled = false; } return; }
       if (typeof r.score === 'number') { me.score = r.score; save(); }
-      if (r.hack) { hackConsole(r); return; }
-      if (r.needGuess) { pickPassword(r); return; }
       if (r.needTarget) { pickTarget(r); return; }
       setTimeout(() => showResult(r), 500);
     };
     if (d.opened) return showResult(d.opened);
-    if (d.kind === 'hack') {
-      // Crypto: avtomatik konsolni ochamiz
-      socket.emit('player:chest', {}, (r) => handle(r));
-      frame('chest-screen', h('div', { class: 'center-msg' }, h('h1', {}, h('span', { html: ART.icon('gem-stone', 40) }), ' ', t('crypto.title')), h('p', { class: 'muted' }, '…'), timer));
-      stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
-      return;
-    }
     const openOne = (btn) => {
       btn.classList.add('opening');
       [...document.querySelectorAll('.chest-btn')].forEach((x) => { x.disabled = true; });
@@ -721,6 +659,221 @@
       frame('chest-screen', h('div', { class: 'center-msg' }, h('h1', {}, t('chestTitle')), btn, h('p', {}, t('tapChest')), timer));
     }
     stopTimer = countdown(d.endsAt, 10, (sec) => { timer.textContent = sec + ' s'; });
+  }
+
+
+  // ---------- Kripto Hack (o'z tezligida) ----------
+  // Kiber-daftar: tungi daftar varag'i, terminal yozuvi. Bosqichlar serverdan keladi (d.stage).
+  const OUT_META = {
+    none: { icon: 'cross-mark', key: 'cx.out.none' },
+    c10: { icon: 'money-bag', key: 'cx.out.plus', n: 10 },
+    c20: { icon: 'money-bag', key: 'cx.out.plus', n: 20 },
+    c30: { icon: 'gem-stone', key: 'cx.out.plus', n: 30 },
+    c50: { icon: 'gem-stone', key: 'cx.out.plus', n: 50 },
+    x2: { icon: 'high-voltage', key: 'cx.out.x2' },
+    x3: { icon: 'fireworks', key: 'cx.out.x3' },
+    hack: { icon: 'crossed-swords', key: 'cx.out.hack' },
+  };
+  let cxBooted = false;
+  const mmssC = (sec) => { sec = Math.max(0, sec); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+  function cryptoTop(d) {
+    const timer = h('span', { class: 'cx-timer', role: 'timer' });
+    const top = h('header', { class: 'cx-top' },
+      h('span', { class: 'cx-name' }, me.name),
+      h('span', { class: 'cx-credits', title: t('cx.credits') }, h('b', {}, fmt(me.score || 0)), ' ₵'),
+      d.goal ? h('span', { class: 'cx-goal' }, t('cx.goalShort', { n: fmt(d.goal) })) : timer);
+    const start = () => { if (d.endsAt) stopTimer = countdown(d.endsAt, Math.max(1, (d.endsAt - clock.now()) / 1000), (sec) => { timer.textContent = mmssC(sec); timer.classList.toggle('hurry', sec <= 30); }); };
+    return { el: top, start };
+  }
+  const cxLines = (lines) => h('div', { class: 'cx-term' }, lines.map((l, i) => h('p', { class: 'cx-line', style: { animationDelay: i * 0.25 + 's' } }, '> ', l)));
+  const cxEmit = (ev, data, cb) => socket.emit(ev, data || {}, (r) => {
+    // 'stage' / 'wait' — eskirgan (ikki marta) bosish; jim o'tkazib yuboriladi
+    if (!r || r.error) { if (r && (r.error === 'wait' || r.error === 'stage')) return; toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
+    if (cb) cb(r);
+  });
+  // "Istalgan joyni bosing": butun ekran bo'ylab bir marta ishlaydi
+  const tapToContinue = () => {
+    let used = false;
+    const on = (e) => {
+      const b = e.target.closest('button');
+      if (used || (b && !b.classList.contains('cx-continue') && !b.disabled)) return;
+      if (e.target.closest('.cx-hacked') || document.querySelector('.cx-hacked')) return;
+      used = true; app.removeEventListener('click', on); cxEmit('crypto:next', {}, null);
+      setTimeout(() => { used = false; }, 1500);
+    };
+    app.addEventListener('click', on);
+    const prev = stopTimer; stopTimer = () => { app.removeEventListener('click', on); if (prev) prev(); };
+  };
+
+  function renderCrypto(d) {
+    guardCtx = d.stage === 'question' && d.q ? { index: d.q.index } : null;
+    const stage = h('div', { class: 'cx-stage' });
+    const show = (body) => { stage.replaceChildren(body); };
+    const mount = (cls) => { const tp = cryptoTop(d); frame('cx-screen ' + cls, stage, { top: tp.el, bar: false }); tp.start(); };
+
+    if (d.stage === 'password') {
+      cxBooted = false;
+      const opts = h('div', { class: 'cx-pw-grid' }, d.options.map((pw, i) => h('button', {
+        class: 'cx-pw', onclick: (e) => {
+          [...opts.children].forEach((b) => { b.disabled = true; });
+          e.currentTarget.classList.add('on');
+          stage.append(cxLines([t('cx.authOk'), t('cx.loading'), '. . . . . .']));
+          setTimeout(() => cxEmit('crypto:password', { i }), 1200);
+        },
+      }, pw)));
+      show(h('div', { class: 'cx-boot' }, h('h1', { class: 'cx-title' }, t('cx.welcome')),
+        cxLines([t('cx.newUser'), t('cx.portal'), t('cx.choosePw')]), opts,
+        h('p', { class: 'cx-hint' }, t('cx.pwHint'))));
+      mount('cx-password');
+      return;
+    }
+
+    if (d.stage === 'question') {
+      const q = d.q;
+      const body = h('div', { class: 'qbody cx-q' });
+      if (q.text) body.append(h('h2', { class: 'qtext' }, q.text));
+      if (q.image && q.type !== 'pin') body.append(h('img', { class: 'qimg', src: q.image, alt: '' }));
+      let sent = false;
+      body.append(answerUI({ ...d, self: false }, q, (answer) => {
+        if (sent) return; sent = true;
+        app.classList.add('sending');
+        socket.emit('crypto:answer', { answer }, (r) => { app.classList.remove('sending'); if (!r || r.error) { sent = false; toast(t('err.' + ((r && r.error) || 'network')), 'bad'); } });
+      }));
+      show(body);
+      mount('question cx-question q-' + q.type);
+      return;
+    }
+
+    if (d.stage === 'result') {
+      const ok = d.ok;
+      const cont = h('button', { class: 'btn btn-block cx-continue', disabled: !ok }, ok ? t('cx.tapContinue') : '');
+      const card = h('div', { class: 'cx-result ' + (ok ? 'ok' : 'no') },
+        h('div', { class: 'cx-banner' }, ok ? t('cx.correct') : t('cx.incorrect')),
+        big(ok ? 'check-mark-button' : 'cross-mark', 84),
+        !ok && d.right ? h('p', { class: 'cx-right' }, h('b', {}, t('rep.rightAnswer') + ': '), d.right === 'true' ? t('true') : d.right === 'false' ? t('false') : d.right) : null,
+        cont);
+      show(card);
+      mount('cx-result-screen');
+      if (ok) { sound.good(); FX.confetti(900, 0.35); FX.vibrate(30); tapToContinue(); } else {
+        sound.bad && sound.bad(); FX.vibrate([60, 40, 60]);
+        const tick = () => {
+          const left = Math.ceil((d.lockUntil - clock.now()) / 1000);
+          if (left > 0) { cont.textContent = t('cx.waitN', { n: left }); return; }
+          clearInterval(iv); cont.disabled = false; cont.textContent = t('cx.tapContinue'); tapToContinue();
+        };
+        const iv = setInterval(tick, 200); tick();
+        const prevStop = stopTimer; stopTimer = () => { clearInterval(iv); if (prevStop) prevStop(); };
+      }
+      return;
+    }
+
+    if (d.stage === 'choose' || d.stage === 'reveal') {
+      const rev = d.stage === 'reveal' ? d : null;
+      const boxes = [0, 1, 2].map((i) => {
+        const opened = rev && rev.box === i;
+        const meta = opened ? OUT_META[rev.out] || OUT_META.none : null;
+        return h(rev ? 'div' : 'button', {
+          class: 'cx-box' + (opened ? ' open out-' + rev.out : '') + (rev && !opened ? ' dim' : ''), 'aria-label': t('cx.boxN', { n: i + 1 }),
+          onclick: (e) => { [...e.currentTarget.parentNode.children].forEach((b) => { b.disabled = true; }); e.currentTarget.classList.add('opening'); cxEmit('crypto:pick', { box: i }); },
+        }, opened ? h('span', { class: 'cx-box-in' }, h('span', { html: ART.icon(meta.icon, 56) }), h('b', {}, t(meta.key, { n: meta.n || '' }))) : h('span', { class: 'cx-q-mark' }, '?'));
+      });
+      const wrap = h('div', { class: 'cx-choose' },
+        h('h1', { class: 'cx-title' }, rev ? t('cx.tapNext') : t('cx.chooseOut')),
+        h('div', { class: 'cx-boxes' }, boxes),
+        rev ? h('p', { class: 'cx-reveal-text' }, revealText(rev)) : h('p', { class: 'cx-hint' }, t('cx.chooseHint')));
+      show(wrap);
+      mount('cx-choose-screen');
+      if (rev) {
+        if (rev.out === 'none') sound.bad && sound.bad(); else { sound.good(); if (['x2', 'x3', 'hack', 'c50'].includes(rev.out)) FX.confetti(1200, 0.5); }
+        FX.vibrate(50);
+        setTimeout(() => tapToContinue(), 350);
+      }
+      return;
+    }
+
+    if (d.stage === 'hack') {
+      const done = d.guessed !== null && d.guessed !== undefined;
+      const opts = h('div', { class: 'cx-pw-grid' }, d.options.map((pw, i) => h('button', {
+        class: 'cx-pw' + (done && d.guessed === i ? (d.ok ? ' on ok' : ' on no') : ''), disabled: done,
+        onclick: (e) => {
+          [...opts.children].forEach((b) => { b.disabled = true; });
+          e.currentTarget.classList.add('on');
+          stage.querySelector('.cx-boot').append(cxLines([t('cx.processing')]));
+          setTimeout(() => cxEmit('crypto:guess', { i }), 700);
+        },
+      }, pw)));
+      const box = h('div', { class: 'cx-boot cx-hack' },
+        h('h1', { class: 'cx-title' }, t('cx.hacking'), ' ', h('span', { class: 'cx-target' }, av(d.targetAvatar, 34), d.target)),
+        cxLines([t('cx.guessPw')]), opts,
+        done ? h('div', { class: 'cx-verdict ' + (d.ok ? 'ok' : 'no') },
+          h('b', {}, d.ok ? t('cx.correct') : t('cx.incorrect')), ' ',
+          d.ok ? t('cx.stole', { n: fmt(d.amount), name: d.target }) : t('cx.failed')) : null,
+        done ? h('button', { class: 'btn btn-block cx-continue' }, t('cx.tapContinue')) : null);
+      show(box);
+      mount('cx-hack-screen');
+      if (done) { if (d.ok) { sound.good(); FX.confetti(1400, 0.6); } else sound.bad && sound.bad(); tapToContinue(); }
+      return;
+    }
+  }
+
+  function revealText(r) {
+    switch (r.out) {
+      case 'none': return t('cx.rev.none');
+      case 'x2': case 'x3': return t('cx.rev.mult', { m: r.out === 'x2' ? 2 : 3, n: fmt(r.gain) });
+      case 'hack': return t('cx.rev.hack', { name: r.target || '' });
+      default: return t('cx.rev.plus', { n: fmt(r.gain) });
+    }
+  }
+
+  // Qurbon: qayerda bo'lmasin kichik vazifani bajarmaguncha o'yin to'sib turiladi
+  const hackedQueue = [];
+  let hackedOpen = false;
+  function showHacked() {
+    if (hackedOpen || !hackedQueue.length) return;
+    hackedOpen = true;
+    const d = hackedQueue.shift();
+    let seed = d.seed || 1;
+    const rnd = (n) => { seed = (seed * 9301 + 49297) % 233280; return Math.floor((seed / 233280) * n); };
+    const body = h('div', { class: 'cx-task' });
+    const close = () => { overlay.remove(); hackedOpen = false; FX.vibrate(30); sound.good(); showHacked(); };
+    const task = d.task;
+    if (task === 'temperature') {
+      const target = 60 + rnd(60); let cur = target + (rnd(2) ? 1 : -1) * (8 + rnd(15));
+      const val = h('span', { class: 'cx-temp' }, cur + '°');
+      const step = (k) => { cur += k; val.textContent = cur + '°'; if (cur === target) setTimeout(close, 250); };
+      body.append(h('p', {}, t('cx.task.temp', { n: target })), h('div', { class: 'cx-temp-row' },
+        h('button', { class: 'cx-key', onclick: () => step(-1), 'aria-label': '−1' }, '<'), val, h('button', { class: 'cx-key', onclick: () => step(1), 'aria-label': '+1' }, '>')));
+    } else if (task === 'numbers') {
+      const nums = [1, 2, 3, 4, 5, 6, 7, 8]; for (let i = nums.length - 1; i > 0; i--) { const k = rnd(i + 1); [nums[i], nums[k]] = [nums[k], nums[i]]; }
+      let want = 1;
+      body.append(h('p', {}, t('cx.task.numbers')), h('div', { class: 'cx-grid4' }, nums.map((n) => h('button', {
+        class: 'cx-key', onclick: (e) => { if (n === want) { e.currentTarget.classList.add('done'); e.currentTarget.disabled = true; want++; if (want > 8) setTimeout(close, 250); } else { FX.vibrate(60); e.currentTarget.classList.add('shake'); setTimeout(() => e.currentTarget.classList.remove('shake'), 300); } },
+      }, n))));
+    } else if (task === 'colors') {
+      const cols = [['#e8590c', 'cx.c.orange'], ['#099268', 'cx.c.green'], ['#4263eb', 'cx.c.blue'], ['#d6336c', 'cx.c.pink']];
+      const order = cols.slice(); for (let i = order.length - 1; i > 0; i--) { const k = rnd(i + 1); [order[i], order[k]] = [order[k], order[i]]; }
+      let step = 0;
+      const seq = h('p', { class: 'cx-seq' }, order.map(([c, k], i) => h('span', { style: { color: c } }, (i ? ' → ' : '') + t(k))));
+      body.append(h('p', {}, t('cx.task.colors')), seq, h('div', { class: 'cx-grid4' }, cols.map(([c]) => h('button', {
+        class: 'cx-key cx-color', style: { background: c }, 'aria-label': c,
+        onclick: (e) => { if (c === order[step][0]) { e.currentTarget.classList.add('done'); e.currentTarget.disabled = true; step++; if (step >= order.length) setTimeout(close, 250); } else { FX.vibrate(60); step = 0; body.querySelectorAll('.cx-color').forEach((b) => { b.disabled = false; b.classList.remove('done'); }); } },
+      }))));
+    } else {
+      const goal = Array.from({ length: 9 }, () => rnd(2) === 1);
+      if (!goal.some(Boolean)) goal[4] = true;
+      const cur = Array(9).fill(false);
+      const check = () => { if (cur.every((v, i) => v === goal[i])) setTimeout(close, 250); };
+      body.append(h('p', {}, t('cx.task.pattern')), h('div', { class: 'cx-pattern-row' },
+        h('div', { class: 'cx-pat goal' }, goal.map((v) => h('i', { class: v ? 'on' : '' }))),
+        h('div', { class: 'cx-pat' }, cur.map((v, i) => h('button', { class: 'cx-cell', 'aria-label': String(i + 1), onclick: (e) => { cur[i] = !cur[i]; e.currentTarget.classList.toggle('on', cur[i]); check(); } })))));
+    }
+    const overlay = h('div', { class: 'cx-hacked', role: 'alertdialog', 'aria-modal': 'true' },
+      h('div', { class: 'cx-hacked-card' },
+        h('div', { class: 'cx-hacked-head' }, t('cx.hackedBy', { name: d.by, n: fmt(d.amount) })),
+        body));
+    document.body.append(overlay);
+    sound.bad && sound.bad();
+    FX.vibrate([100, 50, 100]);
   }
 
   // ---------- imtihon ----------

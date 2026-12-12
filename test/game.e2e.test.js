@@ -543,31 +543,6 @@ test("Gold Quest: har to'g'ri javobdan keyin sandiq; oltin faqat sandiqdan", asy
   [host, ...ps].forEach((s) => s.close());
 });
 
-test('Crypto Hack: qazish, hujum (parol) va faqat qazish', async () => {
-  process.env.CHEST_MS = '500';
-  const { host, ps } = await startGame({ mode: 'crypto' }, ['Hacker', 'Qurbon']);
-  const { pres } = await playQuestion(host, ps, [true, true]);
-  assert.ok(pres[0].score > 0, 'crypto: qazish ball beradi');
-  await call(host, 'host:next'); // result -> hack bosqichi
-  const hc = await next(host, 'phase', (d) => d.phase === 'chest');
-  assert.strictEqual(hc.kind, 'hack', 'crypto bosqichi hack turida');
-  // A konsolni ochadi
-  const con = await call(ps[0], 'player:chest', {});
-  assert.ok(con.ok && con.hack, JSON.stringify(con));
-  assert.ok(con.targets && con.targets.length, 'o\'g\'irlash uchun nishon bor (B qazigan)');
-  // A nishonni tanlaydi -> parol
-  const pick = await call(ps[0], 'player:chestTarget', { targetId: con.targets[0].id });
-  assert.ok(pick.ok && pick.needGuess && pick.options.length === 4, JSON.stringify(pick));
-  const guess = await call(ps[0], 'player:hackGuess', { guess: 0 });
-  assert.ok(guess.ok && ['take', 'hackFail'].includes(guess.outcome), JSON.stringify(guess));
-  // B faqat qazadi (skip)
-  const skip = await call(ps[1], 'player:chestTarget', { targetId: null });
-  assert.ok(skip.ok && skip.outcome === 'mine', JSON.stringify(skip));
-  await next(host, 'phase', (d) => d.phase === 'scoreboard');
-  [host, ...ps].forEach((s) => s.close());
-});
-
-// ---------- o'qituvchi akkauntlari ----------
 test("akkaunt: ro'yxatdan o'tish, kirish, xato parol, chiqish", async () => {
   const dup = await register('ustoz@example.com');
   assert.strictEqual(dup.status, 409);
@@ -931,4 +906,103 @@ test('Imtihon baholari: chegaralar', () => {
   const { examGrade } = require('../lib/modes');
   const g = { pass: 56, good: 70, excellent: 90 };
   assert.deepStrictEqual([55.9, 56, 69.9, 70, 89.9, 90, 100].map((x) => examGrade(x, g)), ['fail', 'satisfactory', 'satisfactory', 'good', 'good', 'excellent', 'excellent']);
+});
+
+test('Kripto Hack: parol, o\'z tezligida savollar, jarima, qutilar, buzib kirish, maqsadga yetganda yakun', async () => {
+  const M = require('../lib/modes');
+  const step = async (k, pr) => { try { return await pr; } catch (e) { throw new Error('step ' + k + ': ' + e.message); } };
+  const realOut = M.cryptoOutput;
+  const quizId = await sampleQuizId();
+  const host = client();
+  const created = await call(host, 'host:create', { quizId, options: { mode: 'crypto', cryptoEnd: 'goal', cryptoGoal: 150, cryptoPenalty: 3 } });
+  assert.ok(created.ok);
+  const a = client(); const b = client();
+  assert.ok((await call(a, 'player:join', { pin: created.pin, name: 'Aziz' })).ok);
+  assert.ok((await call(b, 'player:join', { pin: created.pin, name: 'Malika' })).ok);
+  assert.ok((await call(host, 'host:start')).ok);
+  const hp = await step(1, next(host, 'phase', (d) => d.phase === 'crypto'));
+  assert.strictEqual(hp.goal, 150);
+  const pa = await step(2, next(a, 'phase', (d) => d.phase === 'crypto' && d.stage === 'password'));
+  assert.strictEqual(pa.options.length, 5);
+  // Parolsiz javob berib bo'lmaydi
+  assert.strictEqual((await call(a, 'crypto:answer', { answer: true })).error, 'stage');
+  assert.ok((await call(a, 'crypto:password', { i: 2 })).ok);
+  const pwA = pa.options[2];
+  const qa = await step(3, next(a, 'phase', (d) => d.stage === 'question'));
+  assert.ok(qa.q && qa.q.text);
+
+  // Xato javob → jarima, darhol davom etib bo'lmaydi
+  const wrong = (q) => (q.type === 'truefalse' ? false : q.type === 'quiz' ? [q.options.find((o) => o.text !== 'Toshkent' && !['2', '7'].includes(o.text)).id] : q.type === 'type' ? 'yuz' : q.type === 'slider' ? 1 : q.type === 'pin' ? { x: 0.05, y: 0.05 } : [3, 2, 1, 0]);
+  const r1 = await call(a, 'crypto:answer', { answer: wrong(qa.q) });
+  assert.strictEqual(r1.correct, false);
+  const res1 = await step(4, next(a, 'phase', (d) => d.stage === 'result'));
+  assert.ok(res1.lockUntil > res1.serverNow && res1.right !== null);
+  assert.strictEqual((await call(a, 'crypto:next')).error, 'wait');
+  await new Promise((r) => setTimeout(r, 3100));
+  assert.ok((await call(a, 'crypto:next')).ok);
+
+  // To'g'ri javob → 3 quti → +50
+  M.cryptoOutput = () => 'c50';
+  let q = (await step(5, next(a, 'phase', (d) => d.stage === 'question'))).q;
+  const ans1 = await call(a, 'crypto:answer', { answer: rightAnswer(q) });
+  assert.strictEqual(ans1.correct, true, q.type + ' ' + JSON.stringify(q.options || q.items || ''));
+  assert.ok((await call(a, 'crypto:next')).ok);
+  await step(6, next(a, 'phase', (d) => d.stage === 'choose'));
+  assert.strictEqual((await call(a, 'crypto:pick', { box: 1 })).out, 'c50');
+  const rev = await step(7, next(a, 'phase', (d) => d.stage === 'reveal'));
+  assert.strictEqual(rev.score, 50);
+  assert.ok((await call(a, 'crypto:next')).ok);
+  // ×2
+  M.cryptoOutput = () => 'x2';
+  q = (await step(8, next(a, 'phase', (d) => d.stage === 'question'))).q;
+  await call(a, 'crypto:answer', { answer: rightAnswer(q) });
+  await call(a, 'crypto:next');
+  await call(a, 'crypto:pick', { box: 0 });
+  assert.strictEqual((await step(9, next(a, 'phase', (d) => d.stage === 'reveal'))).score, 100);
+  await call(a, 'crypto:next');
+
+  // Malika buzib kiradi: nishon — Aziz, 3 variantdan biri Azizning paroli
+  const pb = await step(10, next(b, 'phase', (d) => d.stage === 'password'));
+  await call(b, 'crypto:password', { i: 0 });
+  M.cryptoOutput = () => 'hack';
+  q = (await step(11, next(b, 'phase', (d) => d.stage === 'question'))).q;
+  await call(b, 'crypto:answer', { answer: rightAnswer(q) });
+  await call(b, 'crypto:next');
+  await call(b, 'crypto:pick', { box: 2 });
+  await step(12, next(b, 'phase', (d) => d.stage === 'reveal' && d.out === 'hack'));
+  await call(b, 'crypto:next');
+  const hk = await step(13, next(b, 'phase', (d) => d.stage === 'hack'));
+  assert.strictEqual(hk.target, 'Aziz');
+  assert.strictEqual(hk.options.length, 3);
+  assert.ok(hk.options.includes(pwA));
+  assert.ok(!hk.options.includes(pb.options[0]));
+  const hacked = next(a, 'cryptoHacked');
+  const feed = next(host, 'cryptoFeed');
+  const g = await call(b, 'crypto:guess', { i: hk.options.indexOf(pwA) });
+  assert.ok(g.correct && g.amount >= 20 && g.amount <= 40, JSON.stringify(g));
+  const h = await hacked;
+  assert.strictEqual(h.by, 'Malika');
+  assert.strictEqual(h.amount, g.amount);
+  assert.ok(['temperature', 'numbers', 'pattern', 'colors'].includes(h.task));
+  assert.strictEqual((await feed).target, 'Aziz');
+
+  // Maqsad: 200 kredit → o'yin tugaydi
+  M.cryptoOutput = () => 'x3';
+  await call(b, 'crypto:next');
+  q = (await step(14, next(b, 'phase', (d) => d.stage === 'question'))).q;
+  await call(b, 'crypto:answer', { answer: rightAnswer(q) });
+  await call(b, 'crypto:next');
+  await call(b, 'crypto:pick', { box: 0 });
+  await call(b, 'crypto:next');
+  q = (await next(b, 'phase', (d) => d.stage === 'question')).q;
+  await call(b, 'crypto:answer', { answer: rightAnswer(q) });
+  await call(b, 'crypto:next');
+  await call(b, 'crypto:pick', { box: 0 });
+  const pod = await step(15, next(host, 'phase', (d) => d.phase === 'podium'));
+  M.cryptoOutput = realOut;
+  assert.strictEqual(pod.mode, 'crypto');
+  assert.strictEqual(pod.all[0].name, 'Malika');
+  assert.ok(pod.all[0].score >= 150);
+  assert.strictEqual(pod.crypto.feed.length, 1);
+  assert.strictEqual(pod.all.find((p) => p.name === 'Aziz').cryptoWrong, 1);
 });

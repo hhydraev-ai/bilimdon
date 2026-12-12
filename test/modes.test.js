@@ -85,11 +85,14 @@ test('Gold Quest: barcha natijalar chiqadi, oltin modda ehtimolliklari to\'g\'ri
   ['g150', 'g300', 'g500', 'x2', 'x3', 'take10', 'take25', 'swap', 'lose', 'nothing'].forEach((k) => assert.ok(all.has(k), k));
 });
 
-test('Crypto Hack: parol variantlari noyob, to\'g\'ri indeks diapazonda', () => {
-  for (let i = 0; i < 200; i++) {
-    const { options, correct } = M.hackPasswords();
-    assert.strictEqual(options.length, M.HACK_OPTIONS);
-    assert.strictEqual(new Set(options).size, options.length, 'variantlar noyob');
-    assert.ok(correct >= 0 && correct < options.length, 'to\'g\'ri indeks diapazonda');
-  }
+test('Kripto Hack: qutilar, ulush va parollar', () => {
+  const all = new Set();
+  for (let i = 0; i < 5000; i++) all.add(M.cryptoOutput());
+  ['none', 'c10', 'c20', 'c30', 'c50', 'x2', 'x3', 'hack'].forEach((k) => assert.ok(all.has(k), k));
+  for (let i = 0; i < 2000; i++) assert.notStrictEqual(M.cryptoOutput({ canHack: false }), 'hack');
+  for (let i = 0; i < 500; i++) { const p = M.hackPct(); assert.ok(p >= M.HACK_MIN_PCT && p <= M.HACK_MAX_PCT); }
+  const five = M.pickPasswords(5);
+  assert.strictEqual(new Set(five).size, 5);
+  const others = M.pickPasswords(2, five);
+  assert.ok(others.every((x) => !five.includes(x)));
 });

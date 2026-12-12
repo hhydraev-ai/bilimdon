@@ -1387,3 +1387,110 @@ body.theme-newyear .land-foot { padding-left: 190px; padding-right: 160px; }
 .exam-actions { flex: 0 0 auto; }
 @media (max-width: 800px) { .exam-head { flex-wrap: wrap; } }
 .exam-sticky .exam-timer.hurry { animation: none; }
+
+/* ---------- Kripto Hack: "kiber-daftar" (tungi daftar varag'i + terminal) ---------- */
+.cx-screen, .crypto-host {
+  --cx-bg: #0d1530; --cx-grid: rgba(110, 150, 255, .09); --cx-ink: #d6e4ff; --cx-dim: #8ea3d6;
+  --cx-acc: #39e0b5; --cx-warn: #ffb547; --cx-bad: #ff6b6b; --cx-mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+  background-color: var(--cx-bg) !important; color: var(--cx-ink);
+  background-image: linear-gradient(var(--cx-grid) 1px, transparent 1px), linear-gradient(90deg, var(--cx-grid) 1px, transparent 1px) !important;
+  background-size: 26px 26px !important;
+}
+body.daftar:has(.cx-screen)::before, body.daftar:has(.crypto-host)::before { opacity: .15; }
+html:has(.cx-screen), html:has(.crypto-host) { background: #0d1530 !important; }
+.cx-top { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: rgba(0,0,0,.35); border-bottom: 2px solid rgba(57,224,181,.35); position: sticky; top: 0; z-index: 20; font-weight: 800; }
+.cx-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cx-credits { font-family: var(--cx-mono); font-size: 1.25rem; color: var(--cx-acc); }
+.cx-timer, .cx-goal { font-family: var(--cx-mono); background: rgba(255,255,255,.08); padding: 4px 10px; border-radius: 8px; }
+.cx-timer.hurry { background: var(--cx-bad); color: #fff; }
+.cx-stage { width: min(720px, 100%); margin: 0 auto; padding: 16px 14px 28px; }
+.cx-title { font-family: var(--cx-mono); color: var(--cx-acc); font-size: clamp(1.4rem, 6vw, 2.2rem); margin: 8px 0 12px; letter-spacing: .02em; }
+.cx-term { font-family: var(--cx-mono); color: var(--cx-dim); margin: 6px 0 12px; }
+.cx-line { margin: 2px 0; opacity: 0; animation: cxType .35s steps(12) forwards; }
+@keyframes cxType { to { opacity: 1; } }
+.cx-pw-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.cx-pw { font-family: var(--cx-mono); font-size: 1.05rem; padding: 12px 14px; border-radius: 10px; border: 2px solid rgba(57,224,181,.55); background: rgba(57,224,181,.08); color: var(--cx-ink); cursor: pointer; }
+.cx-pw:hover:not(:disabled), .cx-pw:focus-visible { background: rgba(57,224,181,.22); outline: none; }
+.cx-pw.on { background: var(--cx-acc); color: #062a22; }
+.cx-pw.on.no { background: var(--cx-bad); border-color: var(--cx-bad); color: #fff; }
+.cx-pw:disabled:not(.on) { opacity: .45; }
+.cx-hint { color: var(--cx-dim); font-size: .95rem; }
+.cx-target { display: inline-flex; align-items: center; gap: 8px; color: var(--cx-ink); }
+.cx-verdict { font-family: var(--cx-mono); font-size: 1.15rem; margin: 14px 0; }
+.cx-verdict.ok b { color: var(--cx-acc); } .cx-verdict.no b { color: var(--cx-bad); }
+.cx-continue { margin-top: 16px; background: rgba(255,255,255,.1); color: var(--cx-ink); border: 2px solid rgba(255,255,255,.25); }
+.cx-continue:not(:disabled) { background: var(--cx-acc); color: #062a22; border-color: var(--cx-acc); }
+.cx-question .qtext { color: var(--cx-ink); }
+.cx-result { text-align: center; border-radius: 18px; padding: 18px 16px 22px; cursor: pointer; }
+.cx-result.ok { background: rgba(57,224,181,.12); border: 3px solid var(--cx-acc); }
+.cx-result.no { background: rgba(255,107,107,.1); border: 3px solid var(--cx-bad); cursor: default; }
+.cx-banner { font-family: var(--cx-mono); font-size: 2rem; font-weight: 900; letter-spacing: .06em; }
+.cx-result.ok .cx-banner { color: var(--cx-acc); } .cx-result.no .cx-banner { color: var(--cx-bad); }
+.cx-right { font-size: 1.1rem; margin: 10px 0; }
+.cx-choose { text-align: center; cursor: default; }
+.cx-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 26px auto 14px; max-width: 520px; }
+.cx-box { aspect-ratio: 1; border-radius: 16px; border: 3px solid rgba(57,224,181,.6); background: repeating-linear-gradient(45deg, rgba(57,224,181,.12) 0 10px, rgba(57,224,181,.05) 10px 20px); color: var(--cx-acc); cursor: pointer; display: grid; place-items: center; font: inherit; transition: transform .15s; }
+.cx-box:hover:not(:disabled) { transform: translateY(-4px) rotate(-1deg); }
+.cx-box:disabled:not(.open), .cx-box.dim { opacity: .35; }
+.cx-box.opening { animation: cxShake .4s; }
+@keyframes cxShake { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.cx-q-mark { font-family: var(--cx-mono); font-size: 3rem; font-weight: 900; }
+.cx-box.open { background: #fff; color: #1d2340; border-color: var(--cx-acc); transform: scale(1.06); animation: cxPop .35s; }
+.cx-box.open.out-hack { background: var(--cx-bad); color: #fff; border-color: #fff; }
+.cx-box.open.out-none { background: #c9d2ea; }
+.cx-box.open.out-x2, .cx-box.open.out-x3 { background: var(--cx-warn); }
+@keyframes cxPop { from { transform: scale(.6) rotateY(90deg); } to { transform: scale(1.06); } }
+.cx-box-in { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; }
+.cx-box-in b { font-size: .95rem; line-height: 1.1; }
+.cx-reveal-text { font-family: var(--cx-mono); font-size: 1.15rem; color: var(--cx-ink); }
+/* qurbon oynasi */
+.cx-hacked { position: fixed; inset: 0; z-index: 200; background: rgba(5, 8, 20, .82); display: grid; place-items: center; padding: 16px; animation: cxFlash .5s; }
+@keyframes cxFlash { 0% { background: rgba(255,60,60,.7); } 100% { background: rgba(5,8,20,.82); } }
+.cx-hacked-card { width: min(420px, 100%); background: #0d1530; color: #d6e4ff; border: 3px solid #ff6b6b; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.cx-hacked-head { background: #ff6b6b; color: #fff; font-family: ui-monospace, Consolas, monospace; font-weight: 900; padding: 10px 14px; }
+.cx-task { padding: 14px; text-align: center; }
+.cx-task p { font-weight: 700; margin: 4px 0 12px; }
+.cx-key { min-width: 64px; min-height: 64px; border-radius: 12px; border: 2px solid #39e0b5; background: rgba(57,224,181,.1); color: #d6e4ff; font: inherit; font-size: 1.5rem; font-weight: 900; cursor: pointer; }
+.cx-key.done { background: #39e0b5; color: #062a22; }
+.cx-key.shake { animation: cxShake .3s; border-color: #ff6b6b; }
+.cx-temp-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.cx-temp { font-family: ui-monospace, Consolas, monospace; font-size: 2.2rem; font-weight: 900; min-width: 110px; }
+.cx-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cx-color { border: 3px solid rgba(255,255,255,.4); }
+.cx-color.done { outline: 4px solid #fff; opacity: .5; }
+.cx-seq { font-weight: 900; }
+.cx-pattern-row { display: flex; gap: 18px; justify-content: center; align-items: center; }
+.cx-pat { display: grid; grid-template-columns: repeat(3, 40px); gap: 6px; }
+.cx-pat i, .cx-cell { width: 40px; height: 40px; border-radius: 8px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.2); display: block; }
+.cx-pat i.on, .cx-cell.on { background: #39e0b5; border-color: #39e0b5; }
+.cx-cell { cursor: pointer; padding: 0; }
+/* boshlovchi */
+.end-cards { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
+.end-card { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line, #e7e7ef); background: #fff; font: inherit; cursor: pointer; text-align: left; }
+.end-card.on { border-color: #2a4fc4; background: #eef2ff; }
+.cxh { width: min(1300px, 100%); margin: 0 auto; }
+.cxh-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.cxh-head > div:first-child { flex: 1; min-width: 260px; }
+.cxh-head h1 { color: #d6e4ff; margin: 6px 0 0; font-size: clamp(1.6rem, 3.4vw, 2.6rem); }
+.cxh-timer { font-family: var(--cx-mono); font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 900; color: var(--cx-acc); min-width: 4ch; text-align: center; }
+.cxh-timer.hurry { color: var(--cx-bad); }
+.cxh-main { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(320px, 1.2fr); gap: 18px; margin-top: 16px; }
+.cxh-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cxh-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; border: 2px solid rgba(57,224,181,.4); background: rgba(0,0,0,.25); font-weight: 800; }
+.cxh-row.off { opacity: .45; }
+.cxh-rank { font-family: var(--cx-mono); color: var(--cx-dim); min-width: 2ch; }
+.cxh-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cxh-name small { color: var(--cx-dim); font-weight: 600; }
+.cxh-score { font-family: var(--cx-mono); color: var(--cx-acc); font-size: 1.2rem; }
+.cxh-right { border: 2px solid rgba(57,224,181,.4); border-radius: 16px; background: rgba(0,0,0,.35); padding: 12px 16px; min-height: 340px; }
+.cxh-right h2 { font-family: var(--cx-mono); color: var(--cx-dim); font-size: 1rem; margin: 0 0 10px; letter-spacing: .04em; text-transform: none; }
+.cxh-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cxh-item { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; animation: cxIn .4s; }
+.cxh-item b { color: var(--cx-acc); }
+@keyframes cxIn { from { transform: translateX(-12px); opacity: 0; } }
+.cxh-wait { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 60px 0; color: var(--cx-acc); font-family: var(--cx-mono); font-size: 1.3rem; }
+.cxh-total { margin-top: 16px; display: flex; align-items: baseline; justify-content: center; gap: 14px; font-size: 1.1rem; border: 2px solid rgba(57,224,181,.4); border-radius: 14px; padding: 10px; background: rgba(0,0,0,.25); }
+.cxh-total b { font-family: var(--cx-mono); font-size: 2.2rem; color: var(--cx-acc); }
+.crypto-host .topbar, .cx-screen .topbar { background: rgba(0,0,0,.35); color: #d6e4ff; }
+@media (max-width: 860px) { .cxh-main { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .cx-line, .cx-box.open, .cxh-item, .cx-hacked { animation: none; opacity: 1; } }

@@ -10,7 +10,7 @@
   const MODE_META = {
     classic: { players: '1–50', skill: 'speedAcc' },
     gold: { players: '2–50', skill: 'luck' },
-    crypto: { players: '2–50', skill: 'strategy' },
+    crypto: { players: '2–60', skill: 'strategy' },
     accuracy: { players: '1–50', skill: 'accuracy' },
     team: { players: '4–50', skill: 'teamwork' },
     self: { players: '1–100', skill: 'solo' },
@@ -45,7 +45,7 @@
   let autoTick = null;
   function autoCtl() {
     if (autoTick) { clearInterval(autoTick); autoTick = null; }
-    if (!game || !game.opts || game.opts.mode === 'self' || game.opts.mode === 'exam' || !phase || phase.phase === 'podium' || phase.self) return null;
+    if (!game || !game.opts || game.opts.mode === 'self' || game.opts.mode === 'exam' || game.opts.mode === 'crypto' || !phase || phase.phase === 'podium' || phase.self) return null;
     const on = !!game.opts.autoplay;
     const left = h('span', { class: 'auto-left' });
     const tick = () => {
@@ -101,7 +101,8 @@
     // O'qituvchi o'zgartirsa, keyingi o'yinlarda uning tanlovi eslab qolinadi.
     const KEEP = HOST_KEEP;
     const opts = { mode: 'classic', teams: 2, showOnDevices: true, shuffle: true, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8,
-      examMinutes: 10, examCount: 0, examGrades: { pass: 56, good: 70, excellent: 90 }, examReview: false };
+      examMinutes: 10, examCount: 0, examGrades: { pass: 56, good: 70, excellent: 90 }, examReview: false,
+      cryptoEnd: 'time', cryptoMinutes: 7, cryptoGoal: 1000, cryptoPenalty: 5, cryptoShowCorrect: true };
     try { const saved = JSON.parse(localStorage.getItem('qz.hostOpts') || '{}'); KEEP.forEach((k) => { if (k in saved && typeof saved[k] === typeof opts[k]) opts[k] = saved[k]; }); } catch (e) { /* xotira yo'q */ }
 
     FX.applyTheme(opts.theme, { bgImage: quiz.bgImage });
@@ -111,12 +112,15 @@
           [2, 3, 4, 5, 6].map((n) => h('option', { value: n, selected: n === opts.teams }, n))));
       const liveOnly = h('div', {});
       const examBox = examSettings(quiz, opts);
+      const cryptoBox = cryptoSettings(opts);
       const gameOnly = [];
       const refresh = () => {
         teamsRow.classList.toggle('hidden', !['team', 'map'].includes(opts.mode));
         liveOnly.classList.toggle('hidden', opts.mode === 'self' || opts.mode === 'exam');
         examBox.classList.toggle('hidden', opts.mode !== 'exam');
-        gameOnly.forEach((el) => el.classList.toggle('hidden', opts.mode === 'exam'));
+        cryptoBox.classList.toggle('hidden', opts.mode !== 'crypto');
+        liveOnly.classList.toggle('hidden', ['self', 'exam', 'crypto'].includes(opts.mode));
+        gameOnly.forEach((el) => el.classList.toggle('hidden', opts.mode === 'exam' || opts.mode === 'crypto'));
       };
       const cards = h('div', { class: 'mode-grid' }, MODES.map((m) => h('button', {
         class: 'mode-card' + (opts.mode === m ? ' on' : '') + (NEW_MODES.includes(m) ? ' new' : ''), 'data-new': t('newBadge'), 'aria-pressed': opts.mode === m,
@@ -173,6 +177,7 @@
         h('h3', {}, t('chooseMode')),
         cards,
         examBox,
+        cryptoBox,
         h('div', { class: 'card opts' },
           h('h3', {}, t('options')),
           teamsRow,
@@ -227,6 +232,69 @@
       h('div', { class: 'exam-row' }, numIn('pass', t('exam.fromSat')), numIn('good', t('exam.fromGood')), numIn('excellent', t('exam.fromExc'))),
       scale, err,
       h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.examReview, onchange: (e) => { opts.examReview = e.target.checked; } }), t('exam.review')));
+  }
+
+  // ---------- Kripto Hack sozlamalari ----------
+  function cryptoSettings(opts) {
+    const minutesRow = h('label', { class: 'num-field' }, h('span', {}, t('cx.set.minutes')),
+      h('select', { onchange: (e) => { opts.cryptoMinutes = Number(e.target.value); } }, [3, 5, 7, 10, 12, 15, 20, 25, 30].map((m) => h('option', { value: m, selected: m === opts.cryptoMinutes }, t('exam.minN', { n: m })))));
+    const goalRow = h('label', { class: 'num-field' }, h('span', {}, t('cx.set.goalN')),
+      h('select', { onchange: (e) => { opts.cryptoGoal = Number(e.target.value); } }, [250, 500, 1000, 2500, 5000, 10000, 25000, 100000].map((n) => h('option', { value: n, selected: n === opts.cryptoGoal }, n.toLocaleString('ru-RU') + ' ₵'))));
+    const sync = () => { minutesRow.classList.toggle('hidden', opts.cryptoEnd !== 'time'); goalRow.classList.toggle('hidden', opts.cryptoEnd !== 'goal'); };
+    const endCard = (key, label) => h('button', { type: 'button', class: 'end-card' + (opts.cryptoEnd === key ? ' on' : ''), 'aria-pressed': String(opts.cryptoEnd === key),
+      onclick: (e) => { opts.cryptoEnd = key; [...e.currentTarget.parentNode.children].forEach((b) => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); sync(); } },
+    ic(key === 'time' ? 'timer-clock' : 'money-bag', 30), h('b', {}, label));
+    const box = h('div', { class: 'card opts crypto-opts' },
+      h('h3', { class: 'ih' }, ic('crossed-swords', 30), t('cx.set.title')),
+      h('p', { class: 'muted small' }, t('cx.set.lead')),
+      h('h4', {}, t('cx.set.end')),
+      h('div', { class: 'end-cards' }, endCard('time', t('cx.set.time')), endCard('goal', t('cx.set.goal'))),
+      h('div', { class: 'exam-row' }, minutesRow, goalRow,
+        h('label', { class: 'num-field' }, h('span', {}, t('cx.set.penalty')),
+          h('select', { onchange: (e) => { opts.cryptoPenalty = Number(e.target.value); } }, [0, 3, 5, 7, 10].map((n) => h('option', { value: n, selected: n === opts.cryptoPenalty }, n ? t('cx.set.penaltyN', { n }) : t('cx.set.noPenalty')))))),
+      h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.cryptoShowCorrect, onchange: (e) => { opts.cryptoShowCorrect = e.target.checked; } }), t('cx.set.showRight')));
+    sync();
+    return box;
+  }
+
+  // ---------- Kripto Hack: katta ekran ----------
+  let cryptoUI = null; // { key, root, update }
+  function renderCryptoHost(d) {
+    const key = d.endsAt + '|' + d.goal + '|' + I18N.lang;
+    if (cryptoUI && cryptoUI.key === key && app.contains(cryptoUI.root)) { cryptoUI.update(d); return; }
+    const timer = h('span', { class: 'cxh-timer', role: 'timer' }, d.goal ? t('cx.goalShort', { n: fmt(d.goal) }) : '');
+    const board = h('ol', { class: 'cxh-board' });
+    const feed = h('ul', { class: 'cxh-feed', 'aria-live': 'polite' });
+    const total = h('b', {});
+    const fill = (dd) => {
+      board.replaceChildren(...dd.rows.slice(0, 14).map((r, i) => h('li', { class: 'cxh-row' + (r.connected ? '' : ' off') },
+        h('span', { class: 'cxh-rank' }, i + 1), av(r.avatar, 34),
+        h('span', { class: 'cxh-name' }, r.name, !r.ready ? h('small', {}, ' · ', t('cx.h.ready')) : null),
+        h('span', { class: 'cxh-score' }, fmt(r.score), ' ₵'))));
+      if (dd.rows.length > 14) board.append(h('li', { class: 'cxh-more muted' }, '+', dd.rows.length - 14));
+      feed.replaceChildren(...(dd.feed.length ? dd.feed.slice().reverse().map((f) => h('li', { class: 'cxh-item' }, av(f.byAvatar, 30),
+        h('span', {}, t('cx.h.took', { by: f.by, target: f.target, n: fmt(f.amount) })))) : [h('li', { class: 'cxh-wait' }, ic('crossed-swords', 56), h('span', {}, t('cx.h.waiting')))]));
+      total.textContent = fmt(dd.total) + ' ₵';
+    };
+    fill(d);
+    const root = h('div', { class: 'cxh' },
+      h('div', { class: 'cxh-head' },
+        h('div', {}, h('span', { class: 'mode-pill' }, t('modeName.crypto')), h('h1', {}, d.title || game.title || '')),
+        timer,
+        h('div', { class: 'exam-actions' }, h('button', { class: 'btn btn-accent', onclick: () => { if (confirm(t('cx.h.endConfirm'))) emit('host:end'); } }, t('cx.h.end')))),
+      h('div', { class: 'cxh-main' },
+        h('section', { class: 'cxh-left', 'aria-label': t('cx.credits') }, board),
+        h('section', { class: 'cxh-right' }, h('h2', {}, t('cx.h.feedTitle')), feed)),
+      h('div', { class: 'cxh-total' }, h('span', {}, t('cx.h.total')), total, h('span', { class: 'muted' }, ' · ', t('pin'), ': ', h('b', {}, game.pin))));
+    frame('crypto-host', root, []);
+    if (d.endsAt) {
+      examStop = countdown(d.endsAt, Math.max(1, (d.endsAt - d.startedAt) / 1000), (sec, frac, changed) => {
+        timer.textContent = mmss(sec);
+        timer.classList.toggle('hurry', sec <= 30);
+        if (changed && sec <= 5 && sec > 0) sound.tick();
+      });
+    }
+    cryptoUI = { key, root, update: fill };
   }
 
   const mmss = (sec) => { sec = Math.max(0, sec); const m = Math.floor(sec / 60); const s2 = sec % 60; return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : String(m)) + ':' + String(s2).padStart(2, '0'); };
@@ -365,6 +433,7 @@
     const m = game.opts.music;
     if (!d || m === 'off') return;
     if (['ready', 'question'].includes(d.phase)) Music.play(m, 'question');
+    else if (d.phase === 'crypto') Music.play(m, 'question');
     else if (d.phase === 'podium' || d.phase === 'exam') Music.stop(); // imtihonda jimlik
     else Music.play(m, 'lobby');
   }
@@ -403,6 +472,7 @@
       refreshAuto();
       toast(d.on ? t('auto.onToast', { n: d.delay }) : t('auto.offToast'));
     });
+    socket.on('cryptoFeed', () => { if (sound.slap) sound.slap(); else sound.good(); });
     socket.on('phase', (d) => {
       phase = d;
       if (game && game.opts && d.auto) { game.opts.autoplay = d.auto.on; game.opts.autoDelay = d.auto.delay; }
@@ -416,6 +486,7 @@
         case 'scoreboard': return render(() => renderScoreboard(d));
         case 'running': return render(() => renderRunning(d));
         case 'exam': return render(() => renderExam(d));
+        case 'crypto': return render(() => renderCryptoHost(d));
         case 'podium': return render(() => renderPodium(d));
         default: return undefined;
       }
@@ -454,7 +525,7 @@
     });
   }
 
-  const HOST_KEEP = ['showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music', 'examMinutes', 'examCount', 'examGrades', 'examReview'];
+  const HOST_KEEP = ['showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music', 'examMinutes', 'examCount', 'examGrades', 'examReview', 'cryptoEnd', 'cryptoMinutes', 'cryptoGoal', 'cryptoPenalty', 'cryptoShowCorrect'];
   function rememberOpts(opts) { try { localStorage.setItem('qz.hostOpts', JSON.stringify(Object.fromEntries(HOST_KEEP.map((k) => [k, opts[k]])))); } catch (e) { /* xotira yo'q */ } }
   function create(quiz, opts, btn) {
     sound.unlock();
@@ -866,6 +937,7 @@
     sessionStorage.removeItem(SAVE_KEY);
     if (examStop) { examStop(); examStop = null; }
     examUI = null;
+    cryptoUI = null;
     if (d.mode === 'exam') {
       frame('podium-host exam-end', h('div', { class: 'podium-wrap' },
         h('span', { class: 'mode-pill' }, t('modeName.exam')),

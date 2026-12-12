@@ -362,3 +362,12 @@ body.daftar .exam-ring { color: var(--pen-blue); }
 body.daftar .exam-ring.warn { color: #e8590c; }
 body.daftar .exam-ring.hurry { color: var(--red-pen); }
 body.daftar .exam-sticky .exam-timer:not(.hurry) { background: var(--pen-blue); }
+body.daftar .crypto-host .topbar.host-top { background: rgba(0, 0, 0, .35); border-color: rgba(57, 224, 181, .35); color: #d6e4ff; }
+body.daftar .crypto-host .topbar.host-top .brand, body.daftar .crypto-host .topbar.host-top a { color: #d6e4ff; }
+body.daftar .crypto-host h1, body.daftar .crypto-host .cxh-head h1 { color: #e8efff; }
+body.daftar .crypto-host .cxh-right h2 { font-family: ui-monospace, Consolas, monospace; font-size: 1rem; color: #8ea3d6; }
+body.daftar .crypto-host .logo, body.daftar .crypto-host .logo-word, body.daftar .crypto-host .brand-name { color: #e8efff !important; }
+body.daftar .cx-screen .qtext { color: #e8efff; font-family: inherit; }
+body.daftar .crypto-host .logo-by, body.daftar .cx-screen .logo-by { color: #8ea3d6; }
+body.daftar .cx-screen .cx-title { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: #39e0b5; font-size: clamp(1.4rem, 6vw, 2.1rem); transform: none; }
+body.daftar .cx-screen h1, body.daftar .cx-screen h2 { color: #e8efff; }
