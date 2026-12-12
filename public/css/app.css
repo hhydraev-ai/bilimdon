@@ -583,7 +583,7 @@ body.theme-sea { background: linear-gradient(180deg, #0b7285, #0b5a73 50%, #073b
 .chest-feed div { background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-weight: 700; animation: slideIn .35s; }
 .chest-feed .avatar { width: 36px; height: 36px; }
 .chest-timer { font-size: 1.2rem; font-weight: 800; text-align: center; }
-/* Gold Quest: uch sandiq qatori */
+/* Xazina sandiqlari: uch sandiq qatori */
 .chest-row { display: flex; gap: 10px; justify-content: center; align-items: flex-end; flex-wrap: wrap; }
 .chest-btn.gold3 { width: min(150px, 28vw); animation-duration: 1.6s; }
 .chest-btn.gold3:nth-child(2) { animation-delay: .2s; }
@@ -599,7 +599,7 @@ body.theme-sea { background: linear-gradient(180deg, #0b7285, #0b5a73 50%, #073b
 .target-name { flex: 1 1 auto; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .target-score { font-variant-numeric: tabular-nums; opacity: .85; }
 .hack-skip { margin-top: 12px; }
-/* Crypto Hack: parol mini-o'yini */
+/* Kiber-daftar: parol mini-o'yini */
 .hack-pass { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: min(420px, 92vw); margin: 10px auto 0; }
 .pass-btn { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; padding: 18px 10px; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(10, 20, 40, .55); color: #e7f0ff; cursor: pointer; transition: transform .1s, border-color .1s, background .1s; }
 .pass-btn:hover { transform: translateY(-2px); border-color: #4dd4ff; background: rgba(20, 40, 70, .7); }
@@ -1388,7 +1388,7 @@ body.theme-newyear .land-foot { padding-left: 190px; padding-right: 160px; }
 @media (max-width: 800px) { .exam-head { flex-wrap: wrap; } }
 .exam-sticky .exam-timer.hurry { animation: none; }
 
-/* ---------- Kripto Hack: "kiber-daftar" (tungi daftar varag'i + terminal) ---------- */
+/* ---------- Kiber-daftar: "kiber-daftar" (tungi daftar varag'i + terminal) ---------- */
 .cx-screen, .crypto-host {
   --cx-bg: #0d1530; --cx-grid: rgba(110, 150, 255, .09); --cx-ink: #d6e4ff; --cx-dim: #8ea3d6;
   --cx-acc: #39e0b5; --cx-warn: #ffb547; --cx-bad: #ff6b6b; --cx-mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;

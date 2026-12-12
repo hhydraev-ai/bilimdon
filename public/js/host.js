@@ -234,12 +234,12 @@
       h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.examReview, onchange: (e) => { opts.examReview = e.target.checked; } }), t('exam.review')));
   }
 
-  // ---------- Kripto Hack sozlamalari ----------
+  // ---------- Kiber-daftar sozlamalari ----------
   function cryptoSettings(opts) {
     const minutesRow = h('label', { class: 'num-field' }, h('span', {}, t('cx.set.minutes')),
       h('select', { onchange: (e) => { opts.cryptoMinutes = Number(e.target.value); } }, [3, 5, 7, 10, 12, 15, 20, 25, 30].map((m) => h('option', { value: m, selected: m === opts.cryptoMinutes }, t('exam.minN', { n: m })))));
     const goalRow = h('label', { class: 'num-field' }, h('span', {}, t('cx.set.goalN')),
-      h('select', { onchange: (e) => { opts.cryptoGoal = Number(e.target.value); } }, [250, 500, 1000, 2500, 5000, 10000, 25000, 100000].map((n) => h('option', { value: n, selected: n === opts.cryptoGoal }, n.toLocaleString('ru-RU') + ' ₵'))));
+      h('select', { onchange: (e) => { opts.cryptoGoal = Number(e.target.value); } }, [250, 500, 1000, 2500, 5000, 10000, 25000, 100000].map((n) => h('option', { value: n, selected: n === opts.cryptoGoal }, n.toLocaleString('ru-RU') + ' ◈'))));
     const sync = () => { minutesRow.classList.toggle('hidden', opts.cryptoEnd !== 'time'); goalRow.classList.toggle('hidden', opts.cryptoEnd !== 'goal'); };
     const endCard = (key, label) => h('button', { type: 'button', class: 'end-card' + (opts.cryptoEnd === key ? ' on' : ''), 'aria-pressed': String(opts.cryptoEnd === key),
       onclick: (e) => { opts.cryptoEnd = key; [...e.currentTarget.parentNode.children].forEach((b) => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); sync(); } },
@@ -257,7 +257,7 @@
     return box;
   }
 
-  // ---------- Kripto Hack: katta ekran ----------
+  // ---------- Kiber-daftar: katta ekran ----------
   let cryptoUI = null; // { key, root, update }
   function renderCryptoHost(d) {
     const key = d.endsAt + '|' + d.goal + '|' + I18N.lang;
@@ -270,11 +270,11 @@
       board.replaceChildren(...dd.rows.slice(0, 14).map((r, i) => h('li', { class: 'cxh-row' + (r.connected ? '' : ' off') },
         h('span', { class: 'cxh-rank' }, i + 1), av(r.avatar, 34),
         h('span', { class: 'cxh-name' }, r.name, !r.ready ? h('small', {}, ' · ', t('cx.h.ready')) : null),
-        h('span', { class: 'cxh-score' }, fmt(r.score), ' ₵'))));
+        h('span', { class: 'cxh-score' }, fmt(r.score), ' ◈'))));
       if (dd.rows.length > 14) board.append(h('li', { class: 'cxh-more muted' }, '+', dd.rows.length - 14));
       feed.replaceChildren(...(dd.feed.length ? dd.feed.slice().reverse().map((f) => h('li', { class: 'cxh-item' }, av(f.byAvatar, 30),
         h('span', {}, t('cx.h.took', { by: f.by, target: f.target, n: fmt(f.amount) })))) : [h('li', { class: 'cxh-wait' }, ic('crossed-swords', 56), h('span', {}, t('cx.h.waiting')))]));
-      total.textContent = fmt(dd.total) + ' ₵';
+      total.textContent = fmt(dd.total) + ' ◈';
     };
     fill(d);
     const root = h('div', { class: 'cxh' },

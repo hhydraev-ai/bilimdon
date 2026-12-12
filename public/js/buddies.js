@@ -1,5 +1,5 @@
 /* Quizaru Buddies — o'ziga xos personajlar (SVG, yumshoq 3D + shisha gloss).
-   window.BLOOKS: COUNT, names[], svg(i, size) -> SVG matni. */
+   window.BUDDIES: COUNT, names[], svg(i, size) -> SVG matni. */
 (function () {
   'use strict';
 
@@ -99,7 +99,7 @@
     return s;
   }
 
-  window.BLOOKS = {
+  window.BUDDIES = {
     COUNT: CHARS.length,
     names: CHARS.map((c) => c.name),
     id: (i) => CHARS[((i % CHARS.length) + CHARS.length) % CHARS.length].id,

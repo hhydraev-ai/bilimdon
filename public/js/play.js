@@ -106,7 +106,7 @@
         clear(grid);
         clear(colors);
         for (let i = 0; i < ART.AVATAR_COUNT; i++) {
-          grid.append(h('button', { type: 'button', class: i === pick.a ? 'on' : '', 'aria-label': (window.BLOOKS ? BLOOKS.name(i) : t('animal.' + i)), 'aria-checked': i === pick.a, role: 'radio', html: ART.avatar({ a: i, c: pick.c }, 64), onclick: () => { pick.a = i; draw(); } }));
+          grid.append(h('button', { type: 'button', class: i === pick.a ? 'on' : '', 'aria-label': (window.BUDDIES ? BUDDIES.name(i) : t('animal.' + i)), 'aria-checked': i === pick.a, role: 'radio', html: ART.avatar({ a: i, c: pick.c }, 64), onclick: () => { pick.a = i; draw(); } }));
         }
         ART.AVATAR_BG.forEach((col, i) => colors.append(h('button', { type: 'button', class: i === pick.c ? 'on' : '', style: { background: col }, role: 'radio', 'aria-checked': i === pick.c, 'aria-label': t('colorN', { n: i + 1 }), onclick: () => { pick.c = i; draw(); } })));
       };
@@ -197,7 +197,7 @@
     });
     socket.on('disconnect', () => { app.dataset.offline = t('offlineMsg'); app.classList.add('offline'); });
     socket.on('phase', handle);
-    socket.on('cryptoHacked', (d) => { if (typeof d.score === 'number') { me.score = d.score; save(); const ps = app.querySelector('.cx-credits b'); if (ps) ps.textContent = fmt(d.score); } hackedQueue.push(d); showHacked(); });
+    socket.on('cxBreached', (d) => { if (typeof d.score === 'number') { me.score = d.score; save(); const ps = app.querySelector('.cx-credits b'); if (ps) ps.textContent = fmt(d.score); } hackedQueue.push(d); showHacked(); });
     socket.on('kicked', () => { forget(); message('waving-hand', t('kickedTitle'), t('kickedText')); });
     socket.on('ended', () => { forget(); message('waving-hand', t('endedTitle'), t('endedText')); });
   }
@@ -651,7 +651,7 @@
       socket.emit('player:chest', {}, (r) => handle(r, btn));
     };
     if (gold) {
-      // Gold Quest: 3 sandiqdan birini tanlash (natija tasodifiy)
+      // Xazina sandiqlari: 3 sandiqdan birini tanlash (natija tasodifiy)
       const chests = [0, 1, 2].map(() => h('button', { class: 'chest-btn gold3', 'aria-label': t('openChest'), html: ART.chest(false), onclick: (e) => openOne(e.currentTarget) }));
       frame('chest-screen', h('div', { class: 'center-msg' }, h('h1', {}, t('chestTitle')), h('div', { class: 'chest-row' }, chests), h('p', {}, t('pickChest')), timer));
     } else {
@@ -662,7 +662,7 @@
   }
 
 
-  // ---------- Kripto Hack (o'z tezligida) ----------
+  // ---------- Kiber-daftar (o'z tezligida) ----------
   // Kiber-daftar: tungi daftar varag'i, terminal yozuvi. Bosqichlar serverdan keladi (d.stage).
   const OUT_META = {
     none: { icon: 'cross-mark', key: 'cx.out.none' },
@@ -680,7 +680,7 @@
     const timer = h('span', { class: 'cx-timer', role: 'timer' });
     const top = h('header', { class: 'cx-top' },
       h('span', { class: 'cx-name' }, me.name),
-      h('span', { class: 'cx-credits', title: t('cx.credits') }, h('b', {}, fmt(me.score || 0)), ' ₵'),
+      h('span', { class: 'cx-credits', title: t('cx.credits') }, h('b', {}, fmt(me.score || 0)), ' ◈'),
       d.goal ? h('span', { class: 'cx-goal' }, t('cx.goalShort', { n: fmt(d.goal) })) : timer);
     const start = () => { if (d.endsAt) stopTimer = countdown(d.endsAt, Math.max(1, (d.endsAt - clock.now()) / 1000), (sec) => { timer.textContent = mmssC(sec); timer.classList.toggle('hurry', sec <= 30); }); };
     return { el: top, start };

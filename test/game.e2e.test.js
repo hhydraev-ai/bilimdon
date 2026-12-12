@@ -521,7 +521,7 @@ test("sirli sandiq: har 3 ta ballik savoldan keyin to'g'ri javob berganlarga", a
 });
 
 
-test("Gold Quest: har to'g'ri javobdan keyin sandiq; oltin faqat sandiqdan", async () => {
+test("Xazina sandiqlari: har to'g'ri javobdan keyin sandiq; oltin faqat sandiqdan", async () => {
   process.env.CHEST_MS = '500';
   const { host, ps } = await startGame({ mode: 'gold' }, ['Oltinchi', 'Ikkinchi']);
   const { pres } = await playQuestion(host, ps, [true, true]);
@@ -908,7 +908,7 @@ test('Imtihon baholari: chegaralar', () => {
   assert.deepStrictEqual([55.9, 56, 69.9, 70, 89.9, 90, 100].map((x) => examGrade(x, g)), ['fail', 'satisfactory', 'satisfactory', 'good', 'good', 'excellent', 'excellent']);
 });
 
-test('Kripto Hack: parol, o\'z tezligida savollar, jarima, qutilar, buzib kirish, maqsadga yetganda yakun', async () => {
+test('Kiber-daftar: parol, o\'z tezligida savollar, jarima, qutilar, buzib kirish, maqsadga yetganda yakun', async () => {
   const M = require('../lib/modes');
   const step = async (k, pr) => { try { return await pr; } catch (e) { throw new Error('step ' + k + ': ' + e.message); } };
   const realOut = M.cryptoOutput;
@@ -976,7 +976,7 @@ test('Kripto Hack: parol, o\'z tezligida savollar, jarima, qutilar, buzib kirish
   assert.strictEqual(hk.options.length, 3);
   assert.ok(hk.options.includes(pwA));
   assert.ok(!hk.options.includes(pb.options[0]));
-  const hacked = next(a, 'cryptoHacked');
+  const hacked = next(a, 'cxBreached');
   const feed = next(host, 'cryptoFeed');
   const g = await call(b, 'crypto:guess', { i: hk.options.indexOf(pwA) });
   assert.ok(g.correct && g.amount >= 20 && g.amount <= 40, JSON.stringify(g));

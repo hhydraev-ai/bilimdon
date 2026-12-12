@@ -415,7 +415,7 @@ io.on('connection', (socket) => {
     r(g.chestTarget(socket.data.playerId, data && data.targetId));
   });
 
-  // Kripto Hack: o'yinchi amallari
+  // Kiber-daftar: o'yinchi amallari
   const cryptoAction = (event, fn) => socket.on(event, (data, ack) => {
     const r = reply(ack);
     const g = playerGame();
