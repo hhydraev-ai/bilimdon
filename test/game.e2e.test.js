@@ -908,7 +908,7 @@ test('Imtihon baholari: chegaralar', () => {
   assert.deepStrictEqual([55.9, 56, 69.9, 70, 89.9, 90, 100].map((x) => examGrade(x, g)), ['fail', 'satisfactory', 'satisfactory', 'good', 'good', 'excellent', 'excellent']);
 });
 
-test('Kiber-daftar: parol, o\'z tezligida savollar, jarima, qutilar, buzib kirish, maqsadga yetganda yakun', async () => {
+test('Seyf buzar: parol, o\'z tezligida savollar, jarima, qutilar, buzib kirish, maqsadga yetganda yakun', async () => {
   const M = require('../lib/modes');
   const step = async (k, pr) => { try { return await pr; } catch (e) { throw new Error('step ' + k + ': ' + e.message); } };
   const realOut = M.cryptoOutput;

@@ -662,8 +662,8 @@
   }
 
 
-  // ---------- Kiber-daftar (o'z tezligida) ----------
-  // Kiber-daftar: tungi daftar varag'i, terminal yozuvi. Bosqichlar serverdan keladi (d.stage).
+  // ---------- Seyf buzar (o'z tezligida) ----------
+  // Seyf buzar: tungi daftar varag'i, terminal yozuvi. Bosqichlar serverdan keladi (d.stage).
   const OUT_META = {
     none: { icon: 'cross-mark', key: 'cx.out.none' },
     c10: { icon: 'money-bag', key: 'cx.out.plus', n: 10 },

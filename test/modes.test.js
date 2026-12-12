@@ -85,7 +85,7 @@ test('Xazina sandiqlari: barcha natijalar chiqadi, oltin modda ehtimolliklari to
   ['g150', 'g300', 'g500', 'x2', 'x3', 'take10', 'take25', 'swap', 'lose', 'nothing'].forEach((k) => assert.ok(all.has(k), k));
 });
 
-test('Kiber-daftar: qutilar, ulush va parollar', () => {
+test('Seyf buzar: qutilar, ulush va parollar', () => {
   const all = new Set();
   for (let i = 0; i < 5000; i++) all.add(M.cryptoOutput());
   ['none', 'c10', 'c20', 'c30', 'c50', 'x2', 'x3', 'hack'].forEach((k) => assert.ok(all.has(k), k));

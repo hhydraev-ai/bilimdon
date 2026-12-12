@@ -234,7 +234,7 @@
       h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.examReview, onchange: (e) => { opts.examReview = e.target.checked; } }), t('exam.review')));
   }
 
-  // ---------- Kiber-daftar sozlamalari ----------
+  // ---------- Seyf buzar sozlamalari ----------
   function cryptoSettings(opts) {
     const minutesRow = h('label', { class: 'num-field' }, h('span', {}, t('cx.set.minutes')),
       h('select', { onchange: (e) => { opts.cryptoMinutes = Number(e.target.value); } }, [3, 5, 7, 10, 12, 15, 20, 25, 30].map((m) => h('option', { value: m, selected: m === opts.cryptoMinutes }, t('exam.minN', { n: m })))));
@@ -257,7 +257,7 @@
     return box;
   }
 
-  // ---------- Kiber-daftar: katta ekran ----------
+  // ---------- Seyf buzar: katta ekran ----------
   let cryptoUI = null; // { key, root, update }
   function renderCryptoHost(d) {
     const key = d.endsAt + '|' + d.goal + '|' + I18N.lang;
