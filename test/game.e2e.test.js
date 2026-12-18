@@ -972,7 +972,7 @@ test('Seyf buzar: parol, o\'z tezligida savollar, jarima, qutilar, buzib kirish,
   assert.ok(qa.q && qa.q.text);
 
   // Xato javob → jarima, darhol davom etib bo'lmaydi
-  const wrong = (q) => (q.type === 'truefalse' ? false : q.type === 'quiz' ? [q.options.find((o) => o.text !== 'Toshkent' && !['2', '7'].includes(o.text)).id] : q.type === 'type' ? 'yuz' : q.type === 'slider' ? 1 : q.type === 'pin' ? { x: 0.05, y: 0.05 } : [3, 2, 1, 0]);
+  const wrong = (q) => (q.type === 'truefalse' ? false : q.type === 'quiz' ? [q.options.find((o) => o.text !== 'Toshkent' && !['2', '7'].includes(o.text)).id] : q.type === 'type' ? 'yuz' : q.type === 'slider' ? q.min : q.type === 'pin' ? { x: 0.05, y: 0.05 } : [3, 2, 1, 0]);
   const r1 = await call(a, 'crypto:answer', { answer: wrong(qa.q) });
   assert.strictEqual(r1.correct, false);
   const res1 = await step(4, next(a, 'phase', (d) => d.stage === 'result'));
