@@ -243,7 +243,7 @@ test("tekshiruv: model belgilagan takror/xato savollar olib tashlanib, o'rniga y
   let n = 0;
   ai._setMock((kind, user) => {
     kinds.push(kind);
-    if (kind === 'review') return JSON.stringify({ flag: [{ i: 2, why: 'dup' }, { i: 5, why: 'wrong' }, { i: 99, why: 'dup' }] });
+    if (kind === "review") return JSON.stringify({ items: [{ i: 0, fact: "a", correct: true, inScope: true, dupOf: null }, { i: 2, fact: "b", correct: true, inScope: true, dupOf: 0 }, { i: 5, fact: "c", correct: false, inScope: true, dupOf: null }, { i: 99, correct: false }] });
     const want = Number(user.match(/Number of questions: (\d+)/)[1]);
     if (kinds.filter((k) => k === 'generate').length === 2) assert.match(user, /Savol raqam 3 /, "olib tashlangan savol qayta so'ralmaydi");
     return JSON.stringify({ title: 'T', questions: Array.from({ length: want }, () => ({ type: 'quiz', text: `Savol raqam ${++n} haqida`, options: ['x' + n, 'y' + n], correct: [0], time: 20 })) });
@@ -255,6 +255,7 @@ test("tekshiruv: model belgilagan takror/xato savollar olib tashlanib, o'rniga y
     const texts = r.questions.map((q) => q.text);
     assert.ok(!texts.includes('Savol raqam 3 haqida') && !texts.includes('Savol raqam 6 haqida'));
     assert.ok(texts.includes('Savol raqam 9 haqida') && texts.includes('Savol raqam 10 haqida'));
+    assert.deepStrictEqual(r.review, { checked: 8, replaced: 2, why: { dup: 1, wrong: 1 } });
   } finally {
     ai._setMock(null);
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
