@@ -261,6 +261,46 @@ test("jamoaviy rejim: jamoalarga teng taqsimlash va jamoa bali", async () => {
   ps.forEach((p) => p.close());
 });
 
+test("jamoalar: o'qituvchi nomlari, o'quvchi jamoani o'zi tanlaydi va lobbida almashtiradi", async () => {
+  const quizId = await sampleQuizId();
+  const host = client();
+  const created = await call(host, 'host:create', { quizId, options: { mode: 'team', teams: 3, teamNames: ['  Anatomlar ', '<b>X</b>', ''], teamPick: 'choose' } });
+  const { pin } = created;
+  assert.deepStrictEqual(created.opts.teamNames, ['Anatomlar', 'bX/b', '']);
+  const info = await fetch(base + '/api/game/' + pin).then((r) => r.json());
+  assert.deepStrictEqual(info.teams, { n: 3, names: ['Anatomlar', 'bX/b', ''], pick: 'choose', counts: [0, 0, 0] });
+  const ps = [client(), client(), client()];
+  const j = [];
+  for (let i = 0; i < 3; i++) j.push(await call(ps[i], 'player:join', { pin, name: 'T' + i, team: 2 }));
+  assert.deepStrictEqual(j.map((r) => r.team), [2, 2, 2], "hammasi o'zi tanlagan jamoada");
+  assert.deepStrictEqual(j[0].teamNames, ['Anatomlar', 'bX/b', '']);
+  assert.strictEqual(j[0].teamPick, 'choose');
+  const bad = await call(ps[0], 'player:team', { team: 7 });
+  assert.strictEqual(bad.error, 'badTeam');
+  const lobby = next(host, 'lobby', (d) => d.players.some((p) => p.name === 'T0' && p.team === 0));
+  const sw = await call(ps[0], 'player:team', { team: 0 });
+  assert.deepStrictEqual(sw, { ok: true, team: 0 });
+  await lobby;
+  const info2 = await fetch(base + '/api/game/' + pin).then((r) => r.json());
+  assert.deepStrictEqual(info2.teams.counts, [1, 0, 2]);
+  await call(host, 'host:start');
+  const late = await call(ps[1], 'player:team', { team: 1 });
+  assert.strictEqual(late.error, 'started', "o'yin boshlangach jamoa almashmaydi");
+  host.close();
+  ps.forEach((p) => p.close());
+
+  // "Sayt teng bo'ladi": o'quvchi tanlovi e'tiborga olinmaydi
+  const host2 = client();
+  const { pin: pin2 } = await call(host2, 'host:create', { quizId, options: { mode: 'team', teams: 2, teamPick: 'auto' } });
+  const qs = [client(), client()];
+  const k = [];
+  for (let i = 0; i < 2; i++) k.push((await call(qs[i], 'player:join', { pin: pin2, name: 'A' + i, team: 1 })).team);
+  assert.deepStrictEqual(k.sort(), [0, 1]);
+  assert.strictEqual((await call(qs[0], 'player:team', { team: 1 })).error, 'teamFixed');
+  host2.close();
+  qs.forEach((p) => p.close());
+});
+
 test("mustaqil rejim: o'z tezligida, darhol to'g'ri javob, kech qo'shilish", async () => {
   const quizId = await sampleQuizId();
   const host = client();

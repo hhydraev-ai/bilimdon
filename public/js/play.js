@@ -116,12 +116,24 @@
         type: 'button', role: 'radio', 'aria-checked': pick.lang === l, class: pick.lang === l ? 'on' : '',
         onclick: () => { pick.lang = l; I18N.setLang(l); },
       }, t('langName.' + l), h('small', {}, { uz: "O'zbekcha", ru: 'Русский', en: 'English' }[l]))));
-      const form = h('form', { class: 'card join-card', onsubmit: (e) => { e.preventDefault(); goFullscreen(info.guard); join(pin, input.value, pick, msg, submit); } },
+      // Jamoaviy o'yin: o'quvchi jamoasini o'zi tanlaydi
+      const ti = info.teams;
+      if (ti) window.TEAM_NAMES = ti.names;
+      const choosing = ti && ti.pick === 'choose';
+      if (choosing && !(Number.isInteger(pick.team) && pick.team < ti.n)) pick.team = null;
+      const teamGrid = choosing ? teamPicker(ti.n, () => pick.team, (i) => { pick.team = i; msg.textContent = ''; }, ti.counts) : null;
+      const form = h('form', { class: 'card join-card', onsubmit: (e) => {
+        e.preventDefault();
+        if (choosing && pick.team === null) { msg.textContent = t('err.noTeam'); teamGrid.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+        goFullscreen(info.guard); join(pin, input.value, pick, msg, submit);
+      } },
         h('p', { class: 'game-title' }, title || ''),
         mode ? h('p', { class: 'muted small', style: { textAlign: 'center', margin: 0 } }, t('modeName.' + mode)) : null,
         h('div', { class: 'row' }, input, dice),
         h('p', { class: 'small', style: { margin: 0, fontWeight: 700 } }, t('qLang')),
         langs,
+        choosing ? h('p', { class: 'small', style: { margin: 0, fontWeight: 700 } }, t('teams.pick')) : null,
+        teamGrid,
         h('p', { class: 'small', style: { margin: 0, fontWeight: 700 } }, t('pickAvatar')),
         grid, colors, submit, msg);
       frame('join', [form, h('button', { class: 'host-link linklike', onclick: () => renderJoin() }, t('otherPin'))], { bar: false });
@@ -135,7 +147,7 @@
     btn.disabled = true;
     localStorage.setItem('bd.avatar', JSON.stringify({ a: avatar.a, c: avatar.c, lang: avatar.lang }));
     connect();
-    socket.emit('player:join', { pin, name, avatar: { a: avatar.a, c: avatar.c }, lang: avatar.lang }, (r) => {
+    socket.emit('player:join', { pin, name, avatar: { a: avatar.a, c: avatar.c }, lang: avatar.lang, team: avatar.team }, (r) => {
       btn.disabled = false;
       if (!r || r.error) { msg.textContent = t('err.' + ((r && r.error) || 'network')); return; }
       me = { pin, token: r.token, score: 0, ...pickInfo(r) };
@@ -147,7 +159,24 @@
       renderLobby();
     });
   }
-  const pickInfo = (r) => ({ playerId: r.playerId, name: r.name, team: r.team, mode: r.mode, title: r.title, avatar: r.avatar, theme: r.theme, lives: r.lives, powerups: r.powerups, lang: r.lang, guard: r.guard });
+  // Jamoa tugmalari: rangli, nomi va a'zolar soni bilan
+  function teamPicker(n, get, set, counts) {
+    const box = h('div', { class: 'team-pick', role: 'radiogroup', 'aria-label': t('teams.pick') });
+    const draw = () => {
+      clear(box);
+      for (let i = 0; i < n; i++) {
+        const on = get() === i;
+        box.append(h('button', {
+          type: 'button', role: 'radio', 'aria-checked': String(on), class: 'team-opt' + (on ? ' on' : ''),
+          style: { '--tc': COLORS[i % 6] },
+          onclick: () => { set(i); draw(); },
+        }, h('b', {}, t('team.' + i)), counts ? h('small', {}, t('teams.members', { n: counts[i] || 0 })) : null));
+      }
+    };
+    draw();
+    return box;
+  }
+  const pickInfo = (r) => { if (r.teamNames) window.TEAM_NAMES = r.teamNames; return ({ teams: r.teams, teamPick: r.teamPick, playerId: r.playerId, name: r.name, team: r.team, mode: r.mode, title: r.title, avatar: r.avatar, theme: r.theme, lives: r.lives, powerups: r.powerups, lang: r.lang, guard: r.guard }); };
 
   // ---------- halol o'yin ----------
   // Sayt telefonning skrinshot yoki ekran yordamchisini o'chira olmaydi. Lekin o'quvchi savol paytida
@@ -242,6 +271,16 @@
       h('h1', {}, t('youAreIn')),
       h('p', { class: 'muted' }, t('seeName')),
       me.team !== null && me.team !== undefined ? h('p', {}, t('yourTeam'), ' ', teamChip(me.team)) : null,
+      me.team !== null && me.team !== undefined && me.teamPick === 'choose' && me.teams > 1 ? h('details', { class: 'team-switch' },
+        h('summary', {}, t('teams.change')),
+        h('p', { class: 'muted small' }, t('teams.changeHint')),
+        teamPicker(me.teams, () => me.team, (i) => {
+          if (i === me.team) return;
+          socket.emit('player:team', { team: i }, (r) => {
+            if (!r || r.error) { toast(t('err.' + ((r && r.error) || 'network')), 'bad'); return; }
+            me.team = r.team; save(); FX.vibrate(30); renderLobby();
+          });
+        })) : null,
       me.mode === 'survival' ? hearts(me.lives ?? 3, 3, 'big-hearts') : null,
       h('p', { class: 'mode-note' }, t('mode.' + me.mode)),
       me.powerups ? h('p', { class: 'mode-note' }, h('span', { html: ART.icon('gem-stone', 22) }), ' ', t('cardsIntro')) : null,

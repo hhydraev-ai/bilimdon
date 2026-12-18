@@ -59,6 +59,7 @@
   }
 
   function body(d) {
+    if (d.teamNames) window.TEAM_NAMES = d.teamNames;
     const sum = d.summary || [];
     const all = d.all || [];
     const scoredQs = sum.map((s, i) => ({ s, i })).filter((x) => x.s.scored);

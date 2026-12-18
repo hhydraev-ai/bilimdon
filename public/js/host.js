@@ -100,16 +100,14 @@
     // Standart sozlamalar: variantlarni aralashtirish, seriya bonusi, kech qo'shilish va matnni telefonda ko'rsatish yoqilgan.
     // O'qituvchi o'zgartirsa, keyingi o'yinlarda uning tanlovi eslab qolinadi.
     const KEEP = HOST_KEEP;
-    const opts = { mode: 'classic', teams: 2, showOnDevices: true, shuffle: true, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8,
+    const opts = { mode: 'classic', teams: 2, teamNames: [], teamPick: 'choose', showOnDevices: true, shuffle: true, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8,
       examMinutes: 10, examCount: 0, examGrades: { pass: 56, good: 70, excellent: 90 }, examReview: false,
       cryptoEnd: 'time', cryptoMinutes: 7, cryptoGoal: 1000, cryptoPenalty: 5, cryptoShowCorrect: true };
     try { const saved = JSON.parse(localStorage.getItem('qz.hostOpts') || '{}'); KEEP.forEach((k) => { if (k in saved && typeof saved[k] === typeof opts[k]) opts[k] = saved[k]; }); } catch (e) { /* xotira yo'q */ }
 
     FX.applyTheme(opts.theme, { bgImage: quiz.bgImage });
     render(() => {
-      const teamsRow = h('label', { class: 'opt-row teams-row' }, t('teamCount'),
-        h('select', { onchange: (e) => { opts.teams = Number(e.target.value); } },
-          [2, 3, 4, 5, 6].map((n) => h('option', { value: n, selected: n === opts.teams }, n))));
+      const teamsRow = teamSettings(opts);
       const liveOnly = h('div', {});
       const examBox = examSettings(quiz, opts);
       const cryptoBox = cryptoSettings(opts);
@@ -178,9 +176,9 @@
         cards,
         examBox,
         cryptoBox,
+        teamsRow,
         h('div', { class: 'card opts' },
           h('h3', {}, t('options')),
-          teamsRow,
           (() => { const el = toggle('shuffle', t('opt.shuffle')); gameOnly.push(el); return el; })(),
           (() => { const el = toggle('streak', t('opt.streak')); gameOnly.push(el); return el; })(),
           toggle('lateJoin', t('opt.lateJoin')),
@@ -232,6 +230,40 @@
       h('div', { class: 'exam-row' }, numIn('pass', t('exam.fromSat')), numIn('good', t('exam.fromGood')), numIn('excellent', t('exam.fromExc'))),
       scale, err,
       h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.examReview, onchange: (e) => { opts.examReview = e.target.checked; } }), t('exam.review')));
+  }
+
+  // ---------- Jamoalar: soni, nomlari, kim tanlaydi ----------
+  function teamSettings(opts) {
+    if (!Array.isArray(opts.teamNames)) opts.teamNames = [];
+    const names = h('div', { class: 'team-names' });
+    const drawNames = () => {
+      clear(names);
+      for (let i = 0; i < opts.teams; i++) {
+        names.append(h('label', { class: 'team-name-field' },
+          h('span', { class: 'team-dot', style: { background: COLORS[i % 6] }, 'aria-hidden': 'true' }),
+          h('input', {
+            type: 'text', maxlength: 24, value: opts.teamNames[i] || '', placeholder: t('team.' + i),
+            'aria-label': t('teams.nameN', { n: i + 1 }),
+            oninput: (e) => { opts.teamNames[i] = e.target.value; },
+          })));
+      }
+    };
+    const pickCard = (key, icon, label, hint) => h('button', { type: 'button', class: 'end-card' + (opts.teamPick === key ? ' on' : ''), 'aria-pressed': String(opts.teamPick === key),
+      onclick: (e) => { opts.teamPick = key; [...e.currentTarget.parentNode.children].forEach((b) => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); } },
+    ic(icon, 30), h('b', {}, label), h('small', {}, hint));
+    drawNames();
+    return h('div', { class: 'card opts team-opts' },
+      h('h3', { class: 'ih' }, ic('handshake', 30), t('teams.title')),
+      h('label', { class: 'num-field' }, h('span', {}, t('teamCount')),
+        h('select', { onchange: (e) => { opts.teams = Number(e.target.value); drawNames(); } },
+          [2, 3, 4, 5, 6].map((n) => h('option', { value: n, selected: n === opts.teams }, n)))),
+      h('h4', {}, t('teams.names')),
+      names,
+      h('p', { class: 'muted small' }, t('teams.namesHint')),
+      h('h4', {}, t('teams.who')),
+      h('div', { class: 'end-cards' },
+        pickCard('choose', 'bullseye', t('teams.choose'), t('teams.chooseHint')),
+        pickCard('auto', 'game-die', t('teams.auto'), t('teams.autoHint'))));
   }
 
   // ---------- Seyf buzar sozlamalari ----------
@@ -439,6 +471,7 @@
   }
 
   function applyLook() {
+    if (game && game.opts) window.TEAM_NAMES = game.opts.teamNames || null;
     if (game && game.opts) FX.applyTheme(game.opts.theme, game.look);
   }
 
@@ -525,7 +558,7 @@
     });
   }
 
-  const HOST_KEEP = ['showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music', 'examMinutes', 'examCount', 'examGrades', 'examReview', 'cryptoEnd', 'cryptoMinutes', 'cryptoGoal', 'cryptoPenalty', 'cryptoShowCorrect'];
+  const HOST_KEEP = ['teams', 'teamNames', 'teamPick', 'showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music', 'examMinutes', 'examCount', 'examGrades', 'examReview', 'cryptoEnd', 'cryptoMinutes', 'cryptoGoal', 'cryptoPenalty', 'cryptoShowCorrect'];
   function rememberOpts(opts) { try { localStorage.setItem('qz.hostOpts', JSON.stringify(Object.fromEntries(HOST_KEEP.map((k) => [k, opts[k]])))); } catch (e) { /* xotira yo'q */ } }
   function create(quiz, opts, btn) {
     sound.unlock();
@@ -564,7 +597,7 @@
         onclick: () => { if (confirm(t('kickConfirm', { name: p.name }))) emit('host:kick', { playerId: p.id }); },
       }, av(p.avatar, 34), p.name, p.lang ? h('small', { class: 'chip-lang' }, p.lang.toUpperCase()) : null, p.away ? h('span', { class: 'cheat-badge', title: t('guard.awayCount') }, p.away) : null))
       : h('div', { class: 'lobby-empty' }, h('span', { html: window.STICKERS ? STICKERS.zaru(150, 'hi') : '' }), h('p', { class: 'muted waiting' }, t('waitingPlayers'))));
-    const teams = game.opts.mode === 'team'
+    const teams = ['team', 'map'].includes(game.opts.mode)
       ? h('div', { class: 'team-legend' }, Array.from({ length: game.opts.teams }, (_, i) => h('span', { class: 'team-chip', style: { background: COLORS[i % 6] } }, t('team.' + i), ' · ', players.filter((p) => p.team === i).length)))
       : null;
     frame('lobby-host', h('div', { class: 'lobby' },

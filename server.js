@@ -249,7 +249,7 @@ const games = new Map();
 app.get('/api/game/:pin', (req, res) => {
   const g = games.get(String(req.params.pin));
   if (!g) return res.json({ exists: false });
-  res.json({ exists: true, title: g.title, error: g.canJoin(), theme: g.opts.theme, mode: g.opts.mode, sourceLang: g.sourceLang, langs: [g.sourceLang, ...Object.keys(g.variants)], showOnDevices: g.opts.showOnDevices, guard: g.opts.guard });
+  res.json({ exists: true, title: g.title, error: g.canJoin(), theme: g.opts.theme, mode: g.opts.mode, sourceLang: g.sourceLang, langs: [g.sourceLang, ...Object.keys(g.variants)], showOnDevices: g.opts.showOnDevices, guard: g.opts.guard, teams: g.teamInfo() });
 });
 
 // ---------- tarmoq manzili ----------
@@ -366,7 +366,7 @@ io.on('connection', (socket) => {
     joinTries.push(now);
     const g = games.get(String(data?.pin || ''));
     if (!g) return r({ error: 'noGame' });
-    const res = g.join(socket.id, data.name, data.avatar, data.lang);
+    const res = g.join(socket.id, data.name, data.avatar, data.lang, data.team);
     if (res.error) return r(res);
     socket.join(g.room);
     socket.data = { role: 'player', pin: g.pin, playerId: res.player.id };
@@ -385,6 +385,13 @@ io.on('connection', (socket) => {
     socket.data = { role: 'player', pin: g.pin, playerId: p.id };
     r({ ok: true, ...g.joinInfo(p) });
     socket.emit('phase', g.resumePayload(p));
+  });
+
+  socket.on('player:team', (data, ack) => {
+    const r = reply(ack);
+    const g = playerGame();
+    if (!g) return r({ error: 'noGame' });
+    r(g.setTeam(socket.data.playerId, data?.team));
   });
 
   socket.on('player:answer', (data, ack) => {
