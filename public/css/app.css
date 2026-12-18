@@ -1515,3 +1515,19 @@ html:has(.cx-screen), html:has(.crypto-host) { background: #0d1530 !important; }
 .team-switch { width: min(100%, 360px); text-align: left; margin: 4px auto; }
 .team-switch summary { cursor: pointer; font-weight: 800; text-align: center; padding: 6px; }
 .team-switch .team-pick { margin-top: 6px; }
+
+/* ---------- Hazil gaplar ---------- */
+.humor-opts { margin-top: 14px; }
+.quip { position: relative; max-width: 330px; margin: 6px auto; padding: 12px 16px; border-radius: 16px; background: #fff; color: #1b1f3b !important; font-weight: 800; font-size: 1.08rem; line-height: 1.3; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.18); transform: rotate(-1.5deg); animation: quip-pop .45s cubic-bezier(.2,1.6,.4,1) both; }
+.quip::after { content: ''; position: absolute; top: -9px; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.quip-bad { border: 2px dashed #c62f2f; }
+.quip-good { border: 2px solid #1f9d55; transform: rotate(1.5deg); }
+@keyframes quip-pop { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
+.quip-title { margin: 10px auto; max-width: 320px; padding: 12px 16px; border-radius: 18px; background: #fff; color: #1b1f3b; box-shadow: 0 4px 0 rgba(0,0,0,.15); display: flex; flex-direction: column; align-items: center; gap: 2px; transform: rotate(-1deg); }
+.quip-title small { color: #6b7085; font-weight: 700; font-size: .78rem; }
+.quip-title b { font-size: 1.5rem; font-weight: 900; }
+.quip-title p { margin: 4px 0; font-weight: 700; text-align: center; color: #1b1f3b !important; }
+.quip-title.tier-0 b { color: #1f9d55; } .quip-title.tier-1 b { color: #2a4fc4; } .quip-title.tier-2 b { color: #c27c00; } .quip-title.tier-3 b, .quip-title.tier-4 b { color: #c62f2f; }
+.class-quip { margin: 6px auto 10px; padding: 10px 22px; width: fit-content; max-width: 90%; border-radius: 14px; background: #fff3c4; color: #1b1f3b; font-size: clamp(1.2rem, 2.4vw, 2rem); font-weight: 900; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,.15); transform: rotate(-1deg); animation: quip-pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.class-quip.good { background: #d9f7e5; }
+@media (prefers-reduced-motion: reduce) { .quip, .class-quip { animation: none; } }

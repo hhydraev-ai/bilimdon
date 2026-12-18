@@ -100,7 +100,7 @@
     // Standart sozlamalar: variantlarni aralashtirish, seriya bonusi, kech qo'shilish va matnni telefonda ko'rsatish yoqilgan.
     // O'qituvchi o'zgartirsa, keyingi o'yinlarda uning tanlovi eslab qolinadi.
     const KEEP = HOST_KEEP;
-    const opts = { mode: 'classic', teams: 2, teamNames: [], teamPick: 'choose', showOnDevices: true, shuffle: true, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8,
+    const opts = { mode: 'classic', teams: 2, teamNames: [], teamPick: 'choose', humor: 'spicy', showOnDevices: true, shuffle: true, streak: true, lateJoin: true, theme: quiz.theme || 'default', music: 'calm', powerups: false, chests: false, guard: 'block', autoplay: false, autoDelay: 8,
       examMinutes: 10, examCount: 0, examGrades: { pass: 56, good: 70, excellent: 90 }, examReview: false,
       cryptoEnd: 'time', cryptoMinutes: 7, cryptoGoal: 1000, cryptoPenalty: 5, cryptoShowCorrect: true };
     try { const saved = JSON.parse(localStorage.getItem('qz.hostOpts') || '{}'); KEEP.forEach((k) => { if (k in saved && typeof saved[k] === typeof opts[k]) opts[k] = saved[k]; }); } catch (e) { /* xotira yo'q */ }
@@ -165,7 +165,8 @@
           h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.autoplay, onchange: (e) => { opts.autoplay = e.target.checked; } }), t('auto.opt')),
           h('select', { 'aria-label': t('auto.delay'), onchange: (e) => { opts.autoDelay = Number(e.target.value); } },
             AUTO_DELAYS.map((n) => h('option', { value: n, selected: n === opts.autoDelay }, t('auto.after', { n }))))),
-        h('p', { class: 'muted small auto-hint' }, t('auto.hint')));
+        h('p', { class: 'muted small auto-hint' }, t('auto.hint')),
+        humorSettings(opts));
       frame('setup', h('div', { class: 'setup' },
         h('div', { class: 'setup-head' },
           h('p', { class: 'muted' }, t('youHost')),
@@ -230,6 +231,17 @@
       h('div', { class: 'exam-row' }, numIn('pass', t('exam.fromSat')), numIn('good', t('exam.fromGood')), numIn('excellent', t('exam.fromExc'))),
       scale, err,
       h('label', { class: 'opt-row' }, h('input', { type: 'checkbox', checked: opts.examReview, onchange: (e) => { opts.examReview = e.target.checked; } }), t('exam.review')));
+  }
+
+  // ---------- Hazil gaplar: achchiq / yumshoq / o'chirilgan ----------
+  function humorSettings(opts) {
+    const card = (key, icon) => h('button', { type: 'button', class: 'end-card' + (opts.humor === key ? ' on' : ''), 'aria-pressed': String(opts.humor === key),
+      onclick: (e) => { opts.humor = key; [...e.currentTarget.parentNode.children].forEach((b) => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); } },
+    ic(icon, 30), h('b', {}, t('humor.' + key)), h('small', {}, t('humor.' + key + 'Ex')));
+    return h('div', { class: 'humor-opts team-opts' },
+      h('h3', { class: 'ih' }, ic('party-popper', 30), t('humor.title')),
+      h('p', { class: 'muted small' }, t('humor.lead')),
+      h('div', { class: 'end-cards' }, card('spicy', 'fire'), card('soft', 'sunflower'), card('off', 'cross-mark')));
   }
 
   // ---------- Jamoalar: soni, nomlari, kim tanlaydi ----------
@@ -558,7 +570,7 @@
     });
   }
 
-  const HOST_KEEP = ['teams', 'teamNames', 'teamPick', 'showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music', 'examMinutes', 'examCount', 'examGrades', 'examReview', 'cryptoEnd', 'cryptoMinutes', 'cryptoGoal', 'cryptoPenalty', 'cryptoShowCorrect'];
+  const HOST_KEEP = ['teams', 'teamNames', 'teamPick', 'humor', 'showOnDevices', 'shuffle', 'streak', 'lateJoin', 'powerups', 'chests', 'guard', 'autoplay', 'autoDelay', 'music', 'examMinutes', 'examCount', 'examGrades', 'examReview', 'cryptoEnd', 'cryptoMinutes', 'cryptoGoal', 'cryptoPenalty', 'cryptoShowCorrect'];
   function rememberOpts(opts) { try { localStorage.setItem('qz.hostOpts', JSON.stringify(Object.fromEntries(HOST_KEEP.map((k) => [k, opts[k]])))); } catch (e) { /* xotira yo'q */ } }
   function create(quiz, opts, btn) {
     sound.unlock();
@@ -763,8 +775,19 @@
         h('h1', { class: 'qtitle' }, q.text || ''),
         h('button', { class: 'btn btn-accent', onclick: () => emit('host:next') }, nextLabel)),
       h('p', { class: 'result-summary' }, t('nAnswered', { n: s.answered }), scored ? ' · ' + t('nCorrect', { n: s.correct }) : ''),
+      classQuip(d, s),
       modeInfoLine(d),
       viz), [endBtn()]);
+  }
+
+  // Butun sinf natijasiga qarab hazil gap (aniq o'quvchi ustidan kulmaydi — faqat maqtaydi)
+  function classQuip(d, s) {
+    if (!window.QUIPS || !d.humor || d.humor === 'off' || !(d.eligible >= 2)) return null;
+    let line = null;
+    if (s.correct === d.eligible) line = QUIPS.classLine(d.humor, 'all');
+    else if (d.solo) line = QUIPS.classLine(d.humor, 'solo', { name: d.solo });
+    else if (s.correct / d.eligible < 0.25) line = QUIPS.classLine(d.humor, 'bad');
+    return line ? h('p', { class: 'class-quip' + (s.correct === d.eligible || d.solo ? ' good' : '') }, line) : null;
   }
 
   function bars(items) {

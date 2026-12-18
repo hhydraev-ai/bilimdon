@@ -418,6 +418,42 @@ async function playQuestion(host, ps, answers) {
   return { hq, pq, res, pres };
 }
 
+test("hazil gaplar: ketma-ket xato/to'g'ri seriyasi, qaytish, yolg'iz qahramon va xatolar soni", async () => {
+  const { host, ps } = await startGame({ mode: 'classic' }, ['Ali', 'Vali', 'Gani']);
+  const adv = async () => { await call(host, 'host:next'); await next(host, 'phase', (d) => d.phase === 'scoreboard'); await call(host, 'host:next'); };
+  // 1-savol: faqat Gani topadi
+  let { res, pres } = await playQuestion(host, ps, [false, false, true]);
+  assert.strictEqual(res.humor, 'spicy', 'standart — achchiq');
+  assert.strictEqual(res.eligible, 3);
+  assert.strictEqual(res.solo, 'Gani');
+  assert.deepStrictEqual(pres.map((x) => [x.wrongRun, x.rightRun, x.comeback]), [[1, 0, 0], [1, 0, 0], [0, 1, 0]]);
+  await adv();
+  // 2-savol: Ali yana xato, Vali javob bermaydi (xato hisoblanadi)
+  ({ res, pres } = await playQuestion(host, ps, [false, null, true]));
+  assert.strictEqual(res.solo, 'Gani');
+  assert.deepStrictEqual(pres.map((x) => [x.wrongRun, x.rightRun]), [[2, 0], [2, 0], [0, 2]]);
+  await adv();
+  // 3-savol: Ali qaytadi (2 xatodan keyin), hamma to'g'ri
+  ({ res, pres } = await playQuestion(host, ps, [true, true, true]));
+  assert.strictEqual(res.solo, null);
+  assert.strictEqual(pres[0].comeback, 2);
+  assert.strictEqual(pres[0].wrongRun, 0);
+  assert.strictEqual(pres[2].rightRun, 3);
+  await call(host, 'host:end');
+  const pods = await Promise.all(ps.map((p) => next(p, 'phase', (d) => d.phase === 'podium')));
+  assert.deepStrictEqual(pods.map((x) => x.mistakes), [2, 2, 0]);
+  assert.strictEqual(pods[0].humor, 'spicy');
+  [host, ...ps].forEach((x) => x.close());
+});
+
+test("hazil gaplar: sozlama qiymatlari", () => {
+  const M = require("../lib/modes");
+  assert.strictEqual(M.normalizeOptions({}).humor, 'spicy');
+  assert.strictEqual(M.normalizeOptions({ humor: 'soft' }).humor, 'soft');
+  assert.strictEqual(M.normalizeOptions({ humor: 'off' }).humor, 'off');
+  assert.strictEqual(M.normalizeOptions({ humor: 'zahar' }).humor, 'spicy');
+});
+
 test("omon qolish: 3 jon, xato jon oladi, oxirgi qolgan g'olib", async () => {
   const { host, ps } = await startGame({ mode: 'survival' }, ['Tirik', 'Yiqilgan']);
   assert.strictEqual(ps[0].info.lives, 3);

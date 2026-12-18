@@ -566,6 +566,7 @@
       h('h1', {}, title),
       d.scored && d.ok ? pts : null,
       d.card ? h('p', { class: 'card-active' }, h('span', { html: ART.cardIcon(d.card, 24) }), ' ', t('cardWas.' + d.card)) : null,
+      quipFor(d),
       d.scored && d.streak >= 2 ? h('div', { class: 'streak' }, h('span', { class: 'streak-fire', html: ART.icon('fire', 28) }), ' ', t('streak', { n: d.streak })) : null,
     ];
     // Rejimga xos
@@ -590,6 +591,15 @@
     frame('result ' + cls, h('div', { class: 'center-msg' }, kids));
     if (d.scored && d.ok) FX.countUp(pts, 0, d.pts, 700), setTimeout(() => { pts.textContent = '+' + fmt(d.pts); }, 750);
     if (d.scored && d.ok && d.streak >= 3 && d.streak % 3 === 0) FX.confetti(1800, 0.4);
+  }
+
+  // Hazil gap: ketma-ket xato yoki to'g'ri javoblar soniga qarab
+  function quipFor(d) {
+    if (!window.QUIPS || !d.humor || d.humor === 'off' || !d.scored || d.spectator) return null;
+    let line = null;
+    let kind = 'bad';
+    if (d.ok) { kind = 'good'; line = d.comeback >= 2 ? QUIPS.comeback(d.humor, d.comeback) : QUIPS.right(d.humor, d.rightRun); } else line = QUIPS.wrong(d.humor, d.wrongRun);
+    return line ? h('p', { class: 'quip quip-' + kind }, line) : null;
   }
 
   // Mustaqil rejimda to'g'ri javobni ko'rsatish
@@ -1063,6 +1073,10 @@
       extra,
       h('p', { class: 'score-big' }, fmt(d.score), ' ', h('small', {}, t('points'))),
       h('p', {}, t('correctOf', { n: d.correct, total: d.totalScored })),
+      (() => {
+        const tt = window.QUIPS && typeof d.mistakes === 'number' ? QUIPS.title(d.humor, d.mistakes) : null;
+        return tt ? h('div', { class: 'quip-title tier-' + tt.tier }, h('small', {}, t('humor.yourTitle')), h('b', {}, tt.title), h('p', {}, tt.line), h('small', {}, t('humor.mistakesN', { n: d.mistakes }))) : null;
+      })(),
       d.teamRank ? h('p', {}, teamChip(d.team), ' ', t('teamPlace', { rank: d.teamRank })) : null,
       h('button', { class: 'btn btn-light', onclick: () => { forget(); renderJoin(); } }, t('playAgain'))));
     if (d.rank <= 3 || (d.boss && d.boss.defeated)) FX.confetti(4000, d.rank === 1 ? 1 : 0.6);
