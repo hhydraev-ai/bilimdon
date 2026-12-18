@@ -243,7 +243,7 @@ test("tekshiruv: model belgilagan takror/xato savollar olib tashlanib, o'rniga y
   let n = 0;
   ai._setMock((kind, user) => {
     kinds.push(kind);
-    if (kind === "review") return JSON.stringify({ items: [{ i: 0, fact: "a", correct: true, inScope: true, dupOf: null }, { i: 2, fact: "b", correct: true, inScope: true, dupOf: 0 }, { i: 5, fact: "c", correct: false, inScope: true, dupOf: null }, { i: 99, correct: false }] });
+    if (kind === "review") return JSON.stringify({ items: [{ i: 0, fact: "a", correct: true, inScope: true, dupOf: null }, { i: 1, fact: "d", correct: true, inScope: true, dupOf: null }, { i: 3, fact: "e", correct: true, inScope: true }, { i: 2, fact: "b", correct: true, inScope: true, dupOf: 0 }, { i: 5, fact: "c", correct: false, inScope: true, dupOf: null }, { i: 99, correct: false }] });
     const want = Number(user.match(/Number of questions: (\d+)/)[1]);
     if (kinds.filter((k) => k === 'generate').length === 2) assert.match(user, /Savol raqam 3 /, "olib tashlangan savol qayta so'ralmaydi");
     return JSON.stringify({ title: 'T', questions: Array.from({ length: want }, () => ({ type: 'quiz', text: `Savol raqam ${++n} haqida`, options: ['x' + n, 'y' + n], correct: [0], time: 20 })) });
