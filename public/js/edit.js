@@ -127,6 +127,15 @@
       h('input', { type: 'checkbox', checked: picked.has(ty), onchange: (e) => { if (e.target.checked) picked.add(ty); else picked.delete(ty); e.target.parentElement.classList.toggle('on', e.target.checked); } }),
       UI.typeIcon(ty), t('type.' + ty))));
     const mode = h('select', {}, h('option', { value: 'append' }, t('ai.append')), h('option', { value: 'replace' }, t('ai.replace')));
+    // Sifat: tez (flash) yoki aniq (kuchliroq model) — tanlov eslab qolinadi
+    let quality = 'fast';
+    try { if (localStorage.getItem('qz.aiQuality') === 'accurate') quality = 'accurate'; } catch (e) { /* */ }
+    const qHint = h('small', { class: 'muted ai-q-hint' });
+    const qBtns = ['fast', 'accurate'].map((k) => h('button', { type: 'button', role: 'radio', class: 'ai-q-btn', onclick: () => { quality = k; try { localStorage.setItem('qz.aiQuality', k); } catch (e) { /* */ } drawQ(); } },
+      h('span', { html: ART.icon(k === 'fast' ? 'high-voltage' : 'bullseye', 20) }), t('ai.q.' + k)));
+    const drawQ = () => { qBtns.forEach((b, i) => { const on = ['fast', 'accurate'][i] === quality; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); qHint.textContent = t('ai.q.' + quality + 'Hint'); };
+    drawQ();
+    const qualityField = h('div', { class: 'field' }, t('ai.quality'), h('div', { class: 'ai-q', role: 'radiogroup', 'aria-label': t('ai.quality') }, qBtns), qHint);
     const status = h('p', { class: 'ai-status muted' });
     const go = h('button', { class: 'btn btn-accent btn-lg', onclick: async () => {
       if (!topic.value.trim() && !source.value.trim()) { status.textContent = t('err.aiNoTopic'); return; }
@@ -135,7 +144,7 @@
       status.textContent = t('ai.working');
       try {
         const want = Number(count.value);
-        const { job } = await api('POST', '/api/ai/generate', { async: true, topic: topic.value, level: level.value, count: want, difficulty: diff.value, lang: lang.value, notes: notes.value, source: source.value, types: [...picked] });
+        const { job } = await api('POST', '/api/ai/generate', { async: true, topic: topic.value, level: level.value, count: want, difficulty: diff.value, lang: lang.value, notes: notes.value, source: source.value, types: [...picked], quality });
         // Fon vazifasini so'rab turamiz: katta test bir necha daqiqa olishi mumkin
         const started = Date.now();
         let r = null;
@@ -182,7 +191,7 @@
       h('div', { class: 'field' }, t('ai.types'), types),
       f('notes', t('ai.notes'), notes),
       h('details', { class: 'ai-src' }, h('summary', {}, t('ai.fromText')), source),
-      h('div', { class: 'grid3' }, f('lang', t('ai.lang'), lang), f('mode', t('ai.where'), mode), h('div', {})),
+      h('div', { class: 'grid3' }, f('lang', t('ai.lang'), lang), f('mode', t('ai.where'), mode), qualityField),
       status,
       h('div', { class: 'ai-actions' }, h('button', { class: 'btn btn-ghost', onclick: () => overlay.remove() }, t('cancel')), go),
       h('p', { class: 'muted small' }, t('ai.check')));

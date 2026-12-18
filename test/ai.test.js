@@ -261,3 +261,25 @@ test("tekshiruv: model belgilagan takror/xato savollar olib tashlanib, o'rniga y
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
   }
 });
+
+test("sifat: 'Aniq' tanlansa so'rovlar kuchli rejimda ketadi, standart — tez", async () => {
+  const prev = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'mock';
+  const seen = [];
+  ai._setMock((kind, user, quality) => {
+    seen.push(`${kind}:${quality || 'fast'}`);
+    if (kind === 'review') return JSON.stringify({ items: [] });
+    const want = Number(user.match(/Number of questions: (\d+)/)[1]);
+    return JSON.stringify({ title: 'T', questions: Array.from({ length: want }, (_, i) => ({ type: 'quiz', text: `Sifat savoli ${seen.length}-${i} haqida`, options: ['x' + i, 'y' + i], correct: [0], time: 20 })) });
+  });
+  try {
+    await ai.generateQuiz({ topic: 'Yurak', count: 5, quality: 'accurate' });
+    assert.deepStrictEqual(seen, ['generate:accurate', 'review:fast']);
+    seen.length = 0;
+    await ai.generateQuiz({ topic: 'Yurak', count: 5, quality: 'zo\'r' });
+    assert.deepStrictEqual(seen, ['generate:fast', 'review:fast']);
+  } finally {
+    ai._setMock(null);
+    if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
+  }
+});
