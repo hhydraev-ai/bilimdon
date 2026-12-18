@@ -175,7 +175,7 @@ test("AI: faqat tanlangan savol turlari qaytadi (model boshqa tur yuborsa ham)",
   let n = 0;
   let prompt = '';
   ai._setMock((kind, user) => {
-    prompt = user;
+    if (kind === 'generate') prompt = user;
     const want = Number(user.match(/Number of questions: (\d+)/)[1]);
     const qs = [];
     for (let k = 0; k < want; k++) {
@@ -232,6 +232,31 @@ test("parallel tuzish: avval reja olinadi, har bo'lak o'z nuqtalarini oladi, fan
   } finally {
     ai._setMock(null);
     delete process.env.AI_MOCK_PARALLEL;
+    if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
+  }
+});
+
+test("tekshiruv: model belgilagan takror/xato savollar olib tashlanib, o'rniga yangilari tuziladi", async () => {
+  const prev = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'mock';
+  const kinds = [];
+  let n = 0;
+  ai._setMock((kind, user) => {
+    kinds.push(kind);
+    if (kind === 'review') return JSON.stringify({ flag: [{ i: 2, why: 'dup' }, { i: 5, why: 'wrong' }, { i: 99, why: 'dup' }] });
+    const want = Number(user.match(/Number of questions: (\d+)/)[1]);
+    if (kinds.filter((k) => k === 'generate').length === 2) assert.match(user, /Savol raqam 3 /, "olib tashlangan savol qayta so'ralmaydi");
+    return JSON.stringify({ title: 'T', questions: Array.from({ length: want }, () => ({ type: 'quiz', text: `Savol raqam ${++n} haqida`, options: ['x' + n, 'y' + n], correct: [0], time: 20 })) });
+  });
+  try {
+    const r = await ai.generateQuiz({ topic: 'Yurak', count: 8, lang: 'uz' });
+    assert.deepStrictEqual(kinds, ['generate', 'review', 'generate']);
+    assert.strictEqual(r.questions.length, 8);
+    const texts = r.questions.map((q) => q.text);
+    assert.ok(!texts.includes('Savol raqam 3 haqida') && !texts.includes('Savol raqam 6 haqida'));
+    assert.ok(texts.includes('Savol raqam 9 haqida') && texts.includes('Savol raqam 10 haqida'));
+  } finally {
+    ai._setMock(null);
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
   }
 });
