@@ -194,3 +194,44 @@ test("AI: faqat tanlangan savol turlari qaytadi (model boshqa tur yuborsa ham)",
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
   }
 });
+
+test("takror savollar: so'zlari o'zgartirilgan bir xil savol ham ushlanadi, boshqa savollar o'tadi", () => {
+  const Q = (text, extra = {}) => ({ type: 'quiz', text, options: ['Son suyagi', 'Tizza qopqog\'i', 'Katta boldir', 'Kichik boldir'], correct: [0], ...extra });
+  assert.ok(ai._sameFact(Q("Odam tanasidagi eng uzun suyak qaysi?"), Q("Odam tanasidagi eng uzun suyak qaysi hisoblanadi?")));
+  assert.ok(ai._sameFact(Q("Tanadagi eng uzun suyak qaysi?"), Q("Eng uzun suyak nomini toping")), 'bir xil javob + o\'xshash matn');
+  assert.ok(!ai._sameFact(Q("Son suyagining boshi qaysi bo'g'imni hosil qiladi?", { correct: [1] }), Q("Tanadagi eng uzun suyak qaysi?")));
+  assert.ok(!ai._sameFact({ type: 'truefalse', text: "Yurak to'rt kamerali", correct: true }, { type: 'truefalse', text: "O'pka arteriyasi venoz qon olib boradi", correct: true }));
+});
+
+test("parallel tuzish: avval reja olinadi, har bo'lak o'z nuqtalarini oladi, fan chegarasi aytiladi, takrorlar tushadi", async () => {
+  const prev = process.env.AI_PROVIDER;
+  process.env.AI_PROVIDER = 'mock';
+  process.env.AI_MOCK_PARALLEL = '1';
+  const calls = [];
+  let n = 0;
+  ai._setMock((kind, user) => {
+    calls.push({ kind, user });
+    if (kind === 'plan') return JSON.stringify({ discipline: 'anatomiya', points: Array.from({ length: 12 }, (_, i) => `Nuqta ${i + 1}: yurak qismi ${i + 1}`) });
+    const want = Number(user.match(/Number of questions: (\d+)/)[1]);
+    const qs = Array.from({ length: want }, () => ({ type: 'quiz', text: `Yurakning ${++n}-qismi nimadan iborat ${'abcdefghijklmnopqrstuvwxyz'[n]}${n}x?`, options: ['a' + n, 'b' + n], correct: [0], time: 20 }));
+    qs.push({ type: 'quiz', text: qs[0].text.replace('?', ' hisoblanadi?'), options: ['a', 'b'], correct: [0], time: 20 }); // so'zi o'zgargan takror
+    return JSON.stringify({ title: 'Yurak', questions: qs });
+  });
+  try {
+    const r = await ai.generateQuiz({ topic: 'Yurak anatomiyasi', count: 12, lang: 'uz' });
+    assert.strictEqual(r.questions.length, 12);
+    assert.strictEqual(calls[0].kind, 'plan');
+    assert.match(calls[0].user, /exactly 12 focus points/);
+    const gens = calls.filter((c) => c.kind === 'generate');
+    assert.strictEqual(gens.length, 2);
+    assert.match(gens[0].user, /1\. Nuqta 1:/);
+    assert.match(gens[1].user, /1\. Nuqta 7:/, "ikkinchi bo'lak o'zining nuqtalarini oladi");
+    assert.doesNotMatch(gens[0].user, /fibres|ground substance/, 'gistologiya misollari yo\'q');
+    const sys = await new Promise((res) => { ai._setMock((k, u) => { res(u); return '{}'; }); ai.generateQuiz({ topic: 'x', count: 1 }).catch(() => {}); });
+    assert.ok(sys);
+  } finally {
+    ai._setMock(null);
+    delete process.env.AI_MOCK_PARALLEL;
+    if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
+  }
+});

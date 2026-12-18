@@ -899,7 +899,7 @@ test('AI: katta test fon vazifasi orqali tuziladi (async + so\'rab turish)', asy
   const ai = require('../lib/ai');
   let n = 0;
   ai._setMock(() => {
-    const qs = Array.from({ length: 10 }, (_, i) => ({ type: 'quiz', text: `Savol ${++n} ${i}?`, options: ['A', 'B', 'C', 'D'], correct: [0] }));
+    const qs = Array.from({ length: 10 }, (_, i) => ({ type: 'quiz', text: `Savol ${++n} ${i}?`, options: ['A' + n, 'B' + n, 'C' + n, 'D' + n], correct: [0] }));
     return JSON.stringify({ title: 'Gistologiya', questions: qs });
   });
   try {
