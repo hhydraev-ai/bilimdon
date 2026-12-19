@@ -1538,3 +1538,31 @@ html:has(.cx-screen), html:has(.crypto-host) { background: #0d1530 !important; }
 .ai-q-btn.on { border-color: var(--ink); background: #fff7d6; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
 .ai-q-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ai-q-hint { display: block; margin-top: 4px; line-height: 1.3; }
+
+/* ---------- Memlar ---------- */
+.quip-wrap, .class-quip-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.meme { margin: 6px auto 2px; width: min(330px, 92%); background: #fff; color: #1b1f3b; border: 3px solid #1b1f3b; border-radius: 16px; box-shadow: 0 5px 0 rgba(0,0,0,.2); overflow: hidden; transform: rotate(1deg); animation: quip-pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.meme-tag { background: #1b1f3b; color: #fff; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; text-align: center; padding: 5px 10px; font-size: .95rem; line-height: 1.15; }
+.meme-body { display: grid; }
+.meme-duo .meme-body { grid-template-columns: 1fr 1fr; }
+.meme-duo .meme-panel + .meme-panel { border-left: 3px solid #1b1f3b; }
+.meme-panel { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 8px 8px 10px; gap: 4px; }
+.meme-pic img { width: 76px; height: 76px; }
+.meme-single .meme-pic img { width: 92px; height: 92px; }
+.meme-panel p { margin: 0; font-weight: 900; font-size: .9rem; line-height: 1.2; text-align: center; color: #1b1f3b !important; }
+.class-meme .meme { width: min(520px, 90%); transform: rotate(-1deg); }
+.class-meme .meme-tag { font-size: clamp(1rem, 1.8vw, 1.5rem); }
+.class-meme .meme-pic img { width: clamp(80px, 9vw, 130px); height: clamp(80px, 9vw, 130px); }
+.class-meme .meme-panel p { font-size: clamp(.95rem, 1.5vw, 1.3rem); }
+.podium-sum { margin: 10px 0; }
+@media (prefers-reduced-motion: reduce) { .meme { animation: none; } }
+/* Telefonda mem kartasi to'liq kenglikda; katta ekranda — ixcham, gap bilan bir qatorda (diagramma pastga surilmasin) */
+.quip-wrap > div { width: 100%; }
+.class-quip-wrap { flex-direction: row; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px auto 8px; max-width: 96%; }
+.class-quip-wrap .class-quip { margin: 0; }
+.class-meme .meme { width: auto; max-width: 340px; margin: 0; }
+.class-meme .meme-tag { font-size: clamp(.85rem, 1.3vw, 1.15rem); padding: 3px 10px; }
+.class-meme .meme-panel { flex-direction: row; padding: 6px 10px; gap: 8px; }
+.class-meme .meme-pic img { width: clamp(44px, 4.5vw, 64px); height: clamp(44px, 4.5vw, 64px); }
+.class-meme .meme-panel p { font-size: clamp(.8rem, 1.1vw, 1rem); text-align: left; }
+.podium-sum .class-meme .meme { max-width: 420px; }

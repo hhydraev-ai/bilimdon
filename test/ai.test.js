@@ -302,3 +302,26 @@ test("hazil gaplar: har darajada kamida 6 variant, bir xil gap xalta tugamagunch
   assert.ok(Q._data.uz.spicy.wrong[3].some((x) => /Miyya bormi, miyya/.test(x)));
   delete global.window; delete global.sessionStorage;
 });
+
+test("memlar: har holat uchun kamida 3 ta, rasmlari bor, yumshoq rejimda salbiy mem chiqmaydi", () => {
+  const fs = require('fs');
+  global.window = { I18N: { lang: 'uz' }, ART: { icon: (s) => `<img src="${s}">` } };
+  const store = {};
+  global.sessionStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  for (const f of ['quips.js', 'memes.js']) { delete require.cache[require.resolve('../public/js/' + f)]; require('../public/js/' + f); }
+  const { MEMES } = global.window;
+  const have = new Set(fs.readdirSync(__dirname + '/../public/img/3d').map((f) => f.replace('.webp', '')));
+  const kinds = {};
+  for (const m of MEMES._data) {
+    for (const p of m.p) { assert.ok(have.has(p.i), 'rasm yo\'q: ' + p.i); for (const l of ['uz', 'ru', 'en']) assert.ok(p.t[l], `${p.i} ${l}`); }
+    for (const k of m.k) kinds[k] = (kinds[k] || 0) + 1;
+  }
+  for (const k of ['wrong', 'right', 'streak', 'comeback', 'classAll', 'classGood', 'classMid', 'classWeak', 'classBad', 'classNone', 'solo']) assert.ok(kinds[k] >= 2, k + ': ' + kinds[k]);
+  assert.strictEqual(MEMES.pick('wrong', 'soft'), null);
+  assert.strictEqual(MEMES.pick('right', 'off'), null);
+  assert.match(MEMES.pick('solo', 'spicy', { name: '<Aziz>' }), /&lt;Aziz&gt;/, 'ism xavfsiz chiqadi');
+  const seen = new Set();
+  for (let i = 0; i < 10; i++) seen.add(MEMES.pick('right', 'spicy'));
+  assert.strictEqual(seen.size, 10, "to'g'ri javob memlari takrorlanmay chiqadi");
+  delete global.window; delete global.sessionStorage;
+});

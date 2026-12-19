@@ -30,15 +30,22 @@
         comeback: ["Voy-bo', kalla bor ekan-ku! 🎉", "Miyya yuklandi ✅ 100%", "Tirildi! 🧠⚡", "Ana endi gap boshqa! Kalla joyiga keldi.", "Ana! Miyya Wi-Fi'ga ulandi 📶", "Kalla ishladi! Tarixiy lahza — suratga oling 📸"],
         comebackBig: ["Mo''jiza! Tibbiyot bunday holatni tushuntirolmaydi 🩺", "Miyya ta'tildan qaytdi! Xush kelibsiz 🧳", "Shuncha xatodan keyin to'g'ri javob — qahramonlik!", "Kutganmidik? Yo'q. Lekin xursandmiz! 🙌", "Hamma qarsak! Kalla qaytib keldi 👏", "Qarang-a, miyya ta'tildan muddatidan oldin qaytibdi 🧳"],
         titles: [
-          { title: 'Professor', lines: ['Sizga savol emas, kafedra kerak 🎓', 'Bugun savollar sizdan qo\'rqib turdi.', 'Xatosiz! Kalla — oltin, miyya — brilliant 💎', 'Domla o\'rnini bo\'shatib qo\'ysinmi? 😏'] },
-          { title: 'Kalla', lines: ['Kalla bor, ozgina chang bosgan.', 'Deyarli mukammal. Deyarli 😉', 'Bir-ikki xato — bu shunchaki kamtarlik.', 'Miyya ishladi, faqat bir-ikki marta esnadi 🥱'] },
-          { title: 'Yarim kalla', lines: ['Yarmi ishladi, yarmi dam oldi.', 'Kallaning yarmi darsda, yarmi tushlikda edi 🍲', 'Yomon emas, lekin domla xursand emas 🙂', 'Miyya 50% quvvatda ishladi 🔋'] },
-          { title: "Bo'sh kalla", lines: ["Shamol o'tsa hushtak chaladi 🌬", 'Kallada aks-sado yuribdi… 📢', "Bugun miyya «parvoz rejimi»da edi ✈️", 'Kitobni ochib ko\'rish vaqti keldi 📚'] },
-          { title: "Miyya ta'tilda", lines: ['Qaytib kelganda xabar beramiz 🏖', "Miyya: «Bandman, keyinroq qo'ng'iroq qiling» 📵", 'Bugun hatto omad ham sizni tashlab ketdi 🍀', 'Keyingi safar miyyani ham olib keling, iltimos 🧠🙏'] },
+          { title: ["Professor", "Akademik", "Daho", "Ensiklopediya"], lines: ["Sizga savol emas, kafedra kerak 🎓", "Bugun savollar sizdan qo'rqib turdi.", "Xatosiz! Kalla — oltin, miyya — brilliant 💎", "Domla o'rnini bo'shatib qo'ysinmi? 😏", "Sizni ko'rib darslik ham o'zini tekshirib chiqdi 📖", "Bitta ham xato yo'q. Shpargalka qayerda? 🔍😏", "Bugungi o'yinning GOAT'i — siz 🐐", "Miyyangizni klonlash uchun navbat ochildi 🧬", "Ibn Sino sizni shogirdlikka olardi 🩺", "Bu natija bilan to'g'ridan-to'g'ri imtihonga kiraversa bo'ladi 🏅"] },
+          { title: ["Kalla", "Bilag'on", "Deyarli professor", "Aqlli bosh"], lines: ["Kalla bor, ozgina chang bosgan.", "Deyarli mukammal. Deyarli 😉", "Bir-ikki xato — bu shunchaki kamtarlik.", "Miyya ishladi, faqat bir-ikki marta esnadi 🥱", "Professorlikka bir qadam qoldi — u ham xato edi 😏", "Juda yaxshi! Lekin «juda» va «mukammal» orasida masofa bor 📏", "Kalla zo'r ishladi, faqat ba'zan tanaffusga chiqdi ☕", "Bir-ikki xatoni domla ko'rmagandek bo'ladi 🙈", "Kuchli natija! Keyingi safar xatosiz bo'lsin 💪", "Miyya 90% quvvatda — zaryadlashni unutmang 🔋"] },
+          { title: ["Yarim kalla", "50/50", "O'rta miyona", "Omadli taxminchi"], lines: ["Yarmi ishladi, yarmi dam oldi.", "Kallaning yarmi darsda, yarmi tushlikda edi 🍲", "Yomon emas, lekin domla xursand emas 🙂", "Miyya 50% quvvatda ishladi 🔋", "Bilimning yarmi bor — qolgan yarmi darslikda kutyapti 📚", "Tanga tashlab ham shunday natija chiqarsa bo'lardi 🪙", "Ba'zan daho, ba'zan… boshqa narsa 🎭", "O'rtacha natija — o'rtacha uyqu, o'rtacha kofe ☕", "Bugun miyya «eco rejim»da ishladi 🌱", "Yarim yo'lni bosib o'tdingiz — qolgani darslikda 🗺"] },
+          { title: ["Bo'sh kalla", "Shamol kalla", "Aks-sado", "Kartoshka 🥔"], lines: ["Shamol o'tsa hushtak chaladi 🌬", "Kallada aks-sado yuribdi… 📢", "Bugun miyya «parvoz rejimi»da edi ✈️", "Kitobni ochib ko'rish vaqti keldi 📚", "Kallada bo'sh joy ko'p — yangi bilim uchun ajoyib 😅", "Miyya: «Men bugun kelmadim, hisobga olmang» 🚪", "Javoblar to'g'ri bo'lmadi, lekin ishonch zo'r edi 💪", "Darslik sizni sog'indi — qaytib boring 📖", "Bu natija bilan ham sinfda eng quvnoq odam bo'lsa bo'ladi 😎", "Keyingi safar kofe ichib keling ☕☕"] },
+          { title: ["Miyya ta'tilda", "Miyya offline", "Xatoshunos", "Bilim turisti"], lines: ["Qaytib kelganda xabar beramiz 🏖", "Miyya: «Bandman, keyinroq qo'ng'iroq qiling» 📵", "Bugun hatto omad ham sizni tashlab ketdi 🍀", "Keyingi safar miyyani ham olib keling, iltimos 🧠🙏", "Siz test yechmadingiz — test sizni yechdi 🧩", "Bu darajadagi natijani muzeyga qo'yish kerak 🏛", "Bilim bilan aloqa uzildi. Qayta ulanish: ertaga ⏳", "Domla jurnalga baho emas, «🤦» qo'ydi", "Taslim bo'lmang — pastdan faqat yuqoriga yo'l bor 📈", "«Rahmat, siz bilan o'ynash oson edi!» — savollar nomidan 😈"] },
         ],
         classBad: ['Sinf, kalla bormi, kalla?! 🧠', 'Butun sinf miyya ta\'tilga chiqibdi 🏖', 'Domla, bular bilan ishlash uchun sizga medal kerak 🏅', 'Hisob: savol 1 — sinf 0 ⚽'],
         classAll: ['Bugun hamma kallasini olib kelibdi! 🧠', 'Butun sinf — bitta miya!', 'Hammasi to\'g\'ri! Sinf dahshat 🔥', 'Savol yutqazdi, sinf yutdi! 🏆'],
         classSolo: ['{name} — bugungi yolg\'iz qahramon! 🦸', 'Butun sinfdan faqat {name} kallasini ishlatdi 🧠', '{name}, sinfni qutqarib qoldingiz!', 'Rahmat {name}, sinf sharafini saqladingiz 🏅'],
+        classGood: ["Sinf yaxshi ketyapti — STONKS 📈", "Ko'pchilik topdi! Domla jilmaydi 🙂", "Kallalar ishlayapti, sinf! 🧠", "Yaxshi! Bir nechta kalla hali yuklanmoqda ⏳", "Sinfning aksariyati — daho, qolganlari — yo'lda 🚶", "Zo'r! Faqat bir nechtasi «Wi-Fi»siz qoldi 📶"],
+        classMid: ["Sinf ikkiga bo'lindi: bilganlar va «taxminchilar» 🎲", "50/50… Sinf tanga tashladimi? 🪙", "Yarim sinf bildi, yarmi o'yladi 🤔", "Yarim kalla — yarim muvaffaqiyat 🧠½", "Sinf bugun «eco rejim»da 🌱", "Hmm… Domla qoshini ko'tardi 🤨"],
+        classWeak: ["Ko'pchilik adashdi… Kalla bormi, sinf? 🧠", "Sinf, bu savolni ko'pchilik bilmadi 😬", "NOT STONKS 📉 — qayta takrorlaymiz", "Miyyalar hali isinmagan shekilli 🥶", "Bir nechta qahramon bor, qolganlar — tomoshabin 🍿", "Domla: «Buni o'tgan darsda aytgandim-ku…» 😩"],
+        classNone: ["Hech kim topmadi! Savol g'alaba qildi 🏆", "Nol! Butun sinf bir ovozdan adashdi 🎯❌", "Press F — sinf bilimiga hurmat 🫡", "Savol: 1, Sinf: 0. O'yin tugadi ⚽", "Domla: 💀", "Bu savolni hatto domla ham qaytadan o'qib ko'rdi 🧐"],
+        podiumTop: ["Bugungi sinf — GOAT 🐐 Domla faxrlanadi!", "Sinf a'lo o'ynadi! Kallalar joyida 🧠✨", "Bu sinf bilan imtihondan qo'rqmasa bo'ladi 🏅"],
+        podiumMid: ["Yaxshi o'yin! Lekin miyyalarni yana bir zaryadlash kerak 🔋", "O'rtacha natija — keyingi safar yanada kuchliroq! 💪", "Yarim sinf professor, yarmi — stajyor 😄"],
+        podiumLow: ["Sinf, darslikni ochish vaqti keldi 📚", "Bugun savollar yutdi. Revansh — keyingi darsda! ⚔️", "Domla tinchlantiruvchi choy ichib oldi 🍵 Takrorlaymiz!"],
       },
       soft: {
         wrong: [
@@ -63,6 +70,13 @@
         classBad: ["Bu savol hammaga qiyin bo'ldi — keling, tushuntiramiz.", 'Qiyin savol! Muhokama qilamiz 🤔', "Ko'pchilik adashdi — demak bu mavzu muhim.", 'Bu savolni birga tahlil qilaylik.'],
         classAll: ["Hammasi to'g'ri! Barakalla 🎉", 'Butun sinf — bitta jamoa!', 'Ajoyib! Hamma bildi.', "Zo'r natija, sinf! 👏"],
         classSolo: ["{name} — yagona to'g'ri javob! 👏", 'Barakalla, {name}!', '{name} bu safar hammadan oldinda!', '{name} sinfni qutqardi!'],
+        classGood: ["Ajoyib! Ko'pchilik to'g'ri topdi 👏", "Sinf zo'r ketyapti!", "Yaxshi natija, davom etamiz!", "Barakalla, sinf! 🌟"],
+        classMid: ["Yarim sinf to'g'ri topdi — muhokama qilamiz 🤔", "Yaxshi urinish! Keling, tahlil qilamiz.", "Bu savol o'rtacha qiyin bo'ldi.", "Fikrlar bo'lindi — qiziq savol ekan!"],
+        classWeak: ["Ko'pchilikka qiyin bo'ldi — tushuntirib o'tamiz.", "Bu mavzuni takrorlaymiz 📚", "Qiyin savol! Birga ko'rib chiqaylik.", "Hechqisi yo'q, bu mavzu muhim — qaytamiz."],
+        classNone: ["Hech kim topmadi — demak, bu savolni albatta tahlil qilamiz 🤔", "Juda qiyin savol bo'ldi!", "Bu savolni birga yechamiz.", "Hammaga qiyin bo'ldi — muhokama vaqti."],
+        podiumTop: ["Ajoyib o'yin, sinf! 🎉", "Juda yaxshi natija! Barakalla 👏", "Sinf bugun a'lo darajada!"],
+        podiumMid: ["Yaxshi o'yin! Davom etamiz 💪", "Yaxshi natija — keyingi safar yanada yaxshi bo'ladi!", "Zo'r harakat, sinf!"],
+        podiumLow: ["Bu mavzuni takrorlab, qayta o'ynaymiz 📚", "Qiyin o'yin bo'ldi — keyingisi osonroq!", "Taslim bo'lmaymiz, sinf! 💪"],
       },
     },
     ru: {
@@ -90,15 +104,22 @@
         comeback: ['Ого, голова-то есть! 🎉', 'Мозг загружен ✅ 100%', 'Ожил! 🧠⚡', 'Вот это другое дело! Голова на месте.', "Мозг подключился к Wi-Fi 📶", "Голова заработала! Исторический момент 📸"],
         comebackBig: ['Чудо! Медицина такого не объяснит 🩺', 'Мозг вернулся из отпуска! С возвращением 🧳', 'Правильный ответ после стольких ошибок — героизм!', 'Ждали? Нет. Но рады! 🙌', "Все аплодируют! Голова вернулась 👏", "Мозг вернулся из отпуска досрочно 🧳"],
         titles: [
-          { title: 'Профессор', lines: ['Вам не вопросы нужны, а кафедра 🎓', 'Сегодня вопросы вас боялись.', 'Без ошибок! Голова — золото, мозг — бриллиант 💎', 'Учителю освободить место? 😏'] },
-          { title: 'Голова', lines: ['Голова есть, немного запылилась.', 'Почти идеально. Почти 😉', 'Пара ошибок — это просто скромность.', 'Мозг работал, лишь пару раз зевнул 🥱'] },
-          { title: 'Полголовы', lines: ['Половина работала, половина отдыхала.', 'Полголовы на уроке, полголовы на обеде 🍲', 'Неплохо, но учитель не в восторге 🙂', 'Мозг работал на 50% 🔋'] },
-          { title: 'Пустая голова', lines: ['Ветер дует — свистит 🌬', 'В голове эхо… 📢', 'Сегодня мозг был в «режиме полёта» ✈️', 'Пора открыть учебник 📚'] },
-          { title: 'Мозг в отпуске', lines: ['Сообщим, когда вернётся 🏖', 'Мозг: «Занят, перезвоните позже» 📵', 'Сегодня даже удача от вас ушла 🍀', 'В следующий раз возьмите мозг с собой 🧠🙏'] },
+          { title: ["Профессор", "Академик", "Гений"], lines: ["Вам не вопросы нужны, а кафедра 🎓", "Сегодня вопросы вас боялись.", "Без ошибок! Голова — золото, мозг — бриллиант 💎", "Учителю освободить место? 😏", "Ни одной ошибки. Где шпаргалка? 🔍😏", "GOAT сегодняшней игры — вы 🐐"] },
+          { title: ["Голова", "Почти профессор", "Умник"], lines: ["Голова есть, немного запылилась.", "Почти идеально. Почти 😉", "Пара ошибок — это просто скромность.", "Мозг работал, лишь пару раз зевнул 🥱", "До профессора один шаг — и он был ошибкой 😏", "Мозг на 90% — не забудьте зарядить 🔋"] },
+          { title: ["Полголовы", "50/50", "Везучий угадыватель"], lines: ["Половина работала, половина отдыхала.", "Полголовы на уроке, полголовы на обеде 🍲", "Неплохо, но учитель не в восторге 🙂", "Мозг работал на 50% 🔋", "Монетка дала бы такой же результат 🪙", "Сегодня мозг был в эко-режиме 🌱"] },
+          { title: ["Пустая голова", "Эхо", "Картошка 🥔"], lines: ["Ветер дует — свистит 🌬", "В голове эхо… 📢", "Сегодня мозг был в «режиме полёта» ✈️", "Пора открыть учебник 📚", "Мозг: «Меня сегодня не было, не считайте» 🚪", "В следующий раз приходите с кофе ☕☕"] },
+          { title: ["Мозг в отпуске", "Мозг офлайн", "Ошибковед"], lines: ["Сообщим, когда вернётся 🏖", "Мозг: «Занят, перезвоните позже» 📵", "Сегодня даже удача от вас ушла 🍀", "В следующий раз возьмите мозг с собой 🧠🙏", "Не вы решили тест — тест решил вас 🧩", "Не сдавайтесь — снизу только вверх 📈"] },
         ],
         classBad: ['Класс, голова есть, голова?! 🧠', 'Весь класс ушёл в мозговой отпуск 🏖', 'Учителю за работу с вами нужна медаль 🏅', 'Счёт: вопрос 1 — класс 0 ⚽'],
         classAll: ['Сегодня все взяли голову с собой! 🧠', 'Весь класс — один мозг!', 'Всё верно! Класс — огонь 🔥', 'Вопрос проиграл, класс выиграл! 🏆'],
         classSolo: ['{name} — сегодняшний одинокий герой! 🦸', 'Из всего класса только {name} включил(а) голову 🧠', '{name}, вы спасли класс!', 'Спасибо, {name}, честь класса спасена 🏅'],
+        classGood: ["Класс молодец — STONKS 📈", "Большинство угадали! Учитель улыбается 🙂", "Головы работают, класс! 🧠", "Отлично! Пара голов ещё загружается ⏳"],
+        classMid: ["Класс разделился: знающие и «угадыватели» 🎲", "50/50… Класс подбросил монетку? 🪙", "Половина знала, половина думала 🤔", "Хм… Учитель поднял бровь 🤨"],
+        classWeak: ["Большинство ошиблись… Голова есть, класс? 🧠", "NOT STONKS 📉 — повторим", "Мозги ещё не разогрелись 🥶", "Учитель: «Я же говорил это на прошлом уроке…» 😩"],
+        classNone: ["Никто не угадал! Вопрос победил 🏆", "Ноль! Весь класс единогласно ошибся 🎯❌", "Press F — в память о знаниях класса 🫡", "Вопрос: 1, Класс: 0 ⚽"],
+        podiumTop: ["Сегодня класс — GOAT 🐐", "Класс сыграл отлично! 🧠✨", "С таким классом экзамен не страшен 🏅"],
+        podiumMid: ["Хорошая игра! Но мозги надо ещё подзарядить 🔋", "Средний результат — в следующий раз сильнее! 💪", "Полкласса профессора, полкласса стажёры 😄"],
+        podiumLow: ["Класс, пора открыть учебник 📚", "Сегодня победили вопросы. Реванш — на следующем уроке! ⚔️", "Учитель выпил успокаивающий чай 🍵 Повторяем!"],
       },
       soft: {
         wrong: [
@@ -123,6 +144,13 @@
         classBad: ['Вопрос оказался трудным — давайте разберём.', 'Трудный вопрос! Обсудим 🤔', 'Многие ошиблись — значит, тема важная.', 'Давайте разберём этот вопрос вместе.'],
         classAll: ['Всё верно! Браво 🎉', 'Весь класс — одна команда!', 'Отлично! Все знали.', 'Прекрасный результат, класс! 👏'],
         classSolo: ['{name} — единственный верный ответ! 👏', 'Браво, {name}!', '{name} в этот раз впереди всех!', '{name} спас(ла) класс!'],
+        classGood: ["Отлично! Большинство ответили верно 👏", "Класс идёт отлично!", "Хороший результат!", "Браво, класс! 🌟"],
+        classMid: ["Половина класса ответила верно — обсудим 🤔", "Хорошая попытка! Разберём.", "Мнения разделились — интересный вопрос!", "Вопрос средней сложности."],
+        classWeak: ["Многим было трудно — объясним.", "Повторим эту тему 📚", "Трудный вопрос! Разберём вместе.", "Ничего, тема важная — вернёмся к ней."],
+        classNone: ["Никто не ответил — обязательно разберём 🤔", "Очень трудный вопрос!", "Решим этот вопрос вместе.", "Всем было трудно — время обсудить."],
+        podiumTop: ["Отличная игра, класс! 🎉", "Прекрасный результат! 👏", "Класс сегодня на высоте!"],
+        podiumMid: ["Хорошая игра! Продолжаем 💪", "Хороший результат — дальше лучше!", "Отличные старания, класс!"],
+        podiumLow: ["Повторим тему и сыграем ещё раз 📚", "Трудная игра — следующая будет легче!", "Не сдаёмся, класс! 💪"],
       },
     },
     en: {
@@ -150,15 +178,22 @@
         comeback: ['Whoa, there IS a brain in there! 🎉', 'Brain loaded ✅ 100%', "It's alive! 🧠⚡", "Now we're talking! The head is back.", "The brain just connected to Wi-Fi 📶", "The head works! Historic moment — take a photo 📸"],
         comebackBig: ["A miracle! Medicine can't explain this 🩺", 'The brain is back from holiday! Welcome 🧳', 'A right answer after all that — heroic!', 'Did we expect it? No. Are we glad? Yes! 🙌', "Applause! The head is back 👏", "The brain came back from holiday early 🧳"],
         titles: [
-          { title: 'Professor', lines: ["You don't need questions, you need a department 🎓", 'Today the questions were scared of you.', 'No mistakes! A golden head, a diamond brain 💎', 'Should the teacher step aside? 😏'] },
-          { title: 'Big Brain', lines: ['The brain is there, just a bit dusty.', 'Almost perfect. Almost 😉', 'A mistake or two is just modesty.', 'The brain worked, it only yawned a couple of times 🥱'] },
-          { title: 'Half a Brain', lines: ['Half of it worked, half of it rested.', 'Half the head in class, half at lunch 🍲', "Not bad, but the teacher isn't thrilled 🙂", 'Brain running at 50% 🔋'] },
-          { title: 'Empty Head', lines: ['The wind whistles straight through 🌬', "There's an echo in there… 📢", 'The brain was in airplane mode today ✈️', 'Time to open the textbook 📚'] },
-          { title: 'Brain on Holiday', lines: ["We'll let you know when it's back 🏖", 'Brain: “Busy, call back later” 📵', 'Even luck left you today 🍀', 'Next time, please bring the brain 🧠🙏'] },
+          { title: ["Professor", "Academic", "Genius"], lines: ["You don't need questions, you need a department 🎓", "Today the questions were scared of you.", "No mistakes! A golden head, a diamond brain 💎", "Should the teacher step aside? 😏", "Not one mistake. Where's the cheat sheet? 🔍😏", "Today's GOAT is you 🐐"] },
+          { title: ["Big Brain", "Almost Professor", "Smarty"], lines: ["The brain is there, just a bit dusty.", "Almost perfect. Almost 😉", "A mistake or two is just modesty.", "The brain worked, it only yawned a couple of times 🥱", "One step from professor — and it was a mistake 😏", "Brain at 90% — don't forget to charge 🔋"] },
+          { title: ["Half a Brain", "50/50", "Lucky Guesser"], lines: ["Half of it worked, half of it rested.", "Half the head in class, half at lunch 🍲", "Not bad, but the teacher isn't thrilled 🙂", "Brain running at 50% 🔋", "A coin flip would get the same score 🪙", "The brain was in eco mode today 🌱"] },
+          { title: ["Empty Head", "Echo", "Potato 🥔"], lines: ["The wind whistles straight through 🌬", "There's an echo in there… 📢", "The brain was in airplane mode today ✈️", "Time to open the textbook 📚", "Brain: “I wasn't here today, don't count it” 🚪", "Next time, bring coffee ☕☕"] },
+          { title: ["Brain on Holiday", "Brain Offline", "Mistake Expert"], lines: ["We'll let you know when it's back 🏖", "Brain: “Busy, call back later” 📵", "Even luck left you today 🍀", "Next time, please bring the brain 🧠🙏", "You didn't solve the test — the test solved you 🧩", "Don't give up — from here it's only up 📈"] },
         ],
         classBad: ['Class, anybody home?! 🧠', 'The whole class went on brain holiday 🏖', 'Teacher, you deserve a medal for this class 🏅', 'Score: question 1 — class 0 ⚽'],
         classAll: ['Everyone brought their brain today! 🧠', 'The whole class — one brain!', 'All correct! This class is on fire 🔥', 'The question lost, the class won! 🏆'],
         classSolo: ["{name} — today's lone hero! 🦸", 'Out of the whole class, only {name} used their head 🧠', '{name}, you saved the class!', "Thanks, {name}, the class's honour is saved 🏅"],
+        classGood: ["The class is doing great — STONKS 📈", "Most of you got it! The teacher smiles 🙂", "Brains are working, class! 🧠", "Nice! A few brains are still loading ⏳"],
+        classMid: ["The class split: knowers and guessers 🎲", "50/50… Did the class flip a coin? 🪙", "Half knew it, half thought about it 🤔", "Hmm… the teacher raised an eyebrow 🤨"],
+        classWeak: ["Most got it wrong… Anybody home, class? 🧠", "NOT STONKS 📉 — let's review", "The brains haven't warmed up yet 🥶", "Teacher: “I said this last lesson…” 😩"],
+        classNone: ["Nobody got it! The question wins 🏆", "Zero! The whole class was wrong together 🎯❌", "Press F for the class's knowledge 🫡", "Question: 1, Class: 0 ⚽"],
+        podiumTop: ["Today's class is the GOAT 🐐", "The class played brilliantly! 🧠✨", "With this class, exams are nothing to fear 🏅"],
+        podiumMid: ["Good game! But the brains need another charge 🔋", "An average result — stronger next time! 💪", "Half the class professors, half interns 😄"],
+        podiumLow: ["Class, time to open the textbook 📚", "The questions won today. Rematch next lesson! ⚔️", "The teacher needed a calming tea 🍵 Let's review!"],
       },
       soft: {
         wrong: [
@@ -183,6 +218,13 @@
         classBad: ["This one was hard for everyone — let's go over it.", "A tough question! Let's discuss 🤔", 'Many got it wrong — so this topic matters.', "Let's work through this one together."],
         classAll: ['All correct! Bravo 🎉', 'The whole class — one team!', 'Excellent! Everyone knew it.', 'Great result, class! 👏'],
         classSolo: ['{name} — the only right answer! 👏', 'Bravo, {name}!', '{name} is ahead of everyone this time!', '{name} saved the class!'],
+        classGood: ["Excellent! Most answered correctly 👏", "The class is doing great!", "Good result!", "Bravo, class! 🌟"],
+        classMid: ["Half the class got it — let's discuss 🤔", "Good try! Let's go over it.", "Opinions split — interesting question!", "A medium-difficulty one."],
+        classWeak: ["This was hard for many — let's explain.", "We'll review this topic 📚", "A tough one! Let's go through it together.", "No worries, it's an important topic — we'll return to it."],
+        classNone: ["Nobody got it — we'll definitely go over it 🤔", "A very hard question!", "Let's solve this one together.", "Hard for everyone — time to discuss."],
+        podiumTop: ["Great game, class! 🎉", "An excellent result! 👏", "The class was brilliant today!"],
+        podiumMid: ["Good game! Let's keep going 💪", "Good result — even better next time!", "Great effort, class!"],
+        podiumLow: ["Let's review the topic and play again 📚", "A tough game — the next one will be easier!", "We don't give up, class! 💪"],
       },
     },
   };
@@ -230,15 +272,17 @@
     if (!level || level === 'off' || !(mistakes >= 0)) return null;
     const i = mistakes === 0 ? 0 : mistakes <= 2 ? 1 : mistakes <= 5 ? 2 : mistakes <= 8 ? 3 : 4;
     const tt = set(level).titles[i];
-    return { title: tt.title, line: bagPick(`${lang()}.${level}.t${i}`, tt.lines), tier: i };
+    const title = Array.isArray(tt.title) ? bagPick(`${lang()}.${level}.tt${i}`, tt.title) : tt.title;
+    return { title, line: bagPick(`${lang()}.${level}.t${i}`, tt.lines), tier: i };
   }
   // Katta ekran: butun sinf natijasi
   function classLine(level, kind, vars) {
     if (!level || level === 'off') return null;
-    const key = { bad: 'classBad', all: 'classAll', solo: 'classSolo' }[kind];
-    if (!key) return null;
-    return fill(bagPick(`${lang()}.${level}.${key}`, set(level)[key]), vars);
+    const key = { bad: 'classBad', all: 'classAll', solo: 'classSolo', good: 'classGood', mid: 'classMid', weak: 'classWeak', none: 'classNone', podiumTop: 'podiumTop', podiumMid: 'podiumMid', podiumLow: 'podiumLow' }[kind];
+    const list = key && set(level)[key];
+    if (!list || !list.length) return null;
+    return fill(bagPick(`${lang()}.${level}.${key}`, list), vars);
   }
 
-  window.QUIPS = { wrong, right, comeback, title, classLine, _data: Q };
+  window.QUIPS = { wrong, right, comeback, title, classLine, bagPick, _data: Q };
 })();

@@ -783,11 +783,16 @@
   // Butun sinf natijasiga qarab hazil gap (aniq o'quvchi ustidan kulmaydi — faqat maqtaydi)
   function classQuip(d, s) {
     if (!window.QUIPS || !d.humor || d.humor === 'off' || !(d.eligible >= 2)) return null;
-    let line = null;
-    if (s.correct === d.eligible) line = QUIPS.classLine(d.humor, 'all');
-    else if (d.solo) line = QUIPS.classLine(d.humor, 'solo', { name: d.solo });
-    else if (s.correct / d.eligible < 0.25) line = QUIPS.classLine(d.humor, 'bad');
-    return line ? h('p', { class: 'class-quip' + (s.correct === d.eligible || d.solo ? ' good' : '') }, line) : null;
+    // Har bir savoldan keyin guruh uchun umumiy gap + mem (natija ulushiga qarab)
+    const rate = s.correct / d.eligible;
+    const kind = s.correct === d.eligible ? 'all' : d.solo ? 'solo' : s.correct === 0 ? 'none'
+      : rate >= 0.75 ? 'good' : rate >= 0.5 ? 'mid' : rate >= 0.25 ? 'weak' : 'bad';
+    const line = QUIPS.classLine(d.humor, kind, { name: d.solo || '' });
+    const memeKind = { all: 'classAll', solo: 'solo', none: 'classNone', good: 'classGood', mid: 'classMid', weak: 'classWeak', bad: 'classBad' }[kind];
+    const meme = window.MEMES ? MEMES.pick(memeKind, d.humor, { name: d.solo || '' }) : null;
+    if (!line && !meme) return null;
+    const good = ['all', 'solo', 'good'].includes(kind);
+    return h('div', { class: 'class-quip-wrap' }, meme ? h('div', { class: 'class-meme', html: meme }) : null, line ? h('p', { class: 'class-quip' + (good ? ' good' : '') }, line) : null);
   }
 
   function bars(items) {
@@ -1017,12 +1022,21 @@
     if (d.boss) banners.push(h('div', { class: d.boss.defeated ? 'victory' : 'defeat' }, d.boss.defeated ? [ic('trophy', 40), ' ', t('bossWinHost')] : [ic('dragon', 40), ' ', t('bossLoseHost')]));
     if (d.mvp && d.mvp.dmg) banners.push(h('p', { class: 'team-win' }, ic('crossed-swords', 34), ' ', t('mvp', { name: d.mvp.name, n: fmt(d.mvp.dmg) })));
     if (d.teams && d.teams.length) banners.push(h('div', { class: 'team-win' }, ic('trophy', 38), ' ', t('teamWins', { team: t('team.' + d.teams[0].team) }), d.mode === 'map' ? ' · ' + t('citiesN', { n: d.teams[0].cities }) : ''));
+    // Butun sinf uchun xulosa gapi (o'rtacha to'g'ri javob ulushiga qarab)
+    let classSum = null;
+    if (window.QUIPS && d.humor && d.humor !== 'off' && typeof d.classRate === 'number') {
+      const k = d.classRate >= 0.75 ? 'podiumTop' : d.classRate >= 0.45 ? 'podiumMid' : 'podiumLow';
+      const line = QUIPS.classLine(d.humor, k);
+      const meme = window.MEMES ? MEMES.pick(k === 'podiumTop' ? 'classAll' : k === 'podiumMid' ? 'classMid' : 'classWeak', d.humor) : null;
+      if (line) classSum = h('div', { class: 'class-quip-wrap podium-sum' }, meme ? h('div', { class: 'class-meme', html: meme }) : null, h('p', { class: 'class-quip' + (k === 'podiumTop' ? ' good' : '') }, line));
+    }
     frame('podium-host', h('div', { class: 'podium-wrap' },
       h('h1', {}, d.title),
       banners,
       podium,
       d.map ? h('div', { style: { width: 'min(760px, 100%)' }, html: ART.silkMap(d.map.owners, COLORS, { lang: I18N.lang }) }) : null,
       d.teams && d.mode !== 'map' ? teamBars(d.teams) : null,
+      classSum,
       h('div', { class: 'podium-actions' },
         h('button', { class: 'btn btn-light', onclick: () => exportCsv(d) }, '⬇ ', t('downloadCsv')),
         h('a', { class: 'btn btn-accent', href: '/host?quiz=' + encodeURIComponent(quizId) }, t('playAgain')),

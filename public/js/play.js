@@ -598,8 +598,15 @@
     if (!window.QUIPS || !d.humor || d.humor === 'off' || !d.scored || d.spectator) return null;
     let line = null;
     let kind = 'bad';
-    if (d.ok) { kind = 'good'; line = d.comeback >= 2 ? QUIPS.comeback(d.humor, d.comeback) : QUIPS.right(d.humor, d.rightRun); } else line = QUIPS.wrong(d.humor, d.wrongTotal || d.wrongRun); // daraja jami xatolar bo'yicha
-    return line ? h('p', { class: 'quip quip-' + kind }, line) : null;
+    let memeKind = 'wrong';
+    if (d.ok) {
+      kind = 'good';
+      line = d.comeback >= 2 ? QUIPS.comeback(d.humor, d.comeback) : QUIPS.right(d.humor, d.rightRun);
+      memeKind = d.comeback >= 2 ? 'comeback' : d.rightRun >= 3 ? 'streak' : 'right';
+    } else line = QUIPS.wrong(d.humor, d.wrongTotal || d.wrongRun); // daraja jami xatolar bo'yicha
+    const meme = window.MEMES ? MEMES.pick(memeKind, d.humor, { name: me.name || '' }) : null;
+    if (!line && !meme) return null;
+    return h('div', { class: 'quip-wrap' }, meme ? h('div', { html: meme }) : null, line ? h('p', { class: 'quip quip-' + kind }, line) : null);
   }
 
   // Mustaqil rejimda to'g'ri javobni ko'rsatish
