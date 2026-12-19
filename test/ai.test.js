@@ -283,3 +283,22 @@ test("sifat: 'Aniq' tanlansa so'rovlar kuchli rejimda ketadi, standart — tez",
     if (prev === undefined) delete process.env.AI_PROVIDER; else process.env.AI_PROVIDER = prev;
   }
 });
+
+test("hazil gaplar: har darajada kamida 6 variant, bir xil gap xalta tugamaguncha takrorlanmaydi", () => {
+  const store = {};
+  global.window = {};
+  global.sessionStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  delete require.cache[require.resolve('../public/js/quips.js')];
+  require('../public/js/quips.js');
+  const Q = global.window.QUIPS;
+  for (const l of ['uz', 'ru', 'en']) {
+    const d = Q._data[l].spicy;
+    for (const row of [...d.wrong, ...d.right]) assert.ok(row.length >= 6, `${l}: ${row[0]}`);
+  }
+  const seen = new Set();
+  for (let i = 0; i < 8; i++) seen.add(Q.wrong('spicy', 3));
+  assert.strictEqual(seen.size, 8, '3-xatoning 8 ta varianti ketma-ket takrorlanmay chiqadi');
+  assert.ok([...seen].some((x) => /Kalla/.test(x)));
+  assert.ok(Q._data.uz.spicy.wrong[3].some((x) => /Miyya bormi, miyya/.test(x)));
+  delete global.window; delete global.sessionStorage;
+});

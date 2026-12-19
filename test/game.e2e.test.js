@@ -438,6 +438,7 @@ test("hazil gaplar: ketma-ket xato/to'g'ri seriyasi, qaytish, yolg'iz qahramon v
   assert.strictEqual(res.solo, null);
   assert.strictEqual(pres[0].comeback, 2);
   assert.strictEqual(pres[0].wrongRun, 0);
+  assert.strictEqual(pres[0].wrongTotal, 2, "to'g'ri javobdan keyin jami xato saqlanadi");
   assert.strictEqual(pres[2].rightRun, 3);
   await call(host, 'host:end');
   const pods = await Promise.all(ps.map((p) => next(p, 'phase', (d) => d.phase === 'podium')));
